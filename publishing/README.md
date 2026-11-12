@@ -8,7 +8,7 @@ Modrinth / CurseForge 项目页用的内容，每个模组一个文件夹：
 | `quark-woven/` | Quark Woven（`quark`） | `build/libs/QuarkWoven-1.20.1-<版本>.jar` |
 | `quark-woven-oddities/` | Quark Woven Oddities（`quarkoddities`） | `oddities/build/libs/QuarkWovenOddities-1.20.1-<版本>.jar` |
 
-每个文件夹里：`logo.png`（512×512 项目图标）、`summary.txt`（一句话简介，一行，100 字符以内）、`description.md`（项目页正文，Markdown，两个平台通用）。
+每个文件夹里：`logo.png`（512×512 项目图标）、`summary.txt`（一句话简介，一行，100 字符以内）、`description.md`（项目页正文，Markdown，两个平台通用；保持简短，依赖用名字写，不放其他平台的链接）。
 
 图标由 `python publishing/icons.py` 生成（在仓库根目录运行），同时生成游戏内的 128×128 图标；改图标请改这个脚本，不要只改图片。
 
@@ -49,9 +49,7 @@ Modrinth / CurseForge 项目页用的内容，每个模组一个文件夹：
 | | Quark Woven Oddities | 可选（可不写，写上便于玩家发现） |
 | Quark Woven Oddities | Quark Woven | 必需 |
 
-不要把 Forge 版的 Quark / Zeta 写成依赖。
-
 ## 以后发布新版本
 
 - Quark Woven 的版本是 `4.0-463.woven.N`，Zeta Woven 的是 `<上游版本>.woven.N`（`gradle.properties`），每次发布递增 N；Zeta Woven 有改动时同时改 `zeta_version_range`。
-- 页面上写到的版本号（`description.md` 里的 Fabric API / Fabric Loader 最低版本、Zeta 版本）和 `fabric.mod.json` 保持一致。
+- 页面上写到的版本号（`description.md` 里的 Quark/Zeta 上游版本、Fabric API 最低版本）和 `fabric.mod.json` 保持一致。

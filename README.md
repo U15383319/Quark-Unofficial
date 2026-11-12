@@ -11,7 +11,7 @@ The mod ids are still `quark` and `zeta`, so worlds, data packs and resource pac
 Like Quark on Forge, Quark Woven needs the Zeta library. Put these in your `mods` folder:
 
 - **Quark Woven** (`QuarkWoven-1.20.1-*.jar`)
-- **Zeta Woven** (`ZetaWoven-1.20.1-*.jar`): the Fabric port of Zeta. Its version is the upstream Zeta version plus `.woven.N`; each Quark Woven release accepts a matching range of Zeta Woven versions. The Forge version of Zeta does not work on Fabric.
+- **Zeta Woven** (`ZetaWoven-1.20.1-*.jar`): the Fabric port of Zeta. Its version is the upstream Zeta version plus `.woven.N`; each Quark Woven release accepts a matching range of Zeta Woven versions.
 - [Fabric API](https://modrinth.com/mod/fabric-api) 0.92.9 or newer, which needs Fabric Loader 0.16.10 or newer
 - [Forge Config API Port](https://modrinth.com/mod/forge-config-api-port), which keeps the config files in the same format as on Forge
 
