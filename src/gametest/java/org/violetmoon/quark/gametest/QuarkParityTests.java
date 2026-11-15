@@ -70,9 +70,13 @@ public class QuarkParityTests implements FabricGameTest {
 		helper.succeed();
 	}
 
-	// Quark Woven Oddities (Forge: Quark Oddities) turns the oddities category on in production; in dev it is always on
+	// Forge needs the Quark Oddities add-on for the oddities category; here it is part of Quark, switched off by default.
+	// The test runs switch it on in the config (build.gradle), so its modules must be on now.
 	@GameTest(template = EMPTY_STRUCTURE)
-	public void odditiesCategoryEnabled(GameTestHelper helper) {
+	public void odditiesCategoryOffByDefaultAndSwitchable(GameTestHelper helper) {
+		var category = Quark.ZETA.modules.getCategory("oddities");
+		helper.assertTrue(!Quark.ZETA.configManager.getCategoryEnabledOption(category).defaultValue, "oddities category is on by default");
+		helper.assertTrue(Quark.ZETA.configManager.isCategoryEnabled(category), "oddities category wasn't switched on by the config");
 		java.util.List<String> off = new java.util.ArrayList<>();
 		for(var module : Quark.ZETA.modules.getModules())
 			if(module.category().name.equals("oddities") && !module.isEnabled() && !module.disabledByOverlap())

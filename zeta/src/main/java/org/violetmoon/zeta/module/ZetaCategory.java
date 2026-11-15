@@ -20,12 +20,19 @@ public class ZetaCategory {
 	public final Supplier<ItemStack> icon;
 	public final @Nullable String requiredMod;
 	private final boolean isRequiredModLoaded;
+	/** Zeta Woven: the default of this category's switch in the config ("categories" section) */
+	public final boolean enabledByDefault;
 
-	public ZetaCategory(String name, Supplier<ItemStack> icon, @Nullable String requiredMod) {
+	public ZetaCategory(String name, Supplier<ItemStack> icon, @Nullable String requiredMod, boolean enabledByDefault) {
 		this.name = name;
 		this.icon = icon;
 		this.requiredMod = requiredMod;
 		this.isRequiredModLoaded = requiredMod == null || ZetaMod.ZETA.isModLoaded(requiredMod);
+		this.enabledByDefault = enabledByDefault;
+	}
+
+	public ZetaCategory(String name, Supplier<ItemStack> icon, @Nullable String requiredMod) {
+		this(name, icon, requiredMod, true);
 	}
 
 	public ZetaCategory(String name, Item icon, @Nullable String requiredMod) {

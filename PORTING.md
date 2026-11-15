@@ -12,11 +12,11 @@
 
 ## 开发命令
 
-- `./gradlew build`：构建（含 AW 校验），Quark Woven 的产物在 `build/libs`，Zeta Woven 的在 `zeta/build/libs`，Quark Woven Oddities 的在 `oddities/build/libs`，三者分开发布。
+- `./gradlew build`：构建（含 AW 校验），Quark Woven 的产物在 `build/libs`，Zeta Woven 的在 `zeta/build/libs`，两者分开发布。
 - `./gradlew runClient`：开发客户端。只有根项目有运行配置，`:zeta` 的运行任务已禁用。
 - `./gradlew runMixinAudit`：启动客户端，在客户端初始化时应用全部 Mixin（`MixinEnvironment.audit()`）后退出。想一次看到所有失败的 Mixin 时，先把各 `*.mixins.json` 的 `required` 临时改为 `false`。
 - `./gradlew runProductionClient` / `./gradlew runProductionMixinAudit`：用打包好的 Quark Woven 和 Zeta Woven 的 jar，加上从 Maven 下载的 Fabric API 和 Forge Config API Port，在与玩家相同的中间名（intermediary）环境中启动客户端；后者应用全部 Mixin 后退出。**发布前必须跑一遍**：开发环境用的是 Mojang 名，Mixin 目标写错时可能仍按方法名匹配成功，只有这里能发现。Mixin 的名字靠注解处理器生成的 refmap（`quark.refmap.json`、`zeta.refmap.json`）映射；`@At` 的 `args` 里的类名（如 `classValue=`）不会被映射，不要用。
-- `./gradlew runProductionGametest`：在生产服务端上用发布的 jar（加上改写成中间名的测试 jar 和 Fabric API 的 gametest 模块）运行同一套 GameTest，结果在 `build/production-junit.xml`。这里也加载 Quark Woven Oddities，所以 oddities 类别是启用的。测试代码里不要按名字反射访问原版成员，正式环境里名字不同。加 `-PprodLoader=<版本>` 换用其他 Fabric Loader，用来验证 `fabric.mod.json` 声明的最低版本（目前 0.16.10，即 Fabric API 0.92.9 的要求；0.15.0 时 Fabric API 拒绝加载）。
+- `./gradlew runProductionGametest`：在生产服务端上用发布的 jar（加上改写成中间名的测试 jar 和 Fabric API 的 gametest 模块）运行同一套 GameTest，结果在 `build/production-junit.xml`。所有测试运行任务（`runGametest`、`runProductionGametest`、冒烟和联机）都会在配置里打开默认关闭的 oddities 类别（`build.gradle` 的 `enableOddities`），让它的内容也被测试。测试代码里不要按名字反射访问原版成员，正式环境里名字不同。加 `-PprodLoader=<版本>` 换用其他 Fabric Loader，用来验证 `fabric.mod.json` 声明的最低版本（目前 0.16.10，即 Fabric API 0.92.9 的要求；0.15.0 时 Fabric API 拒绝加载）。
 - `./gradlew runProductionCompatAudit`：同 `runProductionMixinAudit`，但另外加载 Sodium 和 Iris，用来发现与它们的 Mixin 冲突。
 - `./gradlew runProductionSmoke -PsmokeCommands="..."`：客户端冒烟（`src/gametest` 里的 `QuarkClientSmoke`，不进发布的 jar）：进入复制来的正式环境 GameTest 世界（先跑一次 `runProductionGametest`），依次执行用 `|` 分隔的步骤：命令、`wait N` 等待 N tick、`shot` 截图、`sort`/`emote 名字`（发送 Quark 的整理背包/表情网络包）、`use X Y Z`（像玩家一样右键方块），以及检查客户端看到的结果的 `expect-inv`、`expect-block`、`expect-entity`、`expect-emote`（结果打印为 `QUARK_SMOKE PASS/FAIL`，完整说明见类注释），截图在 `build/production-compat/screenshots`，然后退出。默认带 Sodium 和 Iris，加 `-PsmokeVanilla` 不带，用于对照截图。Loom 在 Java 21 上用 LWJGL 3.3.2 运行游戏，Sodium 会拒绝启动，所以这两个任务带了 `-Dsodium.checks.issue2561=false`（玩家的启动器用原版的 3.3.1，不受影响）。
 - `./gradlew runProductionServer`，然后（日志出现 “Done” 后）另开一个 `./gradlew runProductionMultiplayer -PsmokeCommands="..."`：联机测试。前者用发布的 jar 启动正式环境的专用服务器（离线模式，端口 25570，超平坦，目录 `build/production-server`，EULA 由项目所有者为测试运行同意，写在任务里），后者启动客户端直接连进去执行同样的冒烟步骤（命令以玩家身份发送；`QuarkServerSmoke` 把加入的玩家设为 OP，玩家退出或 5 分钟后服务器自动停止）。截图在 `build/production-multiplayer/screenshots`。在 Git Bash 里运行时，以 `/` 开头的参数会被改写成 Windows 路径，要先 `export MSYS_NO_PATHCONV=1`。
@@ -67,10 +67,9 @@
 - 在开发客户端中进入世界，逐模块对照 Forge 版验证（世界生成、GUI、网络、配置界面等）。
 - 第三方联动。
 
-- oddities 类别（背包、板条箱、管道、磁铁、矩阵附魔、不死图腾、小土豆）：上游 `Quark.ODDITIES_ID` 在正式环境为 `quarkoddities`，即只有安装了 Quark Oddities 附加模组才启用，开发环境始终启用。本仓库另外发布 Quark Woven Oddities（`oddities/`，模组 ID `quarkoddities`）与之对应；生产环境的运行任务会一并加载它。
-
 ## 已知差异
 
+- oddities 类别（背包、板条箱、管道、磁铁、矩阵附魔、不死图腾、小土豆）：上游只有安装了 Quark Oddities 附加模组（模组 ID `quarkoddities`，本身没有内容）才启用。本移植不发布对应的附加模组，而是把它作为 Quark 的一部分、默认关闭，在配置首页勾选 Oddities 类别即可启用。为此 Zeta 的 `ZetaCategory` 增加了 `enabledByDefault`（配置中类别开关的默认值）；上游的 `Quark.ODDITIES_ID` 已删除。
 - 有意修正的上游 bug：Forge 版的墙上悬挂告示牌掉落的是普通告示牌；本移植版改为掉落悬挂告示牌（`WoodSetHandler`，与原版的写法一致）。
 - `FlagIngredient` 改为 Fabric `CustomIngredient`，`getItems()` 结果由 Fabric 缓存，配置热重载后 JEI 显示可能不刷新（匹配逻辑本身是实时的）。
 - 可燃性钩子拿不到 Forge 传入的朝向（原版不记录），传 null；Quark 的实现都不使用它。

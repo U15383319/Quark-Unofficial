@@ -6,7 +6,6 @@ Modrinth / CurseForge 项目页用的内容，每个模组一个文件夹：
 |---|---|---|
 | `zeta-woven/` | Zeta Woven（`zeta`） | `zeta/build/libs/ZetaWoven-1.20.1-<版本>.jar` |
 | `quark-woven/` | Quark Woven（`quark`） | `build/libs/QuarkWoven-1.20.1-<版本>.jar` |
-| `quark-woven-oddities/` | Quark Woven Oddities（`quarkoddities`） | `oddities/build/libs/QuarkWovenOddities-1.20.1-<版本>.jar` |
 
 每个文件夹里：`logo.png`（512×512 项目图标）、`summary.txt`（一句话简介，一行，100 字符以内）、`description.md`（项目页正文，Markdown，两个平台通用；保持简短，依赖用名字写，不放其他平台的链接）。
 
@@ -14,7 +13,7 @@ Modrinth / CurseForge 项目页用的内容，每个模组一个文件夹：
 
 ## 发布顺序
 
-先 Zeta Woven，再 Quark Woven，最后 Quark Woven Oddities：后面的要在依赖里选前面的项目。上传前 `./gradlew clean build`，并按 PORTING.md 跑一遍正式环境检查。不要上传 `-sources` 结尾的 jar。
+先 Zeta Woven，再 Quark Woven：Quark Woven 要在依赖里选 Zeta Woven。上传前 `./gradlew clean build`，并按 PORTING.md 跑一遍正式环境检查。不要上传 `-sources` 结尾的 jar。
 
 ## 项目设置
 
@@ -25,11 +24,11 @@ Modrinth / CurseForge 项目页用的内容，每个模组一个文件夹：
 - 环境（Modrinth）：客户端必需、服务端必需
 - 收益：CurseForge 不要加入奖励计划（账号级开关，不加入则所有项目都不产生点数）；Modrinth 会自动计算收益，不提现，或写信给 support@modrinth.com 要求关闭。许可证不允许商业使用。
 
-| | Zeta Woven | Quark Woven | Quark Woven Oddities |
-|---|---|---|---|
-| CurseForge 主分类 | API and Library | Utility & QoL | Storage |
-| CurseForge 其他分类 | — | Cosmetic, World Gen, Mobs | Technology |
-| Modrinth 分类 | Library | Game Mechanics, Utility, Decoration | Storage, Technology |
+| | Zeta Woven | Quark Woven |
+|---|---|---|
+| CurseForge 主分类 | API and Library | Utility & QoL |
+| CurseForge 其他分类 | — | Cosmetic, World Gen, Mobs, Storage |
+| Modrinth 分类 | Library | Game Mechanics, Utility, Decoration |
 
 ## 版本设置
 
@@ -46,8 +45,6 @@ Modrinth / CurseForge 项目页用的内容，每个模组一个文件夹：
 | | Forge Config API Port | 必需（实际由 Zeta Woven 需要；写上是因为不是所有启动器都会安装依赖的依赖） |
 | | Reach Entity Attributes | 内嵌（Modrinth: Embedded；CurseForge: Embedded Library），已打包在 jar 里 |
 | | Mod Menu | 可选 |
-| | Quark Woven Oddities | 可选（可不写，写上便于玩家发现） |
-| Quark Woven Oddities | Quark Woven | 必需 |
 
 ## 以后发布新版本
 

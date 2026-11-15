@@ -57,7 +57,7 @@ public class ConfigManager {
         rootConfigBuilder.addSubsection(categories -> {
             categories.name("categories");
             for (ZetaCategory category : modules.getInhabitedCategories())
-                categoryEnabledOptions.put(category, categories.addValue(b -> b.name(category.name).defaultValue(true)));
+                categoryEnabledOptions.put(category, categories.addValue(b -> b.name(category.name).defaultValue(category.enabledByDefault)));
         });
 
         // per-category options

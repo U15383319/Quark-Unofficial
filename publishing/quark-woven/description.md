@@ -16,11 +16,12 @@ The config opens from the **q** button on the title screen and the pause menu. T
 - **Fabric API** 0.92.9 or newer
 - **Forge Config API Port**
 
-Optional: **Quark Woven Oddities** for the Oddities content (backpacks, crates, pipes, magnets, matrix enchanting and more); **Mod Menu**.
+Optional: **Mod Menu**.
 
 ## Differences from the Forge version
 
 - Integrations with other mods (JEI, Lootr, TerraBlender, land-claim mods) are not ported yet.
+- The Oddities content (backpacks, crates, pipes, magnets, matrix enchanting, totem of holding, tiny potato) is included but off by default: tick the Oddities category on the config screen. On Forge it needs the Quark Oddities add-on.
 - Wall hanging signs made from Quark wood drop hanging signs instead of regular signs (an upstream bug, fixed here).
 
 ## Credits

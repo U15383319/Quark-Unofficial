@@ -31,7 +31,7 @@ public class QuarkServerSideTests implements FabricGameTest {
 		ClassLoader loader = QuarkServerSideTests.class.getClassLoader();
 		TreeMap<String, String> broken = new TreeMap<>();
 		int checked = 0;
-		for(String mod : List.of("quark", "zeta", "quarkoddities")) {
+		for(String mod : List.of("quark", "zeta")) {
 			for(String name : classNames(mod)) {
 				if(isClientOnly(name) || name.contains(".mixin.") || name.endsWith("package-info"))
 					continue;
@@ -60,7 +60,7 @@ public class QuarkServerSideTests implements FabricGameTest {
 
 	private static List<String> classNames(String mod) {
 		List<String> names = new ArrayList<>();
-		var container = FabricLoader.getInstance().getModContainer(mod); // Quark Woven Oddities isn't separate in development
+		var container = FabricLoader.getInstance().getModContainer(mod);
 		if(container.isEmpty())
 			return names;
 		for(Path root : container.get().getRootPaths()) {

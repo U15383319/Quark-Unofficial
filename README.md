@@ -17,12 +17,12 @@ Like Quark on Forge, Quark Woven needs the Zeta library. Put these in your `mods
 
 Optional:
 
-- **Quark Woven Oddities** (`QuarkWovenOddities-1.20.1-*.jar`, mod id `quarkoddities`) turns on the Oddities content: backpacks, crates, pipes, magnets, matrix enchanting, the totem of holding and the tiny potato. Like Quark Oddities on Forge, it contains no content itself; it only tells Quark Woven to enable it. Without it the Oddities content is disabled, as on Forge without Quark Oddities.
 - [Mod Menu](https://modrinth.com/mod/modmenu) adds a mod list from which Quark's config can also be opened. Without it, the config is opened with the "q" button on the title screen and the pause menu, as on Forge.
 
 ## Differences from Quark on Forge
 
 - No integrations with other mods yet: Quark's JEI, Lootr, TerraBlender and land-claim support are not ported.
+- The Oddities content (backpacks, crates, pipes, magnets, matrix enchanting, the totem of holding and the tiny potato) is part of Quark Woven but switched off by default: tick the Oddities category on the config screen to turn it on. On Forge it needs the separate Quark Oddities add-on.
 - Wall hanging signs made from Quark wood drop hanging signs. On Forge they drop regular signs, which is an upstream bug.
 - After a config reload, recipe viewers may keep showing the old ingredients for config-dependent recipes; the recipes themselves follow the new config.
 - At startup the log says "No data fixer registered for ..." for each Quark entity. Vanilla prints this for every modded entity and it is harmless.
@@ -49,7 +49,7 @@ The unmodified upstream source is the first commit of this repository; diff agai
 ./gradlew build
 ```
 
-Gradle needs Java 21; the mods themselves run on Java 17 or newer. Quark Woven is built to `build/libs`, Zeta Woven to `zeta/build/libs` and Quark Woven Oddities to `oddities/build/libs`. `./gradlew runGametest` runs the game tests; PORTING.md lists the other tasks, including the checks against the released jars.
+Gradle needs Java 21; the mods themselves run on Java 17 or newer. Quark Woven is built to `build/libs` and Zeta Woven to `zeta/build/libs`. `./gradlew runGametest` runs the game tests; PORTING.md lists the other tasks, including the checks against the released jars.
 
 ## License
 
@@ -60,4 +60,4 @@ Quark and Zeta are released under [CC BY-NC-SA 3.0](https://creativecommons.org/
 
 The Java Universal Tween Engine is under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0); its license and notice are in [src/main/java/aurelienribon/LICENSE](src/main/java/aurelienribon/LICENSE) and [NOTICE](src/main/java/aurelienribon/NOTICE), and are also included in the jar.
 
-The icons of Quark Woven, Zeta Woven and Quark Woven Oddities were made for this port and are not Quark's logo.
+The icons of Quark Woven and Zeta Woven were made for this port and are not Quark's logo.

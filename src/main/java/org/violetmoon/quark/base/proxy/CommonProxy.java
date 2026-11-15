@@ -28,6 +28,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
@@ -66,7 +67,9 @@ public class CommonProxy {
 						new ZetaCategory("mobs", Items.PIG_SPAWN_EGG),
 						new ZetaCategory("client", Items.ENDER_EYE),
 						new ZetaCategory("experimental", Items.TNT),
-						new ZetaCategory("oddities", Items.CHORUS_FRUIT, Quark.ODDITIES_ID)
+						// Fabric: upstream turns this category on only when the Quark Oddities add-on (mod id quarkoddities) is
+						// installed; here it is part of Quark, switched off by default in the config
+						new ZetaCategory("oddities", () -> new ItemStack(Items.CHORUS_FRUIT), null, false)
 				),
 				new ClassScanModuleFinder(Quark.MOD_ID, "org.violetmoon.quark"),
 				QuarkGeneralConfig.INSTANCE

@@ -1,4 +1,4 @@
-"""Draws the Quark Woven / Zeta Woven / Quark Woven Oddities icons: a basket weave clipped to a letter shape, on a
+"""Draws the Quark Woven and Zeta Woven icons: a basket weave clipped to a letter shape, on a
 32x32 pixel grid. Pure Python (no Pillow). Run from the repository root:
 
     python publishing/icons.py
@@ -72,8 +72,6 @@ def letter_q(x, y):
     tail = 19 <= x <= 27 and 19 <= y <= 27 and abs((x - y)) <= 2
     return ring(x, y, 14.5, 14.5, 11.0, 5.2) or tail
 
-def letter_o(x, y):
-    return ring(x, y)
 
 def letter_z(x, y):
     if not (5 <= x <= 26 and 5 <= y <= 26):
@@ -85,7 +83,6 @@ def letter_z(x, y):
 
 GREEN = (hexc('#4f9d69'), hexc('#7cc48f'), hexc('#2f6b45'))
 CREAM = (hexc('#e9dcb5'), hexc('#fff4d6'), hexc('#b9a77c'))
-PURPLE = (hexc('#8a5fb8'), hexc('#b28ddc'), hexc('#5d3c85'))
 BLUE = (hexc('#4a7fc0'), hexc('#7eaee6'), hexc('#2f5689'))
 BG = hexc('#26302b')
 RIM = hexc('#3b4a42')
@@ -95,7 +92,6 @@ ICONS = {
     # page folder: (letter shape, colour of the horizontal strands, in-game icon)
     'quark-woven': (letter_q, GREEN, 'src/main/resources/assets/quark/icon.png'),
     'zeta-woven': (letter_z, BLUE, 'zeta/src/main/resources/assets/zeta/icon.png'),
-    'quark-woven-oddities': (letter_o, PURPLE, 'oddities/src/main/resources/assets/quarkoddities/icon.png'),
 }
 
 for name, (letter, strands, icon) in ICONS.items():

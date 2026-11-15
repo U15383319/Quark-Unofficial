@@ -167,8 +167,22 @@ dependencies {
 	productionCompatMods "maven.modrinth:iris:1.7.6+1.20.1"
 }
 
+// The test runs switch on Quark's "oddities" category, which is off by default, so that its content is tested too
+def enableOddities = { File runDir ->
+	def config = new File(runDir, 'config/quark-common.toml')
+	if(config.exists())
+		config.text = config.text.replaceFirst(/(?m)^([ \t]*)oddities = false(?=\r?$)/, '$1oddities = true')
+	else {
+		config.parentFile.mkdirs()
+		config.text = '[categories]\n\toddities = true\n'
+	}
+}
+tasks.named('runGametest') {
+	doFirst { enableOddities(file('build/gametest')) }
+}
+
 def productionMods = { task ->
-	task.mods.from(tasks.named('remapJar'), project(':zeta').tasks.named('remapJar'), project(':oddities').tasks.named('remapJar'), configurations.productionRuntimeMods)
+	task.mods.from(tasks.named('remapJar'), project(':zeta').tasks.named('remapJar'), configurations.productionRuntimeMods)
 	task.runDir = file('build/production')
 }
 
@@ -212,6 +226,7 @@ tasks.register('runProductionSmoke', net.fabricmc.loom.task.prod.ClientProductio
 	if(!project.hasProperty('smokeVanilla'))
 		mods.from(configurations.productionCompatMods)
 	runDir = file('build/production-compat')
+	doFirst { enableOddities(file('build/production-compat')) }
 	programArgs.addAll('--quickPlaySingleplayer', 'smoke')
 	jvmArgs.add('-Dquark.smoke=true')
 	jvmArgs.add("-Dquark.smoke.commands=${project.findProperty('smokeCommands') ?: ''}")
@@ -228,6 +243,7 @@ tasks.register('runProductionServer', net.fabricmc.loom.task.prod.ServerProducti
 	loaderVersion = project.loader_version
 	minecraftVersion = project.minecraft_version
 	runDir = file('build/production-server')
+	doFirst { enableOddities(file('build/production-server')) }
 	jvmArgs.add('-Dquark.smoke.server=true')
 	programArgs.add('nogui')
 	def dir = file('build/production-server')
@@ -247,6 +263,7 @@ tasks.register('runProductionMultiplayer', net.fabricmc.loom.task.prod.ClientPro
 	productionMods(it)
 	mods.from(remapGametestJar, configurations.productionGametestMods)
 	runDir = file('build/production-multiplayer')
+	doFirst { enableOddities(file('build/production-multiplayer')) }
 	programArgs.addAll('--quickPlayMultiplayer', 'localhost:25570')
 	jvmArgs.add('-Dquark.smoke=true')
 	jvmArgs.add("-Dquark.smoke.commands=${project.findProperty('smokeCommands') ?: ''}")
@@ -276,6 +293,7 @@ tasks.register('runProductionGametest', net.fabricmc.loom.task.prod.ServerProduc
 	loaderVersion = project.findProperty('prodLoader') ?: project.loader_version
 	minecraftVersion = project.minecraft_version
 	runDir = file('build/production-gametest')
+	doFirst { enableOddities(file('build/production-gametest')) }
 	jvmArgs.add('-Dfabric-api.gametest')
 	jvmArgs.add("-Dfabric-api.gametest.report-file=${project.buildDir}/production-junit.xml")
 }
