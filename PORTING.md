@@ -8,7 +8,7 @@
 4. [x] Quark 本体中直接使用 Forge API 的代码（编译通过）
 5. [x] 资源/数据转换：`forge:conditions` → `fabric:load_conditions`，`forge` 标签 → `c` 标签（Quark 的数据里没有 Forge 生物群系修改器/战利品修改器文件）
 6. [ ] 开发环境实际运行，逐模块对照 Forge 版验证（进行中：客户端能进入标题界面，数据加载与部分钩子已有自动测试）
-7. [ ] 第三方联动（EMI/JEI、Trinkets 代替 Curios、TerraBlender、Lootr、Flan）
+7. [ ] 第三方联动：JEI 已完成；待做 TerraBlender、EMI 原生、Lootr、Trinkets/Accessories 代替 Curios（上游的 Flan 联动没有被任何代码调用，不移植）
 
 ## 开发命令
 
@@ -19,6 +19,7 @@
 - `./gradlew runProductionGametest`：在生产服务端上用发布的 jar（加上改写成中间名的测试 jar 和 Fabric API 的 gametest 模块）运行同一套 GameTest，结果在 `build/production-junit.xml`。所有测试运行任务（`runGametest`、`runProductionGametest`、冒烟和联机）都会在配置里打开默认关闭的 oddities 类别（`build.gradle` 的 `enableOddities`），让它的内容也被测试。测试代码里不要按名字反射访问原版成员，正式环境里名字不同。加 `-PprodLoader=<版本>` 换用其他 Fabric Loader，用来验证 `fabric.mod.json` 声明的最低版本（目前 0.16.10，即 Fabric API 0.92.9 的要求；0.15.0 时 Fabric API 拒绝加载）。
 - `./gradlew runProductionCompatAudit`：同 `runProductionMixinAudit`，但另外加载 Sodium 和 Iris，用来发现与它们的 Mixin 冲突。
 - `./gradlew runProductionSmoke -PsmokeCommands="..."`：客户端冒烟（`src/gametest` 里的 `QuarkClientSmoke`，不进发布的 jar）：进入复制来的正式环境 GameTest 世界（先跑一次 `runProductionGametest`），依次执行用 `|` 分隔的步骤：命令、`wait N` 等待 N tick、`shot` 截图、`sort`/`emote 名字`（发送 Quark 的整理背包/表情网络包）、`use X Y Z`（像玩家一样右键方块），以及检查客户端看到的结果的 `expect-inv`、`expect-block`、`expect-entity`、`expect-emote`（结果打印为 `QUARK_SMOKE PASS/FAIL`，完整说明见类注释），截图在 `build/production-compat/screenshots`，然后退出。默认带 Sodium 和 Iris，加 `-PsmokeVanilla` 不带，用于对照截图。Loom 在 Java 21 上用 LWJGL 3.3.2 运行游戏，Sodium 会拒绝启动，所以这两个任务带了 `-Dsodium.checks.issue2561=false`（玩家的启动器用原版的 3.3.1，不受影响）。
+- JEI 联动的检查：`./gradlew runProductionSmoke -PsmokeVanilla -PsmokeJei -PsmokeCommands="..."` 加载 JEI（默认 `jei_version`），冒烟步骤 `jei-search`、`jei-uses`、`jei-recipes`、`jei-category`、`close` 和 `expect-jei-category`、`expect-jei-info`、`expect-jei-visible`、`expect-jei-hidden`、`expect-jei-recipes` 查看 Quark/Zeta 的 JEI 插件注册了什么（`QuarkJeiSmoke`）。测最新的 JEI 要加 `-PprodJei=<版本> -PprodFabricApi=<版本>`：JEI 15.49.0.198 起要求 Fabric Loader 0.19.4+、Fabric API 0.92.11+（已用 15.74.0.234 + Fabric API 0.92.12 测过）。
 - `./gradlew runProductionServer`，然后（日志出现 “Done” 后）另开一个 `./gradlew runProductionMultiplayer -PsmokeCommands="..."`：联机测试。前者用发布的 jar 启动正式环境的专用服务器（离线模式，端口 25570，超平坦，目录 `build/production-server`，EULA 由项目所有者为测试运行同意，写在任务里），后者启动客户端直接连进去执行同样的冒烟步骤（命令以玩家身份发送；`QuarkServerSmoke` 把加入的玩家设为 OP，玩家退出或 5 分钟后服务器自动停止）。截图在 `build/production-multiplayer/screenshots`。在 Git Bash 里运行时，以 `/` 开头的参数会被改写成 Windows 路径，要先 `export MSYS_NO_PATHCONV=1`。
 - `./gradlew runGametest`：无头游戏测试服务端（不需要 EULA），运行 `src/gametest` 中的测试后退出，每个测试的结果写在 `build/junit.xml`。目前 36 个测试，覆盖：
   - 数据：配方/条件/标签/战利品表加载，熔炼配方的 Forge 式物品堆结果，碎玻璃掉落，两个半砖合成整块。
@@ -65,7 +66,7 @@
 ## 待办
 
 - 在开发客户端中进入世界，逐模块对照 Forge 版验证（世界生成、GUI、网络、配置界面等）。
-- 第三方联动。
+- 其余第三方联动（见上面第 7 项）。
 
 ## 已知差异
 

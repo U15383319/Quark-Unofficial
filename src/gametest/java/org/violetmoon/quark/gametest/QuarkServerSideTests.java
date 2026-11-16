@@ -33,7 +33,8 @@ public class QuarkServerSideTests implements FabricGameTest {
 		int checked = 0;
 		for(String mod : List.of("quark", "zeta")) {
 			for(String name : classNames(mod)) {
-				if(isClientOnly(name) || name.contains(".mixin.") || name.endsWith("package-info"))
+				// integration packages need their (optional) mod, which isn't installed here
+				if(isClientOnly(name) || name.contains(".mixin.") || name.contains(".integration.") || name.endsWith("package-info"))
 					continue;
 				checked++;
 				try {

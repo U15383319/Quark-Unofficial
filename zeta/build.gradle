@@ -32,7 +32,3 @@ jar {
 	}
 }
 
-// Third-party integrations are ported in a later phase (see PORTING.md)
-sourceSets.main.java {
-	exclude 'org/violetmoon/zeta/integration/**'
-}

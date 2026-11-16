@@ -24,6 +24,13 @@ allprojects {
 				includeGroup 'maven.modrinth'
 			}
 		}
+		maven {
+			name = 'BlameJared'
+			url = 'https://maven.blamejared.com'
+			content {
+				includeGroup 'mezz.jei'
+			}
+		}
 	}
 
 	dependencies {
@@ -37,6 +44,10 @@ allprojects {
 
 		// Forge Config API Port shades night-config, so it is not declared separately
 		modApi "maven.modrinth:forge-config-api-port:${project.forge_config_api_port_version}"
+
+		// optional integration: compiled against the JEI API upstream uses, so that older JEI versions work too
+		modCompileOnly "mezz.jei:jei-${project.minecraft_version}-common-api:${project.jei_api_version}"
+		modCompileOnly "mezz.jei:jei-${project.minecraft_version}-fabric-api:${project.jei_api_version}"
 	}
 
 	tasks.withType(JavaCompile).configureEach {
@@ -141,6 +152,9 @@ dependencies {
 	// optional: config screen button in Mod Menu (Forge's ConfigScreenFactory)
 	modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 	modLocalRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"
+
+	// JEI in the development client (optional dependency; the integration is in integration/jei)
+	modLocalRuntime ("mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}") { transitive = false }
 }
 
 // Production check: the released jars with intermediary names, like a player's game (dev runs use Mojang names,
@@ -157,14 +171,20 @@ configurations {
 	productionCompatMods {
 		transitive = false
 	}
+	// recipe viewers Quark integrates with (runProductionSmoke -PsmokeJei)
+	productionJeiMods {
+		transitive = false
+	}
 }
 
 dependencies {
-	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	// -PprodFabricApi=<version> tests another Fabric API than the one Quark is built against
+	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.findProperty('prodFabricApi') ?: project.fabric_api_version}"
 	productionRuntimeMods "maven.modrinth:forge-config-api-port:${project.forge_config_api_port_version}"
 	productionGametestMods "net.fabricmc.fabric-api:fabric-gametest-api-v1:1.2.15+1802ada577"
 	productionCompatMods "maven.modrinth:sodium:mc1.20.1-0.5.13-fabric"
 	productionCompatMods "maven.modrinth:iris:1.7.6+1.20.1"
+	productionJeiMods "mezz.jei:jei-${project.minecraft_version}-fabric:${project.findProperty('prodJei') ?: project.jei_version}"
 }
 
 // The test runs switch on Quark's "oddities" category, which is off by default, so that its content is tested too
@@ -225,6 +245,8 @@ tasks.register('runProductionSmoke', net.fabricmc.loom.task.prod.ClientProductio
 	mods.from(remapGametestJar, configurations.productionGametestMods)
 	if(!project.hasProperty('smokeVanilla'))
 		mods.from(configurations.productionCompatMods)
+	if(project.hasProperty('smokeJei'))
+		mods.from(configurations.productionJeiMods)
 	runDir = file('build/production-compat')
 	doFirst { enableOddities(file('build/production-compat')) }
 	programArgs.addAll('--quickPlaySingleplayer', 'smoke')
@@ -323,7 +345,6 @@ jar {
 
 // Third-party integrations are ported in a later phase (see PORTING.md); their interfaces and dummy fallbacks stay
 sourceSets.main.java {
-	exclude 'org/violetmoon/quark/integration/jei/**'
 	exclude 'org/violetmoon/quark/integration/mixin/**'
 	exclude 'org/violetmoon/quark/integration/claim/FlanIntegration.java'
 	exclude 'org/violetmoon/quark/integration/lootr/Lootr*.java'

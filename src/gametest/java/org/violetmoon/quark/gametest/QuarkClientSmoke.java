@@ -40,6 +40,9 @@ import net.minecraft.world.phys.Vec3;
  * "use X Y Z": right-clicks the block with the main hand, as a player would</li>
  * <li>checks of what this client sees, retried for up to 3 seconds: "expect-inv SLOT ITEM|empty|nonempty",
  * "expect-block X Y Z BLOCK [PROPERTY=VALUE]", "expect-entity ENTITY X Y Z", "expect-emote"</li>
+ * <li>with JEI installed (QuarkJeiSmoke): "jei-search TEXT", "jei-uses ITEM", "jei-recipes ITEM", "jei-category ID" open
+ * JEI; "close" closes the screen; "expect-jei-category ID", "expect-jei-info ITEM", "expect-jei-visible ITEM",
+ * "expect-jei-hidden ITEM", "expect-jei-recipes TYPE N" check what Quark's JEI plugins registered</li>
  * </ul>
  * Results are logged as "QUARK_SMOKE PASS/FAIL ..."; then it quits. Used with runProductionSmoke and
  * runProductionMultiplayer to look at Quark next to Sodium and Iris, and over a real server connection.
@@ -149,6 +152,11 @@ public class QuarkClientSmoke implements ClientModInitializer {
 					QuarkClient.ZETA_CLIENT.sendToServer(new RequestEmoteMessage(a[1]));
 					System.out.println("QUARK_SMOKE sent emote " + a[1]);
 				}
+				case "jei-search", "jei-uses", "jei-recipes", "jei-category" -> {
+					QuarkJeiSmoke.act(mc, a);
+					wait = 20;
+				}
+				case "close" -> mc.setScreen(null);
 				case "use" -> {
 					BlockPos pos = new BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
 					var result = mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
@@ -200,6 +208,7 @@ public class QuarkClientSmoke implements ClientModInitializer {
 			};
 			case "expect-entity" -> () -> !entities(mc, a).isEmpty();
 			case "expect-emote" -> () -> EmoteHandler.getPlayerEmote(mc.player) != null;
+			case "expect-jei-category", "expect-jei-info", "expect-jei-visible", "expect-jei-hidden", "expect-jei-recipes" -> () -> QuarkJeiSmoke.check(a) == null;
 			default -> throw new IllegalArgumentException("unknown check " + a[0]);
 		};
 	}
@@ -216,6 +225,7 @@ public class QuarkClientSmoke implements ClientModInitializer {
 			case "expect-block" -> mc.level.getBlockState(new BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]))).toString();
 			case "expect-entity" -> entities(mc, a).size() + " matching";
 			case "expect-emote" -> "no emote";
+			case "expect-jei-category", "expect-jei-info", "expect-jei-visible", "expect-jei-hidden", "expect-jei-recipes" -> QuarkJeiSmoke.check(a);
 			default -> "?";
 		};
 	}

@@ -5,6 +5,9 @@ Quark Woven 4.0-463.woven.2, Zeta Woven 1.0-30.woven.2
   Quark Woven Oddities add-on is no longer needed and will not be released.
   If you played with 4.0-463.woven.1, your config already has the category switched on (config/quark-common.toml,
   "oddities = true" under [categories]); set it to false if you don't want the Oddities content.
+* JEI support, as on Forge: item information pages, matrix enchanting influences, anvil recipes for ancient tomes and
+  repairs, slab-to-block and elytra duplication crafting, the backpack's crafting grid, the crate screen. Tested
+  with JEI 15.49 and 15.74.
 * Zeta Woven: categories can now be off by default in the config. Quark Woven 4.0-463.woven.2 needs this version.
 
 Quark Woven 4.0-463.woven.1, Zeta Woven 1.0-30.woven.1, Quark Woven Oddities 1.0.0

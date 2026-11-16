@@ -71,8 +71,8 @@ public class ZetaJeiPlugin implements IModPlugin {
             //we need to manually hide potions derivative items as these are vanilla and will be populated automatically
 
             for (var h : z.registry.getRegisteredObjects(Registries.POTION)) {
-                if (!ZetaMod.ZETA.brewingRegistry.isEnabled(h.get())) {
-                    hidePotions.add(h.get());
+                if (!ZetaMod.ZETA.brewingRegistry.isEnabled(h.value())) { // Fabric: the registry hands out Holders (upstream: suppliers)
+                    hidePotions.add(h.value());
                 }
             }
 
@@ -95,7 +95,7 @@ public class ZetaJeiPlugin implements IModPlugin {
             }*/
 
             if (!stacksToHide.isEmpty())
-                Minecraft.getInstance().submitAsync(() -> jeiRuntime.getIngredientManager()
+                Minecraft.getInstance().submit(() -> jeiRuntime.getIngredientManager()
                         .removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, stacksToHide));
 
         }

@@ -28,6 +28,9 @@
 		],
 		"modmenu": [
 			"org.violetmoon.quark.base.client.config.QuarkModMenu"
+		],
+		"jei_mod_plugin": [
+			"org.violetmoon.quark.integration.jei.QuarkJeiPlugin"
 		]
 	},
 	"mixins": [

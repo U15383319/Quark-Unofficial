@@ -17,11 +17,12 @@ Like Quark on Forge, Quark Woven needs the Zeta library. Put these in your `mods
 
 Optional:
 
+- [JEI](https://modrinth.com/mod/jei): Quark's JEI support is included (item information pages, matrix enchanting influences, anvil recipes for ancient tomes and repairs, the backpack's crafting grid and more), as on Forge.
 - [Mod Menu](https://modrinth.com/mod/modmenu) adds a mod list from which Quark's config can also be opened. Without it, the config is opened with the "q" button on the title screen and the pause menu, as on Forge.
 
 ## Differences from Quark on Forge
 
-- No integrations with other mods yet: Quark's JEI, Lootr, TerraBlender and land-claim support are not ported.
+- Quark's support for Lootr, TerraBlender and Curios is not ported yet (JEI support is).
 - The Oddities content (backpacks, crates, pipes, magnets, matrix enchanting, the totem of holding and the tiny potato) is part of Quark Woven but switched off by default: tick the Oddities category on the config screen to turn it on. On Forge it needs the separate Quark Oddities add-on.
 - Wall hanging signs made from Quark wood drop hanging signs. On Forge they drop regular signs, which is an upstream bug.
 - After a config reload, recipe viewers may keep showing the old ingredients for config-dependent recipes; the recipes themselves follow the new config.
@@ -39,7 +40,7 @@ This project is an adaptation of the works above. The main changes:
 
 - Zeta's Forge implementation is replaced by a Fabric one (`org.violetmoon.zetaimplfabric`), and the code in Quark and Zeta that used Forge APIs is adapted.
 - Forge conditions and `forge:` tags in the data packs are converted to their Fabric equivalents (`fabric:load_conditions`, `c:` tags).
-- Third-party integrations are not included yet.
+- Of the integrations with other mods, only the JEI one is ported so far.
 
 The unmodified upstream source is the first commit of this repository; diff against it with git to see every change. Notes on the port (in Chinese) are in [PORTING.md](PORTING.md).
 
