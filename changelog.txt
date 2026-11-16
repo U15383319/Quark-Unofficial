@@ -8,6 +8,9 @@ Quark Woven 4.0-463.woven.2, Zeta Woven 1.0-30.woven.2
 * JEI support, as on Forge: item information pages, matrix enchanting influences, anvil recipes for ancient tomes and
   repairs, slab-to-block and elytra duplication crafting, the backpack's crafting grid, the crate screen. Tested
   with JEI 15.49 and 15.74.
+* TerraBlender support, as on Forge: with TerraBlender installed, the glimmering weald generates in a Quark region of
+  its own (general config: terrablenderAddRegion, terrablenderRegionWeight, terrablenderModifyVanillaAnyway). This
+  also brings the glimmering weald to worlds made with Terralith, which otherwise replaces the overworld's biomes.
 * Zeta Woven: categories can now be off by default in the config. Quark Woven 4.0-463.woven.2 needs this version.
 
 Quark Woven 4.0-463.woven.1, Zeta Woven 1.0-30.woven.1, Quark Woven Oddities 1.0.0

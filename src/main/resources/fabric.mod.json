@@ -31,6 +31,9 @@
 		],
 		"jei_mod_plugin": [
 			"org.violetmoon.quark.integration.jei.QuarkJeiPlugin"
+		],
+		"terrablender": [
+			"org.violetmoon.quark.integration.terrablender.TerrablenderUndergroundBiomeHandler$Entrypoint"
 		]
 	},
 	"mixins": [

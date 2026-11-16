@@ -18,8 +18,34 @@ import java.util.function.Consumer;
 import terrablender.api.Region;
 import terrablender.api.RegionType;
 import terrablender.api.Regions;
+import terrablender.api.TerraBlenderApi;
 
 public class TerrablenderUndergroundBiomeHandler extends AbstractUndergroundBiomeHandler {
+
+	// Fabric: regions can only be registered once TerraBlender has initialized (it calls the "terrablender" entrypoint,
+	// Entrypoint below, at the end of that), and Fabric doesn't order mod initializers, so Quark's common setup may come
+	// first or second. The region is registered by whichever of the two comes last.
+	private static boolean terraBlenderReady = false;
+	private static Runnable pendingRegistration = null;
+
+	private static synchronized void registerWhenReady(Runnable registration) {
+		if(terraBlenderReady)
+			registration.run();
+		else
+			pendingRegistration = registration;
+	}
+
+	public static class Entrypoint implements TerraBlenderApi {
+		@Override
+		public void onTerraBlenderInitialized() {
+			synchronized(TerrablenderUndergroundBiomeHandler.class) {
+				terraBlenderReady = true;
+				if(pendingRegistration != null)
+					pendingRegistration.run();
+				pendingRegistration = null;
+			}
+		}
+	}
 
 	public TerrablenderUndergroundBiomeHandler() {
 		Quark.LOG.info("Initializing TerraBlender underground biome compat");
@@ -32,7 +58,7 @@ public class TerrablenderUndergroundBiomeHandler extends AbstractUndergroundBiom
 			if(undergroundBiomeDescs.isEmpty() || !QuarkGeneralConfig.terrablenderAddRegion)
 				return; // No need to register a region.
 
-			Regions.register(new Region(Quark.asResource("biome_provider"), RegionType.OVERWORLD, QuarkGeneralConfig.terrablenderRegionWeight) {
+			registerWhenReady(() -> Regions.register(new Region(Quark.asResource("biome_provider"), RegionType.OVERWORLD, QuarkGeneralConfig.terrablenderRegionWeight) {
 				@Override
 				public void addBiomes(Registry<Biome> registry, Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> consumer) {
 					// Quark's region is the same as vanilla's, but with underground biomes added.
@@ -48,7 +74,7 @@ public class TerrablenderUndergroundBiomeHandler extends AbstractUndergroundBiom
 					if(!QuarkGeneralConfig.terrablenderModifyVanillaAnyway)
 						addUndergroundBiomesTo(consumer);
 				}
-			});
+			}));
 		});
 	}
 

@@ -153,6 +153,9 @@ dependencies {
 	modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 	modLocalRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"
 
+	// optional integration (integration/terrablender): a Quark region with the glimmering weald when TerraBlender is there
+	modCompileOnly "maven.modrinth:terrablender:kmob8AJ4" // 3.0.1.11 (Fabric; Modrinth version id, see worldgen mods below)
+
 	// JEI in the development client (optional dependency; the integration is in integration/jei)
 	modLocalRuntime ("mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}") { transitive = false }
 }
@@ -175,6 +178,19 @@ configurations {
 	productionJeiMods {
 		transitive = false
 	}
+	// world generation mods next to Quark's (runProductionWorldgen -PworldgenMods=...)
+	worldgenTerraBlender {
+		transitive = false
+	}
+	worldgenBiomesOPlenty {
+		transitive = false
+	}
+	worldgenTerralith {
+		transitive = false
+	}
+	worldgenTerralithTerraBlender {
+		transitive = false
+	}
 }
 
 dependencies {
@@ -185,6 +201,14 @@ dependencies {
 	productionCompatMods "maven.modrinth:sodium:mc1.20.1-0.5.13-fabric"
 	productionCompatMods "maven.modrinth:iris:1.7.6+1.20.1"
 	productionJeiMods "mezz.jei:jei-${project.minecraft_version}-fabric:${project.findProperty('prodJei') ?: project.jei_version}"
+	// Modrinth version ids, not numbers: these projects use one version number for all loaders
+	worldgenTerraBlender "maven.modrinth:terrablender:kmob8AJ4" // 3.0.1.11 (Fabric)
+	worldgenBiomesOPlenty "maven.modrinth:terrablender:kmob8AJ4"
+	worldgenBiomesOPlenty "maven.modrinth:biomes-o-plenty:eZaag2ca" // 19.0.0.96 (Fabric)
+	worldgenBiomesOPlenty "maven.modrinth:s3dmwKy5:25HLOiOl" // GlitchCore 0.0.1.1 (Fabric), needed by Biomes O' Plenty
+	worldgenTerralith "maven.modrinth:terralith:2.5.4"
+	worldgenTerralithTerraBlender "maven.modrinth:terralith:2.5.4"
+	worldgenTerralithTerraBlender "maven.modrinth:terrablender:kmob8AJ4"
 }
 
 // The test runs switch on Quark's "oddities" category, which is off by default, so that its content is tested too
@@ -291,6 +315,35 @@ tasks.register('runProductionMultiplayer', net.fabricmc.loom.task.prod.ClientPro
 	jvmArgs.add("-Dquark.smoke.commands=${project.findProperty('smokeCommands') ?: ''}")
 }
 
+// World generation check: a production dedicated server on a normal world with a fixed seed runs the commands in
+// -PserverCommands ("|"-separated, e.g. "locate biome quark:glimmering_weald") once it has started, then stops.
+// -PworldgenMods=terrablender|biomesoplenty|terralith|terralith-terrablender adds other world generation mods. The EULA line below was agreed
+// to by the project owner for these test runs.
+tasks.register('runProductionWorldgen', net.fabricmc.loom.task.prod.ServerProductionRunTask) {
+	group = 'fabric'
+	productionMods(it)
+	mods.from(remapGametestJar, configurations.productionGametestMods)
+	def extra = [terrablender: 'worldgenTerraBlender', biomesoplenty: 'worldgenBiomesOPlenty', terralith: 'worldgenTerralith',
+		'terralith-terrablender': 'worldgenTerralithTerraBlender']
+	if(project.hasProperty('worldgenMods'))
+		mods.from(configurations.named(extra[project.worldgenMods] ?: { throw new GradleException("unknown worldgenMods ${project.worldgenMods}") }()))
+	loaderVersion = project.loader_version
+	minecraftVersion = project.minecraft_version
+	runDir = file('build/production-worldgen')
+	jvmArgs.add('-Dquark.smoke.server=true')
+	jvmArgs.add("-Dquark.smoke.server.commands=${project.findProperty('serverCommands') ?: ''}")
+	programArgs.add('nogui')
+	def dir = file('build/production-worldgen')
+	doFirst {
+		project.delete(new File(dir, 'world'))
+		dir.mkdirs()
+		new File(dir, 'eula.txt').text = 'eula=true\n'
+		new File(dir, 'server.properties').text = [
+			'online-mode=false', 'server-port=25571', 'level-seed=20261116', 'spawn-protection=0', 'motd=Quark Woven worldgen test'
+		].join('\n') + '\n'
+	}
+}
+
 // the gametests as an intermediary-named mod, to run them against the released jars (runProductionGametest)
 def gametestJar = tasks.register('gametestJar', Jar) {
 	from sourceSets.gametest.output
@@ -350,6 +403,5 @@ sourceSets.main.java {
 	exclude 'org/violetmoon/quark/integration/lootr/Lootr*.java'
 	exclude 'org/violetmoon/quark/integration/lootr/client/ClientLootrIntegration.java'
 	exclude 'org/violetmoon/quark/integration/lootr/client/LootrVariantChestRenderer.java'
-	exclude 'org/violetmoon/quark/integration/terrablender/TerrablenderUndergroundBiomeHandler.java'
 	exclude 'org/violetmoon/quark/content/tweaks/compat/**'
 }
