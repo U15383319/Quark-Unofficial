@@ -31,9 +31,9 @@ import org.violetmoon.zeta.registry.IZetaBlockItemProvider;
 
 import java.util.function.Supplier;
 
-import noobanidus.mods.lootr.block.entities.LootrChestBlockEntity;
-import noobanidus.mods.lootr.config.ConfigManager;
-import noobanidus.mods.lootr.util.ChestUtil;
+import net.zestyblaze.lootr.block.entities.LootrChestBlockEntity;
+import net.zestyblaze.lootr.config.ConfigManager;
+import net.zestyblaze.lootr.util.ChestUtil;
 
 /**
  * Copy of
@@ -49,9 +49,9 @@ public class LootrVariantTrappedChestBlock extends VariantTrappedChestBlock impl
 
 	@Override
 	public float getExplosionResistance() {
-		if(ConfigManager.BLAST_IMMUNE.get()) {
+		if(ConfigManager.get().breaking.blast_immune) {
 			return Float.MAX_VALUE;
-		} else if(ConfigManager.BLAST_RESISTANT.get()) {
+		} else if(ConfigManager.get().breaking.blast_resistant) {
 			return 16.0f;
 		} else {
 			return super.getExplosionResistance();

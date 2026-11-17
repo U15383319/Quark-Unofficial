@@ -1,5 +1,6 @@
 package org.violetmoon.quark.integration.lootr.client;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.ChestRenderer;
@@ -15,8 +16,7 @@ import org.violetmoon.quark.integration.lootr.LootrVariantChestBlockEntity;
 
 import java.util.UUID;
 
-import noobanidus.mods.lootr.config.ConfigManager;
-import noobanidus.mods.lootr.util.Getter;
+import net.zestyblaze.lootr.config.ConfigManager;
 
 public class LootrVariantChestRenderer<T extends LootrVariantChestBlockEntity> extends ChestRenderer<T> {
 
@@ -35,7 +35,7 @@ public class LootrVariantChestRenderer<T extends LootrVariantChestBlockEntity> e
 
 		//lazy-init pattern
 		if(playerIdCache == null) {
-			Player player = Getter.getPlayer();
+			Player player = Minecraft.getInstance().player; // Fabric: Lootr has no Getter
 			if(player != null)
 				playerIdCache = player.getUUID();
 		}

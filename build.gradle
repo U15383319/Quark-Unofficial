@@ -164,6 +164,10 @@ dependencies {
 	// optional integration (integration/terrablender): a Quark region with the glimmering weald when TerraBlender is there
 	modCompileOnly "maven.modrinth:terrablender:kmob8AJ4" // 3.0.1.11 (Fabric; Modrinth version id, see worldgen mods below)
 
+	// optional integration (integration/lootr): Lootr versions of the variant chests. Lootr's config class needs Cloth Config
+	modCompileOnly "maven.modrinth:lootr:nj1zDLc6" // 0.7.35.86 (Fabric; Modrinth version id)
+	modCompileOnly "maven.modrinth:9s6osm5g:2xQdCMyG" // Cloth Config 11.1.136 (Fabric)
+
 	// JEI in the development client (optional dependency; the integration is in integration/jei)
 	modLocalRuntime ("mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}") { transitive = false }
 	// EMI (optional dependency; integration/emi, and Zeta's ZetaEmiPlugin)
@@ -204,6 +208,9 @@ configurations {
 	worldgenTerralithTerraBlender {
 		transitive = false
 	}
+	worldgenLootr {
+		transitive = false
+	}
 }
 
 dependencies {
@@ -223,6 +230,8 @@ dependencies {
 	worldgenTerralith "maven.modrinth:terralith:2.5.4"
 	worldgenTerralithTerraBlender "maven.modrinth:terralith:2.5.4"
 	worldgenTerralithTerraBlender "maven.modrinth:terrablender:kmob8AJ4"
+	worldgenLootr "maven.modrinth:lootr:nj1zDLc6" // 0.7.35.86 (Fabric)
+	worldgenLootr "maven.modrinth:9s6osm5g:2xQdCMyG" // Cloth Config 11.1.136 (Fabric), needed by Lootr
 }
 
 // The test runs switch on Quark's "oddities" category, which is off by default, so that its content is tested too
@@ -288,6 +297,8 @@ tasks.register('runProductionSmoke', net.fabricmc.loom.task.prod.ClientProductio
 		mods.from(configurations.productionJeiMods)
 	if(project.hasProperty('smokeEmi'))
 		mods.from(configurations.productionEmiMods)
+	if(project.hasProperty('smokeLootr'))
+		mods.from(configurations.worldgenLootr)
 	runDir = file('build/production-compat')
 	doFirst { enableOddities(file('build/production-compat'), project.findProperty('smokeOddities') != 'false') }
 	programArgs.addAll('--quickPlaySingleplayer', 'smoke')
@@ -334,14 +345,14 @@ tasks.register('runProductionMultiplayer', net.fabricmc.loom.task.prod.ClientPro
 
 // World generation check: a production dedicated server on a normal world with a fixed seed runs the commands in
 // -PserverCommands ("|"-separated, e.g. "locate biome quark:glimmering_weald") once it has started, then stops.
-// -PworldgenMods=terrablender|biomesoplenty|terralith|terralith-terrablender adds other world generation mods. The EULA line below was agreed
+// -PworldgenMods=terrablender|biomesoplenty|terralith|terralith-terrablender|lootr adds other world generation mods. The EULA line below was agreed
 // to by the project owner for these test runs.
 tasks.register('runProductionWorldgen', net.fabricmc.loom.task.prod.ServerProductionRunTask) {
 	group = 'fabric'
 	productionMods(it)
 	mods.from(remapGametestJar, configurations.productionGametestMods)
 	def extra = [terrablender: 'worldgenTerraBlender', biomesoplenty: 'worldgenBiomesOPlenty', terralith: 'worldgenTerralith',
-		'terralith-terrablender': 'worldgenTerralithTerraBlender']
+		'terralith-terrablender': 'worldgenTerralithTerraBlender', lootr: 'worldgenLootr']
 	if(project.hasProperty('worldgenMods'))
 		mods.from(configurations.named(extra[project.worldgenMods] ?: { throw new GradleException("unknown worldgenMods ${project.worldgenMods}") }()))
 	loaderVersion = project.loader_version
@@ -415,10 +426,6 @@ jar {
 
 // Third-party integrations are ported in a later phase (see PORTING.md); their interfaces and dummy fallbacks stay
 sourceSets.main.java {
-	exclude 'org/violetmoon/quark/integration/mixin/**'
 	exclude 'org/violetmoon/quark/integration/claim/FlanIntegration.java'
-	exclude 'org/violetmoon/quark/integration/lootr/Lootr*.java'
-	exclude 'org/violetmoon/quark/integration/lootr/client/ClientLootrIntegration.java'
-	exclude 'org/violetmoon/quark/integration/lootr/client/LootrVariantChestRenderer.java'
 	exclude 'org/violetmoon/quark/content/tweaks/compat/**'
 }

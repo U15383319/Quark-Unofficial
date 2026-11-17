@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.MixinEnvironment;
 import org.violetmoon.quark.base.proxy.CommonProxy;
 import org.violetmoon.quark.integration.claim.IClaimIntegration;
 import org.violetmoon.quark.integration.lootr.ILootrIntegration;
+import org.violetmoon.quark.integration.lootr.LootrIntegration;
 import org.violetmoon.quark.integration.terrablender.AbstractUndergroundBiomeHandler;
 import org.violetmoon.quark.integration.terrablender.TerrablenderUndergroundBiomeHandler;
 import org.violetmoon.quark.integration.terrablender.VanillaUndergroundBiomeHandler;
@@ -30,10 +31,12 @@ public class Quark {
 	public static Quark instance;
 	public static CommonProxy proxy;
 
-	// Fabric: Flan and Lootr support comes with the integration phase; until then use the fallbacks
+	// Fabric: upstream's Flan integration is never used (nothing calls it), so it isn't ported
 	public static final IClaimIntegration FLAN_INTEGRATION = new IClaimIntegration.Dummy();
 
-	public static final ILootrIntegration LOOTR_INTEGRATION = new ILootrIntegration.Dummy();
+	public static final ILootrIntegration LOOTR_INTEGRATION = ZETA.modIntegration("lootr",
+			() -> LootrIntegration::new,
+			() -> ILootrIntegration.Dummy::new);
 
 	public static final AbstractUndergroundBiomeHandler TERRABLENDER_INTEGRATION = ZETA.modIntegration("terrablender",
 			() -> TerrablenderUndergroundBiomeHandler::new,

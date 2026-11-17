@@ -1,5 +1,6 @@
 package org.violetmoon.quark.base;
 
+import org.violetmoon.quark.integration.lootr.client.ClientLootrIntegration;
 import org.violetmoon.quark.integration.lootr.client.IClientLootrIntegration;
 import org.violetmoon.zeta.client.ClientTicker;
 import org.violetmoon.zeta.client.ZetaClient;
@@ -20,7 +21,8 @@ public class QuarkClient {
 	public static final String INV_GROUP = "quark.gui.keygroup.inv";
 	public static final String EMOTE_GROUP = "quark.gui.keygroup.emote";
 
-	// Fabric: Lootr support comes with the integration phase
-	public static final IClientLootrIntegration LOOTR_INTEGRATION = new IClientLootrIntegration.Dummy();
+	public static final IClientLootrIntegration LOOTR_INTEGRATION = Quark.ZETA.modIntegration("lootr",
+			() -> ClientLootrIntegration::new,
+			() -> IClientLootrIntegration.Dummy::new);
 
 }
