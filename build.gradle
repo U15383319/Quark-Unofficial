@@ -135,6 +135,13 @@ loom {
 
 repositories {
 	maven {
+		name = 'Ladysnake (Cardinal Components, for compiling against Trinkets)'
+		url = 'https://maven.ladysnake.org/releases'
+		content {
+			includeGroup 'dev.onyxstudios.cardinal-components-api'
+		}
+	}
+	maven {
 		name = 'JamiesWhiteShirt'
 		url = 'https://maven.jamieswhiteshirt.com/libs-release'
 		content {
@@ -168,6 +175,12 @@ dependencies {
 	modCompileOnly "maven.modrinth:lootr:nj1zDLc6" // 0.7.35.86 (Fabric; Modrinth version id)
 	modCompileOnly "maven.modrinth:9s6osm5g:2xQdCMyG" // Cloth Config 11.1.136 (Fabric)
 
+	// optional integration (content/tweaks/compat/*TrinketsCompat): Trinkets instead of upstream's Curios. Trinkets
+	// bundles Cardinal Components, which its API extends, so that is needed for compiling too
+	modCompileOnly "maven.modrinth:trinkets:AHxQGtuC" // 3.7.2 (Modrinth version id)
+	modCompileOnly "dev.onyxstudios.cardinal-components-api:cardinal-components-base:5.2.0"
+	modCompileOnly "dev.onyxstudios.cardinal-components-api:cardinal-components-entity:5.2.0"
+
 	// JEI in the development client (optional dependency; the integration is in integration/jei)
 	modLocalRuntime ("mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}") { transitive = false }
 	// EMI (optional dependency; integration/emi, and Zeta's ZetaEmiPlugin)
@@ -193,6 +206,9 @@ configurations {
 		transitive = false
 	}
 	productionEmiMods {
+		transitive = false
+	}
+	productionTrinketsMods {
 		transitive = false
 	}
 	// world generation mods next to Quark's (runProductionWorldgen -PworldgenMods=...)
@@ -222,6 +238,7 @@ dependencies {
 	productionCompatMods "maven.modrinth:iris:1.7.6+1.20.1"
 	productionJeiMods "mezz.jei:jei-${project.minecraft_version}-fabric:${project.findProperty('prodJei') ?: project.jei_version}"
 	productionEmiMods "dev.emi:emi-fabric:${project.emi_version}"
+	productionTrinketsMods "maven.modrinth:trinkets:AHxQGtuC" // 3.7.2, with Cardinal Components inside
 	// Modrinth version ids, not numbers: these projects use one version number for all loaders
 	worldgenTerraBlender "maven.modrinth:terrablender:kmob8AJ4" // 3.0.1.11 (Fabric)
 	worldgenBiomesOPlenty "maven.modrinth:terrablender:kmob8AJ4"
@@ -299,6 +316,8 @@ tasks.register('runProductionSmoke', net.fabricmc.loom.task.prod.ClientProductio
 		mods.from(configurations.productionEmiMods)
 	if(project.hasProperty('smokeLootr'))
 		mods.from(configurations.worldgenLootr)
+	if(project.hasProperty('smokeTrinkets'))
+		mods.from(configurations.productionTrinketsMods)
 	runDir = file('build/production-compat')
 	doFirst { enableOddities(file('build/production-compat'), project.findProperty('smokeOddities') != 'false') }
 	programArgs.addAll('--quickPlaySingleplayer', 'smoke')
@@ -427,5 +446,6 @@ jar {
 // Third-party integrations are ported in a later phase (see PORTING.md); their interfaces and dummy fallbacks stay
 sourceSets.main.java {
 	exclude 'org/violetmoon/quark/integration/claim/FlanIntegration.java'
-	exclude 'org/violetmoon/quark/content/tweaks/compat/**'
+	// Curios doesn't exist on Fabric; content/tweaks/compat/*TrinketsCompat take their place
+	exclude 'org/violetmoon/quark/content/tweaks/compat/*CuriosCompat.java'
 }

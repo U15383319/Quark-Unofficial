@@ -43,6 +43,9 @@ import net.minecraft.world.phys.Vec3;
  * <li>with JEI installed (QuarkJeiSmoke): "jei-search TEXT", "jei-uses ITEM", "jei-recipes ITEM", "jei-category ID" open
  * JEI; "close" closes the screen; "expect-jei-category ID", "expect-jei-info ITEM", "expect-jei-visible ITEM",
  * "expect-jei-hidden ITEM", "expect-jei-recipes TYPE N" check what Quark's JEI plugins registered</li>
+ * <li>"use-item" (main hand, at nothing), "respawn", "attack-entity ENTITY" (the nearest one), "expect-count SLOT N"</li>
+ * <li>with Trinkets installed (QuarkTrinketsSmoke, singleplayer): "trinket-equip GROUP/SLOT ITEM",
+ * "expect-trinket GROUP/SLOT ITEM|empty"</li>
  * <li>with EMI installed (QuarkEmiSmoke): "emi-search", "emi-uses", "emi-recipes", "emi-category" and
  * "expect-emi-category ID", "expect-emi-info ITEM", "expect-emi-visible ITEM", "expect-emi-hidden ITEM",
  * "expect-emi-recipe ID", "expect-emi-workstation CATEGORY ITEM"</li>
@@ -163,6 +166,30 @@ public class QuarkClientSmoke implements ClientModInitializer {
 					QuarkEmiSmoke.act(mc, a);
 					wait = 20;
 				}
+				case "trinket-equip" -> {
+					QuarkTrinketsSmoke.act(mc, a);
+					wait = 5;
+				}
+				// right-clicks with the main hand item, at nothing
+				case "use-item" -> {
+					var result = mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+					System.out.println("QUARK_SMOKE used item -> " + result);
+					wait = 5;
+				}
+				case "respawn" -> {
+					mc.player.respawn();
+					mc.setScreen(null);
+					wait = 20;
+				}
+				// left-clicks the nearest entity of a type within 8 blocks
+				case "attack-entity" -> {
+					var type = BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(a[1]));
+					Entity target = mc.level.getEntities((Entity) null, mc.player.getBoundingBox().inflate(8), e -> e.getType() == type)
+						.stream().min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(mc.player))).orElseThrow();
+					mc.gameMode.attack(mc.player, target);
+					System.out.println("QUARK_SMOKE attacked " + target);
+					wait = 10;
+				}
 				case "close" -> mc.setScreen(null);
 				case "use" -> {
 					BlockPos pos = new BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
@@ -215,6 +242,8 @@ public class QuarkClientSmoke implements ClientModInitializer {
 			};
 			case "expect-entity" -> () -> !entities(mc, a).isEmpty();
 			case "expect-emote" -> () -> EmoteHandler.getPlayerEmote(mc.player) != null;
+			case "expect-count" -> () -> mc.player.getInventory().getItem(Integer.parseInt(a[1])).getCount() == Integer.parseInt(a[2]);
+			case "expect-trinket" -> () -> QuarkTrinketsSmoke.check(mc, a) == null;
 			case "expect-jei-category", "expect-jei-info", "expect-jei-visible", "expect-jei-hidden", "expect-jei-recipes" -> () -> QuarkJeiSmoke.check(a) == null;
 			case "expect-emi-category", "expect-emi-info", "expect-emi-visible", "expect-emi-hidden", "expect-emi-recipe", "expect-emi-workstation" -> () -> QuarkEmiSmoke.check(a) == null;
 			default -> throw new IllegalArgumentException("unknown check " + a[0]);
@@ -233,6 +262,8 @@ public class QuarkClientSmoke implements ClientModInitializer {
 			case "expect-block" -> mc.level.getBlockState(new BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]))).toString();
 			case "expect-entity" -> entities(mc, a).size() + " matching";
 			case "expect-emote" -> "no emote";
+			case "expect-count" -> mc.player.getInventory().getItem(Integer.parseInt(a[1])).toString();
+			case "expect-trinket" -> QuarkTrinketsSmoke.check(mc, a);
 			case "expect-jei-category", "expect-jei-info", "expect-jei-visible", "expect-jei-hidden", "expect-jei-recipes" -> QuarkJeiSmoke.check(a);
 			case "expect-emi-category", "expect-emi-info", "expect-emi-visible", "expect-emi-hidden", "expect-emi-recipe", "expect-emi-workstation" -> QuarkEmiSmoke.check(a);
 			default -> "?";

@@ -13,6 +13,7 @@ import net.minecraft.world.entity.player.Player;
 
 import org.violetmoon.quark.addons.oddities.client.render.entity.TotemOfHoldingRenderer;
 import org.violetmoon.quark.addons.oddities.entity.TotemOfHoldingEntity;
+import org.violetmoon.quark.content.tweaks.compat.TotemOfHoldingTrinketsCompat;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.zeta.client.event.load.ZAddModels;
 import org.violetmoon.zeta.client.event.load.ZClientSetup;
@@ -63,6 +64,10 @@ public class TotemOfHoldingModule extends ZetaModule {
 				.setCustomClientFactory((spawnEntity, world) -> new TotemOfHoldingEntity(totemType, world))
 				.build("totem");
 		Quark.ZETA.registry.register(totemType, "totem", Registries.ENTITY_TYPE);
+
+		// Fabric: Trinkets instead of Curios; it has to see the slots before they are emptied on death
+		if(zeta().isModLoaded("trinkets"))
+			TotemOfHoldingTrinketsCompat.init();
 	}
 
 	@PlayEvent
@@ -87,7 +92,8 @@ public class TotemOfHoldingModule extends ZetaModule {
 						.map(ItemEntity::getItem)
 						.filter(stack -> !stack.isEmpty())
 						.forEach(totem::addItem);
-				// Fabric: Curios does not exist on Fabric; Trinkets support comes with the integration phase
+				if (zeta().isModLoaded("trinkets")) // Fabric: Trinkets instead of Curios
+					TotemOfHoldingTrinketsCompat.saveCurios(player, totem);
 				if(!player.level().isClientSide)
 					player.level().addFreshEntity(totem);
 

@@ -20,7 +20,7 @@ Optional: **JEI** or **EMI** (both supported), **Mod Menu**.
 
 ## Differences from the Forge version
 
-- Curios support is not ported yet (JEI, EMI, TerraBlender and Lootr are supported).
+- Trinkets instead of Curios (which is Forge only); JEI, EMI, TerraBlender and Lootr are supported too.
 - The Oddities content (backpacks, crates, pipes, magnets, matrix enchanting, totem of holding, tiny potato) is included but off by default: tick the Oddities category on the config screen. On Forge it needs the Quark Oddities add-on.
 - Wall hanging signs made from Quark wood drop hanging signs instead of regular signs (an upstream bug, fixed here).
 
