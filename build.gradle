@@ -31,6 +31,13 @@ allprojects {
 				includeGroup 'mezz.jei'
 			}
 		}
+		maven {
+			name = 'TerraformersMC (EMI)'
+			url = 'https://maven.terraformersmc.com/releases'
+			content {
+				includeGroup 'dev.emi'
+			}
+		}
 	}
 
 	dependencies {
@@ -48,6 +55,7 @@ allprojects {
 		// optional integration: compiled against the JEI API upstream uses, so that older JEI versions work too
 		modCompileOnly "mezz.jei:jei-${project.minecraft_version}-common-api:${project.jei_api_version}"
 		modCompileOnly "mezz.jei:jei-${project.minecraft_version}-fabric-api:${project.jei_api_version}"
+		modCompileOnly "dev.emi:emi-fabric:${project.emi_version}:api"
 	}
 
 	tasks.withType(JavaCompile).configureEach {
@@ -158,6 +166,8 @@ dependencies {
 
 	// JEI in the development client (optional dependency; the integration is in integration/jei)
 	modLocalRuntime ("mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}") { transitive = false }
+	// EMI (optional dependency; integration/emi, and Zeta's ZetaEmiPlugin)
+	modLocalRuntime ("dev.emi:emi-fabric:${project.emi_version}") { transitive = false }
 }
 
 // Production check: the released jars with intermediary names, like a player's game (dev runs use Mojang names,
@@ -174,8 +184,11 @@ configurations {
 	productionCompatMods {
 		transitive = false
 	}
-	// recipe viewers Quark integrates with (runProductionSmoke -PsmokeJei)
+	// recipe viewers Quark integrates with (runProductionSmoke -PsmokeJei / -PsmokeEmi)
 	productionJeiMods {
+		transitive = false
+	}
+	productionEmiMods {
 		transitive = false
 	}
 	// world generation mods next to Quark's (runProductionWorldgen -PworldgenMods=...)
@@ -201,6 +214,7 @@ dependencies {
 	productionCompatMods "maven.modrinth:sodium:mc1.20.1-0.5.13-fabric"
 	productionCompatMods "maven.modrinth:iris:1.7.6+1.20.1"
 	productionJeiMods "mezz.jei:jei-${project.minecraft_version}-fabric:${project.findProperty('prodJei') ?: project.jei_version}"
+	productionEmiMods "dev.emi:emi-fabric:${project.emi_version}"
 	// Modrinth version ids, not numbers: these projects use one version number for all loaders
 	worldgenTerraBlender "maven.modrinth:terrablender:kmob8AJ4" // 3.0.1.11 (Fabric)
 	worldgenBiomesOPlenty "maven.modrinth:terrablender:kmob8AJ4"
@@ -212,13 +226,14 @@ dependencies {
 }
 
 // The test runs switch on Quark's "oddities" category, which is off by default, so that its content is tested too
-def enableOddities = { File runDir ->
+// (runProductionSmoke -PsmokeOddities=false switches it off, to see disabled content hidden)
+def enableOddities = { File runDir, boolean on = true ->
 	def config = new File(runDir, 'config/quark-common.toml')
 	if(config.exists())
-		config.text = config.text.replaceFirst(/(?m)^([ \t]*)oddities = false(?=\r?$)/, '$1oddities = true')
+		config.text = config.text.replaceFirst(/(?m)^([ \t]*)oddities = (true|false)(?=\r?$)/, '$1oddities = ' + on)
 	else {
 		config.parentFile.mkdirs()
-		config.text = '[categories]\n\toddities = true\n'
+		config.text = '[categories]\n\toddities = ' + on + '\n'
 	}
 }
 tasks.named('runGametest') {
@@ -271,8 +286,10 @@ tasks.register('runProductionSmoke', net.fabricmc.loom.task.prod.ClientProductio
 		mods.from(configurations.productionCompatMods)
 	if(project.hasProperty('smokeJei'))
 		mods.from(configurations.productionJeiMods)
+	if(project.hasProperty('smokeEmi'))
+		mods.from(configurations.productionEmiMods)
 	runDir = file('build/production-compat')
-	doFirst { enableOddities(file('build/production-compat')) }
+	doFirst { enableOddities(file('build/production-compat'), project.findProperty('smokeOddities') != 'false') }
 	programArgs.addAll('--quickPlaySingleplayer', 'smoke')
 	jvmArgs.add('-Dquark.smoke=true')
 	jvmArgs.add("-Dquark.smoke.commands=${project.findProperty('smokeCommands') ?: ''}")

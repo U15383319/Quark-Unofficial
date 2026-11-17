@@ -16,7 +16,7 @@ The config opens from the **q** button on the title screen and the pause menu. T
 - **Fabric API** 0.92.9 or newer
 - **Forge Config API Port**
 
-Optional: **JEI** (Quark's JEI support is included), **Mod Menu**.
+Optional: **JEI** or **EMI** (both supported), **Mod Menu**.
 
 ## Differences from the Forge version
 

@@ -32,6 +32,9 @@
 		"jei_mod_plugin": [
 			"org.violetmoon.quark.integration.jei.QuarkJeiPlugin"
 		],
+		"emi": [
+			"org.violetmoon.quark.integration.emi.QuarkEmiPlugin"
+		],
 		"terrablender": [
 			"org.violetmoon.quark.integration.terrablender.TerrablenderUndergroundBiomeHandler$Entrypoint"
 		]

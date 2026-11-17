@@ -43,6 +43,9 @@ import net.minecraft.world.phys.Vec3;
  * <li>with JEI installed (QuarkJeiSmoke): "jei-search TEXT", "jei-uses ITEM", "jei-recipes ITEM", "jei-category ID" open
  * JEI; "close" closes the screen; "expect-jei-category ID", "expect-jei-info ITEM", "expect-jei-visible ITEM",
  * "expect-jei-hidden ITEM", "expect-jei-recipes TYPE N" check what Quark's JEI plugins registered</li>
+ * <li>with EMI installed (QuarkEmiSmoke): "emi-search", "emi-uses", "emi-recipes", "emi-category" and
+ * "expect-emi-category ID", "expect-emi-info ITEM", "expect-emi-visible ITEM", "expect-emi-hidden ITEM",
+ * "expect-emi-recipe ID", "expect-emi-workstation CATEGORY ITEM"</li>
  * </ul>
  * Results are logged as "QUARK_SMOKE PASS/FAIL ..."; then it quits. Used with runProductionSmoke and
  * runProductionMultiplayer to look at Quark next to Sodium and Iris, and over a real server connection.
@@ -156,6 +159,10 @@ public class QuarkClientSmoke implements ClientModInitializer {
 					QuarkJeiSmoke.act(mc, a);
 					wait = 20;
 				}
+				case "emi-search", "emi-uses", "emi-recipes", "emi-category" -> {
+					QuarkEmiSmoke.act(mc, a);
+					wait = 20;
+				}
 				case "close" -> mc.setScreen(null);
 				case "use" -> {
 					BlockPos pos = new BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
@@ -209,6 +216,7 @@ public class QuarkClientSmoke implements ClientModInitializer {
 			case "expect-entity" -> () -> !entities(mc, a).isEmpty();
 			case "expect-emote" -> () -> EmoteHandler.getPlayerEmote(mc.player) != null;
 			case "expect-jei-category", "expect-jei-info", "expect-jei-visible", "expect-jei-hidden", "expect-jei-recipes" -> () -> QuarkJeiSmoke.check(a) == null;
+			case "expect-emi-category", "expect-emi-info", "expect-emi-visible", "expect-emi-hidden", "expect-emi-recipe", "expect-emi-workstation" -> () -> QuarkEmiSmoke.check(a) == null;
 			default -> throw new IllegalArgumentException("unknown check " + a[0]);
 		};
 	}
@@ -226,6 +234,7 @@ public class QuarkClientSmoke implements ClientModInitializer {
 			case "expect-entity" -> entities(mc, a).size() + " matching";
 			case "expect-emote" -> "no emote";
 			case "expect-jei-category", "expect-jei-info", "expect-jei-visible", "expect-jei-hidden", "expect-jei-recipes" -> QuarkJeiSmoke.check(a);
+			case "expect-emi-category", "expect-emi-info", "expect-emi-visible", "expect-emi-hidden", "expect-emi-recipe", "expect-emi-workstation" -> QuarkEmiSmoke.check(a);
 			default -> "?";
 		};
 	}

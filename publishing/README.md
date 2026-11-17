@@ -45,6 +45,7 @@ Modrinth / CurseForge 项目页用的内容，每个模组一个文件夹：
 | | Forge Config API Port | 必需（实际由 Zeta Woven 需要；写上是因为不是所有启动器都会安装依赖的依赖） |
 | | Reach Entity Attributes | 内嵌（Modrinth: Embedded；CurseForge: Embedded Library），已打包在 jar 里 |
 | | JEI | 可选 |
+| | EMI | 可选 |
 | | Mod Menu | 可选 |
 
 ## 以后发布新版本
