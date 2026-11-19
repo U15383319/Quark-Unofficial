@@ -76,7 +76,7 @@
 ## 已知差异
 
 - oddities 类别（背包、板条箱、管道、磁铁、矩阵附魔、不死图腾、小土豆）：上游只有安装了 Quark Oddities 附加模组（模组 ID `quarkoddities`，本身没有内容）才启用。本移植不发布对应的附加模组，而是把它作为 Quark 的一部分、默认关闭，在配置首页勾选 Oddities 类别即可启用。为此 Zeta 的 `ZetaCategory` 增加了 `enabledByDefault`（配置中类别开关的默认值）；上游的 `Quark.ODDITIES_ID` 已删除。
-- 有意修正的上游 bug：Forge 版的墙上悬挂告示牌掉落的是普通告示牌；本移植版改为掉落悬挂告示牌（`WoodSetHandler`，与原版的写法一致）。
+- 有意修正的上游 bug：Forge 版的墙上悬挂告示牌掉落的是普通告示牌；本移植版改为掉落悬挂告示牌（`WoodSetHandler`，与原版的写法一致）。JEI/EMI 信息页里其他模组（含原版）物品的开头，上游代码用的翻译键是 `.jei.hint.preamble`，语言文件里是 `.jei.hint_preamble`，于是显示成未翻译的键并和正文连在一起；改为语言文件里的键（`AbstractGatherHints`），显示为单独一行的“[Quark]”。
 - `FlagIngredient` 改为 Fabric `CustomIngredient`，`getItems()` 结果由 Fabric 缓存，配置热重载后 JEI 显示可能不刷新（匹配逻辑本身是实时的）。
 - 可燃性钩子拿不到 Forge 传入的朝向（原版不记录），传 null；Quark 的实现都不使用它。
 - 生物破坏事件在实体 tick 之外（如玩家操作）读取规则时，事件中的实体为 null。

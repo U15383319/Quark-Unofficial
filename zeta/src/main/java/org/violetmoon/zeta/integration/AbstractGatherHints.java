@@ -38,7 +38,9 @@ abstract class AbstractGatherHints implements ZGatherHints {
 		this.registryAccess = registryAccess;
 		this.blacklist = blacklist;
 
-		this.externalPreamble = Component.translatable(modId + ".jei.hint.preamble");
+		// Zeta Woven: upstream asks for ".jei.hint.preamble", but the language files (Quark's and Zeta's) have
+		// ".jei.hint_preamble" ("[Quark]" and a line break), so the raw key showed in front of hints on other mods' items
+		this.externalPreamble = Component.translatable(modId + ".jei.hint_preamble");
 		externalPreamble.setStyle(externalPreamble.getStyle().withColor(0x0b5d4b));
 	}
 
