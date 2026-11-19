@@ -103,6 +103,8 @@ public class QuarkClientSmoke implements ClientModInitializer {
 		joined = true;
 		// screenshots without HUD, chat or the tutorial toast
 		mc.options.hideGui = true;
+		// the window may lose focus during a test run; don't let the game pause then
+		mc.options.pauseOnLostFocus = false;
 		mc.getTutorial().setStep(TutorialSteps.NONE);
 
 		if(firstStep) {
