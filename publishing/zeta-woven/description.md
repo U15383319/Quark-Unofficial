@@ -2,7 +2,7 @@
 
 The library Quark Woven is built on. It adds nothing by itself; install it for Quark Woven.
 
-Based on Zeta 1.0-29.135 (the version Quark 4.0-463 uses) plus the fix from Zeta 1.0-30.
+Based on Zeta 1.0-29.135 (the version Quark 4.0-463 uses) plus the fix from Zeta 1.0-30, with EMI support added next to JEI's, and config categories that can be off by default.
 
 ## Requirements
 

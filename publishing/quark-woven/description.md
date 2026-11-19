@@ -16,13 +16,21 @@ The config opens from the **q** button on the title screen and the pause menu. T
 - **Fabric API** 0.92.9 or newer
 - **Forge Config API Port**
 
-Optional: **JEI** or **EMI** (both supported), **Mod Menu**.
+Optional: **Mod Menu**.
+
+## Works with
+
+- **JEI** and **EMI**: information pages, matrix enchanting influences, anvil recipes and more.
+- **TerraBlender**: the glimmering weald gets a region of its own.
+- **Lootr**: the wood variant chests in structures become Lootr chests.
+- **Trinkets**: the totem of holding puts trinkets back, Better Elytra Rocket accepts an elytra in a trinket slot.
+- **Sodium** and **Iris**, including shader packs.
 
 ## Differences from the Forge version
 
-- Trinkets instead of Curios (which is Forge only); JEI, EMI, TerraBlender and Lootr are supported too.
 - The Oddities content (backpacks, crates, pipes, magnets, matrix enchanting, totem of holding, tiny potato) is included but off by default: tick the Oddities category on the config screen. On Forge it needs the Quark Oddities add-on.
-- Wall hanging signs made from Quark wood drop hanging signs instead of regular signs (an upstream bug, fixed here).
+- Trinkets instead of Curios, which is Forge only. EMI support is new.
+- Some upstream bugs are fixed: wall hanging signs drop hanging signs, a shulker box placed into a bottled cloud keeps its contents, and information pages start with "[Quark]" instead of a raw key.
 
 ## Credits
 
