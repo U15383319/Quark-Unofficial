@@ -50,6 +50,9 @@ import java.util.stream.Stream;
 
 @JeiPlugin
 public class QuarkJeiPlugin implements IModPlugin {
+    // Quark Woven: EMI runs JEI plugins too (when both are installed), but QuarkEmiPlugin already adds all of this to EMI
+    private static final boolean EMI = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("emi");
+
     private static final ResourceLocation UID = new ResourceLocation(Quark.MOD_ID, Quark.MOD_ID);
 
     public static final RecipeType<InfluenceEntry> INFLUENCING =
@@ -63,11 +66,17 @@ public class QuarkJeiPlugin implements IModPlugin {
 
     @Override
     public void registerItemSubtypes(@NotNull ISubtypeRegistration registration) {
+        if (EMI)
+            return;
+
         registration.useNbtForSubtypes(AncientTomesModule.ancient_tome);
     }
 
     @Override
     public void registerVanillaCategoryExtensions(@NotNull IVanillaCategoryExtensionRegistration registration) {
+        if (EMI)
+            return;
+
         registration.getCraftingCategory().addCategoryExtension(ElytraDuplicationRecipe.class, ElytraDuplicationExtension::new);
         registration.getCraftingCategory().addCategoryExtension(SlabToBlockRecipe.class, SlabToBlockExtension::new);
     }
@@ -78,12 +87,18 @@ public class QuarkJeiPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(@NotNull IRecipeCategoryRegistration registration) {
+        if (EMI)
+            return;
+
         if (matrix())
             registration.addRecipeCategories(new InfluenceCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
     public void registerRecipes(@NotNull IRecipeRegistration registration) {
+        if (EMI)
+            return;
+
         IVanillaRecipeFactory factory = registration.getVanillaRecipeFactory();
 
         if (Quark.ZETA.modules.isEnabled(AncientTomesModule.class))
@@ -103,6 +118,9 @@ public class QuarkJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(@NotNull IRecipeCatalystRegistration registration) {
+        if (EMI)
+            return;
+
         if (Quark.ZETA.modules.isEnabled(VariantFurnacesModule.class)) {
             registration.addRecipeCatalyst(new ItemStack(VariantFurnacesModule.deepslateFurnace), RecipeTypes.FUELING, RecipeTypes.SMELTING);
             registration.addRecipeCatalyst(new ItemStack(VariantFurnacesModule.blackstoneFurnace), RecipeTypes.FUELING, RecipeTypes.SMELTING);
@@ -118,12 +136,18 @@ public class QuarkJeiPlugin implements IModPlugin {
 
     @Override
     public void registerGuiHandlers(@NotNull IGuiHandlerRegistration registration) {
+        if (EMI)
+            return;
+
         registration.addGuiContainerHandler(CrateScreen.class, new CrateGuiHandler());
         registration.addRecipeClickArea(BackpackInventoryScreen.class, 137, 29, 10, 13, RecipeTypes.CRAFTING);
     }
 
     @Override
     public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
+        if (EMI)
+            return;
+
         registration.addRecipeTransferHandler(new BackpackRecipeTransferHandler(registration.getTransferHelper()), RecipeTypes.CRAFTING);
     }
 

@@ -245,7 +245,7 @@ public class QuarkClientSmoke implements ClientModInitializer {
 			case "expect-count" -> () -> mc.player.getInventory().getItem(Integer.parseInt(a[1])).getCount() == Integer.parseInt(a[2]);
 			case "expect-trinket" -> () -> QuarkTrinketsSmoke.check(mc, a) == null;
 			case "expect-jei-category", "expect-jei-info", "expect-jei-visible", "expect-jei-hidden", "expect-jei-recipes" -> () -> QuarkJeiSmoke.check(a) == null;
-			case "expect-emi-category", "expect-emi-info", "expect-emi-visible", "expect-emi-hidden", "expect-emi-recipe", "expect-emi-workstation" -> () -> QuarkEmiSmoke.check(a) == null;
+			case "expect-emi-category", "expect-emi-info", "expect-emi-visible", "expect-emi-hidden", "expect-emi-recipe", "expect-emi-workstation", "expect-emi-info-count", "expect-emi-category-count" -> () -> QuarkEmiSmoke.check(a) == null;
 			default -> throw new IllegalArgumentException("unknown check " + a[0]);
 		};
 	}
@@ -265,7 +265,7 @@ public class QuarkClientSmoke implements ClientModInitializer {
 			case "expect-count" -> mc.player.getInventory().getItem(Integer.parseInt(a[1])).toString();
 			case "expect-trinket" -> QuarkTrinketsSmoke.check(mc, a);
 			case "expect-jei-category", "expect-jei-info", "expect-jei-visible", "expect-jei-hidden", "expect-jei-recipes" -> QuarkJeiSmoke.check(a);
-			case "expect-emi-category", "expect-emi-info", "expect-emi-visible", "expect-emi-hidden", "expect-emi-recipe", "expect-emi-workstation" -> QuarkEmiSmoke.check(a);
+			case "expect-emi-category", "expect-emi-info", "expect-emi-visible", "expect-emi-hidden", "expect-emi-recipe", "expect-emi-workstation", "expect-emi-info-count", "expect-emi-category-count" -> QuarkEmiSmoke.check(a);
 			default -> "?";
 		};
 	}

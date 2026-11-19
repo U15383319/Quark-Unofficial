@@ -54,6 +54,20 @@ final class QuarkEmiSmoke {
 					.anyMatch(r -> r.getInputs().stream().anyMatch(i -> i.getEmiStacks().stream().anyMatch(s -> s.getItemStack().is(item))));
 				yield found ? null : "no information page";
 			}
+			// exactly N information pages (with JEI installed too, its plugins must not add them a second time)
+			case "expect-emi-info-count" -> {
+				Item item = item(a[1]);
+				long pages = recipes.getRecipes(VanillaEmiRecipeCategories.INFO).stream()
+					.filter(r -> r.getInputs().stream().anyMatch(i -> i.getEmiStacks().stream().anyMatch(s -> s.getItemStack().is(item))))
+					.count();
+				yield pages == Long.parseLong(a[2]) ? null : pages + " page(s)";
+			}
+			// exactly N categories with this id
+			case "expect-emi-category-count" -> {
+				ResourceLocation id = new ResourceLocation(a[1]);
+				long count = recipes.getCategories().stream().filter(c -> c.getId().equals(id)).count();
+				yield count == Long.parseLong(a[2]) ? null : count + " categories";
+			}
 			case "expect-emi-visible", "expect-emi-hidden" -> {
 				Item item = item(a[1]);
 				boolean listed = EmiApi.getIndexStacks().stream().anyMatch(s -> s.getItemStack().is(item));

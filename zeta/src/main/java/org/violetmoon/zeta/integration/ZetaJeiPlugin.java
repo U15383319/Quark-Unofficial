@@ -30,6 +30,9 @@ import java.util.*;
 
 @JeiPlugin
 public class ZetaJeiPlugin implements IModPlugin {
+    // Zeta Woven: EMI runs JEI plugins too (when both are installed), but ZetaEmiPlugin already adds all of this to EMI
+    private static final boolean EMI = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("emi");
+
     private static final ResourceLocation UID = new ResourceLocation(ZetaMod.ZETA_ID, ZetaMod.ZETA_ID);
 
     @NotNull
@@ -40,6 +43,9 @@ public class ZetaJeiPlugin implements IModPlugin {
 
     @Override
     public void onRuntimeAvailable(@NotNull final IJeiRuntime jeiRuntime) {
+        if (EMI)
+            return;
+
 
         ZetaMod.ZETA.configManager.addOnReloadListener("jei_plugin", configInternals -> {
             removeDisabledIngredients(jeiRuntime, ZetaList.INSTANCE.getZetas());
@@ -103,6 +109,9 @@ public class ZetaJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(@NotNull IRecipeRegistration registration) {
+        if (EMI)
+            return;
+
 
         if (!ZetaGeneralConfig.enableJeiItemInfo) return;
 
