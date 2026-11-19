@@ -181,10 +181,18 @@ dependencies {
 	modCompileOnly "dev.onyxstudios.cardinal-components-api:cardinal-components-base:5.2.0"
 	modCompileOnly "dev.onyxstudios.cardinal-components-api:cardinal-components-entity:5.2.0"
 
-	// JEI in the development client (optional dependency; the integration is in integration/jei)
+	// The mods Quark integrates with, in the development client (all optional dependencies)
 	modLocalRuntime ("mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}") { transitive = false }
-	// EMI (optional dependency; integration/emi, and Zeta's ZetaEmiPlugin)
-	modLocalRuntime ("dev.emi:emi-fabric:${project.emi_version}") { transitive = false }
+	modLocalRuntime "maven.modrinth:terrablender:kmob8AJ4"
+	modLocalRuntime "maven.modrinth:lootr:nj1zDLc6"
+	modLocalRuntime "maven.modrinth:9s6osm5g:2xQdCMyG" // Cloth Config, needed by Lootr
+	modLocalRuntime "maven.modrinth:trinkets:AHxQGtuC"
+	// Trinkets bundles Cardinal Components, but the development environment doesn't load bundled mods
+	modLocalRuntime "dev.onyxstudios.cardinal-components-api:cardinal-components-base:5.2.0"
+	modLocalRuntime "dev.onyxstudios.cardinal-components-api:cardinal-components-entity:5.2.0"
+	// EMI only with -PdevEmi: next to JEI it takes over JEI's interface (integration/emi, and Zeta's ZetaEmiPlugin)
+	if(project.hasProperty('devEmi'))
+		modLocalRuntime ("dev.emi:emi-fabric:${project.emi_version}") { transitive = false }
 }
 
 // Production check: the released jars with intermediary names, like a player's game (dev runs use Mojang names,
