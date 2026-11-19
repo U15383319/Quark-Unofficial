@@ -26,11 +26,11 @@
 - Lootr 联动：Fabric 版 Lootr 是另一套代码（包名 `net.zestyblaze.lootr`，Forge 版是 `noobanidus.mods.lootr`），结构相同但 API 有差异：配置通过 `ConfigManager.get().breaking.*` 读取、没有 `Getter`、没有配置定义的替换（上游 mixin 的 `addSafeReplacement` 钩子不需要）。Forge 专有的 `getRenderBoundingBox` 已去掉。`quark_integrations.mixins.json` 由 `QuarkIntegrationMixinPlugin` 控制，只在对应模组（mixin 包名的第一段）安装时应用。检查：`runProductionWorldgen -PworldgenMods=lootr -PserverCommands="forceload add -112 -112 112 112|place structure minecraft:village_taiga 0 80 0|wait 200|quarksmoke chests 0 0 100"`（服务器命令支持 `wait N`；`quarksmoke chests X Z 半径` 统计箱子方块）：没有 Lootr 时 6 个 `quark:spruce_chest`，有 Lootr 时变成 6 个 `quark:lootr_spruce_chest`。客户端渲染和打开用 `runProductionSmoke -PsmokeLootr`。
 - TerraBlender 联动：Fabric 版 TerraBlender 在自己的初始化里调用 `terrablender` 入口点，之前注册区域会因其配置未加载而崩溃；Fabric 又不保证模组初始化顺序，所以 Quark 的区域在 TerraBlender 就绪（入口点 `TerrablenderUndergroundBiomeHandler$Entrypoint`）和 Quark 的通用设置都完成后才注册，谁后到由谁注册。Modrinth maven 上这些项目各加载器共用一个版本号，依赖要写版本 ID（如 TerraBlender 3.0.1.11 Fabric 版是 `kmob8AJ4`），否则会拿到 Forge 版的 jar。
 - `./gradlew runProductionServer`，然后（日志出现 “Done” 后）另开一个 `./gradlew runProductionMultiplayer -PsmokeCommands="..."`：联机测试。前者用发布的 jar 启动正式环境的专用服务器（离线模式，端口 25570，超平坦，目录 `build/production-server`，EULA 由项目所有者为测试运行同意，写在任务里），后者启动客户端直接连进去执行同样的冒烟步骤（命令以玩家身份发送；`QuarkServerSmoke` 把加入的玩家设为 OP，玩家退出或 5 分钟后服务器自动停止）。截图在 `build/production-multiplayer/screenshots`。在 Git Bash 里运行时，以 `/` 开头的参数会被改写成 Windows 路径，要先 `export MSYS_NO_PATHCONV=1`。
-- `./gradlew runGametest`：无头游戏测试服务端（不需要 EULA），运行 `src/gametest` 中的测试后退出，每个测试的结果写在 `build/junit.xml`。目前 36 个测试，覆盖：
+- `./gradlew runGametest`：无头游戏测试服务端（不需要 EULA），运行 `src/gametest` 中的测试后退出，每个测试的结果写在 `build/junit.xml`。目前 37 个测试，覆盖：
   - 数据：配方/条件/标签/战利品表加载，熔炼配方的 Forge 式物品堆结果，碎玻璃掉落，两个半砖合成整块。
   - 自动化：漏斗向溜槽、板条箱、管道送物品（Fabric Transfer API），活塞推动装有物品的箱子，铁杆破坏方块，发射器放置方块，磁铁推动铁块。
   - 钩子：书架附魔加成、树苗种在树篱上、绳子可攀爬、刚玉染色信标光柱、纸墙可燃、磁石旁的混凝土粉末不凝固、简易收获（右键事件）。
-  - 物品：背包掉在地上撒出物品、背包不能在附魔台附魔、铁砧不给背包上附魔书、泥刀耐久跟随配置。
+  - 物品：瓶中云放置潜影盒保留内容和名字、背包掉在地上撒出物品、背包不能在附魔台附魔、铁砧不给背包上附魔书、泥刀耐久跟随配置。
   - 专用服务器：Quark 和 Zeta 的所有非客户端类都能在服务器上加载（只在 `runProductionGametest` 中有意义，见下文“专用服务器”）。
   - 冒烟：所有 Quark 方块都有战利品表，各种告示牌掉落正确的物品；所有带方块实体的方块能放置并保存/读取；所有 Quark 实体能生成、tick 并保存/读取。
 
@@ -76,7 +76,7 @@
 ## 已知差异
 
 - oddities 类别（背包、板条箱、管道、磁铁、矩阵附魔、不死图腾、小土豆）：上游只有安装了 Quark Oddities 附加模组（模组 ID `quarkoddities`，本身没有内容）才启用。本移植不发布对应的附加模组，而是把它作为 Quark 的一部分、默认关闭，在配置首页勾选 Oddities 类别即可启用。为此 Zeta 的 `ZetaCategory` 增加了 `enabledByDefault`（配置中类别开关的默认值）；上游的 `Quark.ODDITIES_ID` 已删除。
-- 有意修正的上游 bug：Forge 版的墙上悬挂告示牌掉落的是普通告示牌；本移植版改为掉落悬挂告示牌（`WoodSetHandler`，与原版的写法一致）。JEI/EMI 信息页里其他模组（含原版）物品的开头，上游代码用的翻译键是 `.jei.hint.preamble`，语言文件里是 `.jei.hint_preamble`，于是显示成未翻译的键并和正文连在一起；改为语言文件里的键（`AbstractGatherHints`），显示为单独一行的“[Quark]”。
+- 有意修正的上游 bug：Forge 版的墙上悬挂告示牌掉落的是普通告示牌；本移植版改为掉落悬挂告示牌（`WoodSetHandler`，与原版的写法一致）。JEI/EMI 信息页里其他模组（含原版）物品的开头，上游代码用的翻译键是 `.jei.hint.preamble`，语言文件里是 `.jei.hint_preamble`，于是显示成未翻译的键并和正文连在一起；改为语言文件里的键（`AbstractGatherHints`），显示为单独一行的“[Quark]”。瓶中云（`CloudBlock`）变成方块时，上游只设置方块状态，物品上的方块实体数据和放置逻辑都丢了（潜影盒里的物品和名字会消失）；补上了原版 `BlockItem` 放置时的 `updateCustomBlockEntityTag` 和 `setPlacedBy`。
 - `FlagIngredient` 改为 Fabric `CustomIngredient`，`getItems()` 结果由 Fabric 缓存，配置热重载后 JEI 显示可能不刷新（匹配逻辑本身是实时的）。
 - 可燃性钩子拿不到 Forge 传入的朝向（原版不记录），传 null；Quark 的实现都不使用它。
 - 生物破坏事件在实体 tick 之外（如玩家操作）读取规则时，事件中的实体为 null。

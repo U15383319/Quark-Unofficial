@@ -20,6 +20,8 @@ Quark Woven 4.0-463.woven.2, Zeta Woven 1.0-30.woven.2
   slots they were in, and Better Elytra Rocket works with an elytra in a trinket slot. Tested with Trinkets 3.7.2.
 * Information pages of items from other mods (and vanilla) start with a "[Quark]" line, instead of an untranslated key
   run together with the text (an upstream bug).
+* Placing a shulker box (or any block whose item carries block entity data) into a bottled cloud keeps its contents
+  and name; they were lost before (an upstream bug).
 * Zeta Woven: categories can now be off by default in the config. Quark Woven 4.0-463.woven.2 needs this version.
 
 Quark Woven 4.0-463.woven.1, Zeta Woven 1.0-30.woven.1, Quark Woven Oddities 1.0.0

@@ -28,6 +28,34 @@ import net.minecraft.world.phys.Vec3;
 public class QuarkItemTests implements FabricGameTest {
 
 	// onEntityItemUpdate: a dropped backpack spills its contents
+	// placing a shulker box into a bottled cloud keeps its contents and name (an upstream bug lost them)
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void cloudKeepsShulkerBoxContents(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(2, 2, 2);
+		helper.setBlock(pos, QuarkTestUtil.block("cloud"));
+
+		ItemStack box = new ItemStack(Items.SHULKER_BOX);
+		net.minecraft.core.NonNullList<ItemStack> contents = net.minecraft.core.NonNullList.withSize(27, ItemStack.EMPTY);
+		contents.set(0, new ItemStack(Items.DIAMOND, 7));
+		net.minecraft.nbt.CompoundTag data = new net.minecraft.nbt.CompoundTag();
+		net.minecraft.world.ContainerHelper.saveAllItems(data, contents);
+		net.minecraft.world.item.BlockItem.setBlockEntityData(box, net.minecraft.world.level.block.entity.BlockEntityType.SHULKER_BOX, data);
+		box.setHoverName(net.minecraft.network.chat.Component.literal("Stuff"));
+
+		FakePlayer player = FakePlayer.get(helper.getLevel());
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, box);
+		BlockPos abs = helper.absolutePos(pos);
+		helper.getLevel().getBlockState(abs).use(helper.getLevel(), player, net.minecraft.world.InteractionHand.MAIN_HAND,
+			new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(abs), net.minecraft.core.Direction.UP, abs, false));
+
+		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.SHULKER_BOX, pos);
+		if(!(helper.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity shulker))
+			throw new net.minecraft.gametest.framework.GameTestAssertException("no shulker box block entity");
+		helper.assertTrue(shulker.getItem(0).is(Items.DIAMOND) && shulker.getItem(0).getCount() == 7, "contents lost: " + shulker.getItem(0));
+		helper.assertTrue(shulker.hasCustomName() && shulker.getCustomName().getString().equals("Stuff"), "name lost: " + shulker.getCustomName());
+		helper.succeed();
+	}
+
 	@GameTest(template = EMPTY_STRUCTURE)
 	public void droppedBackpackSpillsContents(GameTestHelper helper) {
 		ItemStack backpack = new ItemStack(item("backpack"));
