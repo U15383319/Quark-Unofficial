@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
+import org.violetmoon.quark.base.client.config.QButton;
 import org.violetmoon.quark.base.network.message.RequestEmoteMessage;
 import org.violetmoon.quark.base.network.message.SortInventoryMessage;
 import org.violetmoon.quark.catnip.net.base.PacketDistributor;
@@ -15,6 +16,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -193,6 +195,10 @@ public class QuarkClientSmoke implements ClientModInitializer {
 					wait = 10;
 				}
 				case "close" -> mc.setScreen(null);
+				case "open-title" -> {
+					mc.setScreen(new TitleScreen());
+					wait = 5;
+				}
 				case "use" -> {
 					BlockPos pos = new BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
 					var result = mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
@@ -244,6 +250,7 @@ public class QuarkClientSmoke implements ClientModInitializer {
 			};
 			case "expect-entity" -> () -> !entities(mc, a).isEmpty();
 			case "expect-emote" -> () -> EmoteHandler.getPlayerEmote(mc.player) != null;
+			case "expect-title-qbutton" -> () -> mc.screen instanceof TitleScreen && mc.screen.children().stream().anyMatch(w -> w instanceof QButton);
 			case "expect-count" -> () -> mc.player.getInventory().getItem(Integer.parseInt(a[1])).getCount() == Integer.parseInt(a[2]);
 			case "expect-trinket" -> () -> QuarkTrinketsSmoke.check(mc, a) == null;
 			case "expect-jei-category", "expect-jei-info", "expect-jei-visible", "expect-jei-hidden", "expect-jei-recipes" -> () -> QuarkJeiSmoke.check(a) == null;
@@ -264,6 +271,7 @@ public class QuarkClientSmoke implements ClientModInitializer {
 			case "expect-block" -> mc.level.getBlockState(new BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]))).toString();
 			case "expect-entity" -> entities(mc, a).size() + " matching";
 			case "expect-emote" -> "no emote";
+			case "expect-title-qbutton" -> "screen=" + mc.screen + ", qButton missing";
 			case "expect-count" -> mc.player.getInventory().getItem(Integer.parseInt(a[1])).toString();
 			case "expect-trinket" -> QuarkTrinketsSmoke.check(mc, a);
 			case "expect-jei-category", "expect-jei-info", "expect-jei-visible", "expect-jei-hidden", "expect-jei-recipes" -> QuarkJeiSmoke.check(a);

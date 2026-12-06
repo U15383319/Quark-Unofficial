@@ -14,7 +14,8 @@
 			"org.violetmoon.quark.gametest.QuarkSmokeTests",
 			"org.violetmoon.quark.gametest.QuarkWorldTests",
 			"org.violetmoon.quark.gametest.QuarkParityTests",
-			"org.violetmoon.quark.gametest.QuarkServerSideTests"
+			"org.violetmoon.quark.gametest.QuarkServerSideTests",
+			"org.violetmoon.quark.gametest.Quark121Tests"
 		],
 		"client": [
 			"org.violetmoon.quark.gametest.QuarkClientSmoke"

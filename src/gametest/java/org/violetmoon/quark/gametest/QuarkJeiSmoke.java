@@ -70,13 +70,19 @@ public class QuarkJeiSmoke implements IModPlugin {
 			// a recipe category with this id exists
 			case "expect-jei-category" -> jei.getRecipeManager().createRecipeCategoryLookup().get()
 				.anyMatch(c -> c.getRecipeType().getUid().equals(ResourceLocation.parse(a[1]))) ? null : "no such category";
-			// the item has an information page (Quark's hints)
+			// the item has an information page (Quark's hints) with translated preamble (no raw hint.preamble key)
 			case "expect-jei-info" -> {
 				Item item = item(a[1]);
-				long pages = jei.getRecipeManager().createRecipeLookup(RecipeTypes.INFORMATION).get()
+				var matches = jei.getRecipeManager().createRecipeLookup(RecipeTypes.INFORMATION).get()
 					.filter(r -> r.getIngredients().stream().anyMatch(i -> i.getItemStack().map(s -> s.is(item)).orElse(false)))
-					.count();
-				yield pages > 0 ? null : "no information page";
+					.toList();
+				if(matches.isEmpty())
+					yield "no information page";
+				for(var r : matches) {
+					if(r.getDescription().stream().anyMatch(t -> t.getString().contains("hint.preamble")))
+						yield "raw untranslated hint.preamble key in info page";
+				}
+				yield null;
 			}
 			// the item is in (visible) or not in (hidden) JEI's ingredient list
 			case "expect-jei-visible", "expect-jei-hidden" -> {
