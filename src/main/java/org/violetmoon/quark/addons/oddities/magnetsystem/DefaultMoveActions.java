@@ -1,38 +1,35 @@
 package org.violetmoon.quark.addons.oddities.magnetsystem;
 
-import org.violetmoon.zeta.util.ZetaPlantable;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-
 import com.mojang.authlib.GameProfile;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.level.block.*;
-import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.material.FluidState;
-import net.fabricmc.fabric.api.entity.FakePlayer;
-import org.violetmoon.quark.addons.oddities.module.MagnetsModule;
-import org.violetmoon.quark.api.IMagnetMoveAction;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.SpecialPlantable;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import org.violetmoon.quark.addons.oddities.module.MagnetsModule;
+import org.violetmoon.quark.api.IMagnetMoveAction;
+import org.violetmoon.quark.mixin.mixins.accessor.AccessorBlockBehavior;
 
-import org.jetbrains.annotations.Nullable;
+import java.util.HashMap;
+import java.util.UUID;
 
 public class DefaultMoveActions {
 
@@ -69,9 +66,9 @@ public class DefaultMoveActions {
 				level.levelEvent(2001, pPos, Block.getId(blockstate));
 			}
 
-			FakePlayer player = FakePlayer.get(level, FAKE_PLAYER_PROFILE);
+			FakePlayer player = FakePlayerFactory.get(level, FAKE_PLAYER_PROFILE);
 			ItemStack tool = Items.IRON_PICKAXE.getDefaultInstance();
-			EnchantmentHelper.setEnchantments(Map.of(Enchantments.SILK_TOUCH, 1), tool);
+			tool.enchant(level.registryAccess().registry(Registries.ENCHANTMENT).get().getHolderOrThrow(Enchantments.SILK_TOUCH), 1);
 			player.setItemInHand(InteractionHand.MAIN_HAND, tool);
 
 			BlockEntity blockentity = blockstate.hasBlockEntity() ? level.getBlockEntity(pPos) : null;
@@ -112,32 +109,30 @@ public class DefaultMoveActions {
 							if(world.isEmptyBlock(groundPos))
 								groundPos = groundPos.below();
 							Block seedType = blockItem.getBlock();
-							if(ZetaPlantable.isPlantable(seedType)) {
-								BlockState groundBlock = world.getBlockState(groundPos);
-								if(ZetaPlantable.canSustainPlant(groundBlock, world, groundPos, Direction.UP, seedType)) {
-									BlockPos seedPos = groundPos.above();
-									if(state.canSurvive(world, seedPos)) {
-										BlockState seedState = seedType.defaultBlockState();
-										world.playSound(null, seedPos, seedType.getSoundType(seedState).getPlaceSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
+							if(blockItem instanceof SpecialPlantable || seedType instanceof BushBlock) {
+                                BlockPos seedPos = groundPos.above();
+                                if(state.canSurvive(world, seedPos)) {
+                                    BlockState seedState = seedType.defaultBlockState();
+                                    world.playSound(null, seedPos, ((AccessorBlockBehavior)seedType).invokeGetSoundType(seedState).getPlaceSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
 
-										boolean canPlace = true;
-										if(seedState.getBlock() instanceof DoublePlantBlock) {
-											canPlace = false;
-											
-											BlockPos abovePos = seedPos.above();
-											if(world.isEmptyBlock(abovePos)) {
-												world.setBlockAndUpdate(abovePos, seedState.setValue(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER));
-												canPlace = true;
-											}
-										}
+                                    boolean canPlace = true;
+                                    if(seedState.getBlock() instanceof DoublePlantBlock) {
+                                        canPlace = false;
 
-										if(canPlace) {
-											world.setBlockAndUpdate(seedPos, seedState);
-											shouldDrop = false;	
-										}
+                                        BlockPos abovePos = seedPos.above();
+                                        if(world.isEmptyBlock(abovePos)) {
+                                            world.setBlockAndUpdate(abovePos, seedState.setValue(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER));
+                                            canPlace = true;
+                                        }
+                                    }
 
-									}
-								}
+                                    if(canPlace) {
+                                        world.setBlockAndUpdate(seedPos, seedState);
+                                        shouldDrop = false;
+                                    }
+
+                                }
+
 							}
 						}
 

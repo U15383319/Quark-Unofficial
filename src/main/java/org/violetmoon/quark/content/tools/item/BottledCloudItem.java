@@ -1,8 +1,9 @@
 package org.violetmoon.quark.content.tools.item;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -15,9 +16,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-
 import org.jetbrains.annotations.NotNull;
-
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.content.tools.module.BottledCloudModule;
 import org.violetmoon.zeta.item.ZetaItem;
@@ -28,7 +27,7 @@ public class BottledCloudItem extends ZetaItem {
 
 	public BottledCloudItem(ZetaModule module) {
 		super("bottled_cloud", module, new Item.Properties());
-		CreativeTabManager.addToCreativeTabNextTo(CreativeModeTabs.TOOLS_AND_UTILITIES, this, Items.MILK_BUCKET, false);
+		CreativeTabManager.addNextToItem(CreativeModeTabs.TOOLS_AND_UTILITIES, this, Items.MILK_BUCKET, false);
 	}
 
 	@NotNull
@@ -42,16 +41,15 @@ public class BottledCloudItem extends ZetaItem {
 			if(!world.isEmptyBlock(pos))
 				pos = pos.relative(bresult.getDirection());
 
-			if(world.isEmptyBlock(pos) && Quark.FLAN_INTEGRATION.canPlace(player, pos)) {
-
+			if (world.isEmptyBlock(pos) && world.isInWorldBounds(pos) && Quark.FLAN_INTEGRATION.canPlace(player, pos)) {
 				if(!world.isClientSide) {
 					world.gameEvent(player, GameEvent.BLOCK_PLACE, pos);
 					world.setBlockAndUpdate(pos, BottledCloudModule.cloud.defaultBlockState());
 				}
-
-				stack.shrink(1);
+				world.playSound(player, pos, SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.BLOCKS, 0.3f, 1.4f);
 
 				if(!player.getAbilities().instabuild) {
+					stack.shrink(1);
 					ItemStack returnStack = new ItemStack(Items.GLASS_BOTTLE);
 					if(stack.isEmpty())
 						stack = returnStack;
@@ -66,5 +64,4 @@ public class BottledCloudItem extends ZetaItem {
 
 		return InteractionResultHolder.pass(stack);
 	}
-
 }

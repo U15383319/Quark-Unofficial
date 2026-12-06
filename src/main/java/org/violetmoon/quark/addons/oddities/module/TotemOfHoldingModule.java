@@ -10,11 +10,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-
 import org.violetmoon.quark.addons.oddities.client.render.entity.TotemOfHoldingRenderer;
 import org.violetmoon.quark.addons.oddities.entity.TotemOfHoldingEntity;
-import org.violetmoon.quark.content.tweaks.compat.TotemOfHoldingTrinketsCompat;
 import org.violetmoon.quark.base.Quark;
+import org.violetmoon.quark.content.tweaks.compat.TotemOfHoldingCuriosCompat;
 import org.violetmoon.zeta.client.event.load.ZAddModels;
 import org.violetmoon.zeta.client.event.load.ZClientSetup;
 import org.violetmoon.zeta.config.Config;
@@ -54,6 +53,9 @@ public class TotemOfHoldingModule extends ZetaModule {
 	@Config(description = "Set this to false to only allow the owner of a totem to collect its items rather than any player")
 	public static boolean allowAnyoneToCollect = true;
 
+	@Config(description = "Set this to true to make the totem drop everything when punched once")
+	public static boolean dropAllItemsOnHit = false;
+
 	@LoadEvent
 	public final void register(ZRegister event) {
 		totemType = EntityType.Builder.of(TotemOfHoldingEntity::new, MobCategory.MISC)
@@ -61,13 +63,8 @@ public class TotemOfHoldingModule extends ZetaModule {
 				.updateInterval(128) // update interval
 				.fireImmune()
 				.setShouldReceiveVelocityUpdates(false)
-				.setCustomClientFactory((spawnEntity, world) -> new TotemOfHoldingEntity(totemType, world))
 				.build("totem");
 		Quark.ZETA.registry.register(totemType, "totem", Registries.ENTITY_TYPE);
-
-		// Fabric: Trinkets instead of Curios; it has to see the slots before they are emptied on death
-		if(zeta().isModLoaded("trinkets"))
-			TotemOfHoldingTrinketsCompat.init();
 	}
 
 	@PlayEvent
@@ -92,8 +89,8 @@ public class TotemOfHoldingModule extends ZetaModule {
 						.map(ItemEntity::getItem)
 						.filter(stack -> !stack.isEmpty())
 						.forEach(totem::addItem);
-				if (zeta().isModLoaded("trinkets")) // Fabric: Trinkets instead of Curios
-					TotemOfHoldingTrinketsCompat.saveCurios(player, totem);
+				if (zeta().isModLoaded("curios"))
+					TotemOfHoldingCuriosCompat.saveCurios(player, totem);
 				if(!player.level().isClientSide)
 					player.level().addFreshEntity(totem);
 
@@ -125,12 +122,12 @@ public class TotemOfHoldingModule extends ZetaModule {
 	public static class Client extends TotemOfHoldingModule {
 		@LoadEvent
 		public final void clientSetup(ZClientSetup event) {
-			EntityRenderers.register(totemType, TotemOfHoldingRenderer::new);
+			event.enqueueWork(() -> EntityRenderers.register(totemType, TotemOfHoldingRenderer::new));
 		}
 
 		@LoadEvent
 		public void registerAdditionalModels(ZAddModels event) {
-			event.register(new ModelResourceLocation(Quark.MOD_ID, "extra/totem_of_holding", "inventory"));
+			event.register(ModelResourceLocation.standalone(Quark.asResource("extra/totem_of_holding")));
 		}
 	}
 }

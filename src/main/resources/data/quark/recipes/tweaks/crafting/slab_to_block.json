@@ -1,9 +1,0 @@
-{
-  "type": "quark:slab_to_block",
-  "fabric:load_conditions": [
-    {
-      "condition": "quark:flag",
-      "flag": "slabs_to_blocks"
-    }
-  ]
-}

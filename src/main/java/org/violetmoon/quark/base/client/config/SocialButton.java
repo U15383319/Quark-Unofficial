@@ -16,13 +16,13 @@ import org.violetmoon.quark.base.Quark;
 
 public class SocialButton extends Button {
 
-	public static final ResourceLocation SOCIAL_ICONS = new ResourceLocation(Quark.MOD_ID, "textures/gui/social_icons.png");
+	public static final ResourceLocation SOCIAL_ICONS = Quark.asResource("textures/gui/social_icons.png");
 
 	private final int textColor;
 	private final int socialId;
 
 	public SocialButton(int x, int y, Component text, int textColor, int socialId, OnPress onClick) {
-		super(x, y, 20, 20, Component.literal(""), onClick, DEFAULT_NARRATION);
+		super(Button.builder(Component.literal(""), onClick).size(20, 20).pos(x, y));
 		this.textColor = textColor;
 		this.socialId = socialId;
 

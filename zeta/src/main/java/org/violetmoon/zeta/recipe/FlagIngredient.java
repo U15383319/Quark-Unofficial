@@ -1,98 +1,96 @@
 package org.violetmoon.zeta.recipe;
 
-import java.util.Arrays;
-import java.util.List;
-
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.neoforge.common.crafting.IngredientType;
 import org.jetbrains.annotations.Nullable;
 import org.violetmoon.zeta.Zeta;
 import org.violetmoon.zeta.config.ConfigFlagManager;
 
-import com.google.gson.JsonObject;
-
-import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient;
-import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
+import java.util.Arrays;
+import java.util.stream.Stream;
 
 /**
  * @author WireSegal
  * Created at 3:44 PM on 10/20/19.
- *
- * Fabric: vanilla Ingredient is final, so this is a Fabric CustomIngredient. Use {@link #toVanilla()} to get an Ingredient.
- * In JSON it is referenced with "fabric:type" instead of Forge's "type".
  */
-public class FlagIngredient implements CustomIngredient {
+public class FlagIngredient implements IZetaCustomIngredient { // TODO: Abstract later, use NF-provided CustomIngredient for now
 
 	private final Ingredient parent;
-
 	private final ConfigFlagManager cfm;
 	private final String flag;
-	private final Serializer serializer;
 
-	public FlagIngredient(Ingredient parent, String flag, ConfigFlagManager cfm, Serializer serializer) {
+	public FlagIngredient(Ingredient parent, String flag, ConfigFlagManager cfm) {
 		this.parent = parent;
 		this.cfm = cfm;
 		this.flag = flag;
-		this.serializer = serializer;
 	}
 
 	@Override
-	public List<ItemStack> getMatchingStacks() {
-		if (!cfm.getFlag(flag))
-			return List.of();
-		return Arrays.asList(parent.getItems());
+	public Stream<ItemStack> getItems() {
+		return (!cfm.getFlag(flag)) ? Stream.empty() : Arrays.stream(parent.getItems());
 	}
 
 	@Override
 	public boolean test(@Nullable ItemStack target) {
-		if (target == null || !cfm.getFlag(flag))
+		return cfm.getFlag(flag) && parent.test(target);
+	}
+
+	@Override
+	public boolean isSimple() {
+		return parent.isSimple();
+	}
+
+	@Override
+	public IngredientType<?> getType() {
+		return null;
+	}
+
+	@Override
+	public Zeta getZeta() {
+		return cfm.zeta;
+	}
+
+	/*
+	public record Serializer(ConfigFlagManager cfm) implements IZetaCustomIngredient {
+
+		@Override
+		public boolean test(ItemStack stack) {
 			return false;
-
-		return parent.test(target);
-	}
-
-	@Override
-	public boolean requiresTesting() {
-		// the flag can change at runtime, so matching must always go through test()
-		return true;
-	}
-
-	@Override
-	public CustomIngredientSerializer<?> getSerializer() {
-		return serializer;
-	}
-
-	public record Serializer(ConfigFlagManager cfm) implements CustomIngredientSerializer<FlagIngredient> {
-
-		@Deprecated(forRemoval = true)
-		public static Serializer INSTANCE;
+		}
 
 		@Override
-		public ResourceLocation getIdentifier() {
-			return new ResourceLocation(cfm.zeta.modid, "flag");
+		public Stream<ItemStack> getItems() {
+			return Stream.empty();
+		}
+
+		@Override
+		public boolean isSimple() {
+			return false;
+		}
+
+		@Override
+		public IngredientType<?> getType() {
+			return null;
+		}
+
+		@Override
+		public Zeta getZeta() {
+			return cfm.zeta;
 		}
 
 		@NotNull
 		@Override
-		public FlagIngredient read(@NotNull FriendlyByteBuf buffer) {
-			return new FlagIngredient(Ingredient.fromNetwork(buffer), buffer.readUtf(), cfm, this);
+		public FlagIngredient parse(@NotNull FriendlyByteBuf buffer) {
+			return new FlagIngredient(Ingredient.CONTENTS_STREAM_CODEC.decode(buffer), buffer.readUtf(), cfm, this);
 		}
 
 		@NotNull
 		@Override
-		public FlagIngredient read(@NotNull JsonObject json) {
+		public FlagIngredient parse(@NotNull JsonObject json) {
 			Ingredient value = Ingredient.fromJson(json.get("value"));
 			String flag = json.getAsJsonPrimitive("flag").getAsString();
 			return new FlagIngredient(value, flag, cfm, this);
-		}
-
-		@Override
-		public void write(@NotNull JsonObject json, @NotNull FlagIngredient ingredient) {
-			json.add("value", ingredient.parent.toJson());
-			json.addProperty("flag", ingredient.flag);
 		}
 
 		@Override
@@ -100,9 +98,5 @@ public class FlagIngredient implements CustomIngredient {
 			ingredient.parent.toNetwork(buffer);
 			buffer.writeUtf(ingredient.flag);
 		}
-
-		public Zeta getZeta() {
-			return cfm.zeta;
-		}
-	}
+		*/
 }

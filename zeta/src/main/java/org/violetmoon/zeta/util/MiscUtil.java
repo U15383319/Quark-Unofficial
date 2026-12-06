@@ -13,11 +13,11 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.WorldlyContainerHolder;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -26,10 +26,7 @@ import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -38,14 +35,16 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
-import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
-import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
-import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
-import org.violetmoon.zetaimplfabric.transfer.TransferUtil;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.LinkedHashSet;
+import java.util.Optional;
 import java.util.Set;
 
 public class MiscUtil {
@@ -106,8 +105,8 @@ public class MiscUtil {
 		}
 	}
 
-	public static void damageStack(Player player, InteractionHand hand, ItemStack stack, int dmg) {
-		stack.hurtAndBreak(dmg, player, (p) -> p.broadcastBreakEvent(hand));
+	public static void damageStack(ItemStack stack, int dmg, Player player, EquipmentSlot slot) {
+		stack.hurtAndBreak(dmg, player, slot);
 	}
 
 	public static Vec2 getMinecraftAngles(Vec3 direction) {
@@ -174,17 +173,23 @@ public class MiscUtil {
 	}
 
 	public static ItemStack putIntoInv(ItemStack stack, LevelAccessor level, BlockPos blockPos, BlockEntity tile, Direction face, boolean simulate, boolean doSimulation) {
-		// Fabric: Transfer API instead of Forge IItemHandler. ItemStorage.SIDED already covers
-		// WorldlyContainerHolder blocks (composter), sided containers and plain containers.
-		Storage<ItemVariant> storage = null;
+		IItemHandler handler = null;
 
-		if(level instanceof Level realLevel && blockPos != null)
-			storage = ItemStorage.SIDED.find(realLevel, blockPos, realLevel.getBlockState(blockPos), tile, face);
-		else if(tile instanceof Container container)
-			storage = InventoryStorage.of(container, face);
+		if (level != null && blockPos != null && level.getBlockState(blockPos).getBlock() instanceof WorldlyContainerHolder holder) {
+			handler = new SidedInvWrapper(holder.getContainer(level.getBlockState(blockPos), level, blockPos), face);
+		} else if (tile != null && level instanceof Level level1) {
+			Optional<IItemHandler> optional = Optional.ofNullable(level1.getCapability(Capabilities.ItemHandler.BLOCK, tile.getBlockPos(), tile.getBlockState(), tile, face));
+			if (optional.isPresent()) {
+				handler = optional.orElse(new ItemStackHandler());
+			} else if (tile instanceof WorldlyContainer container) {
+				handler = new SidedInvWrapper(container, face);
+			} else if (tile instanceof Container container) {
+				handler = new InvWrapper(container);
+			}
+		}
 
-		if(storage != null)
-			return (simulate && !doSimulation) ? ItemStack.EMPTY : TransferUtil.insert(storage, stack, simulate);
+		if (handler != null)
+			return (simulate && !doSimulation) ? ItemStack.EMPTY : ItemHandlerHelper.insertItem(handler, stack, simulate);
 
 		return stack;
 	}
@@ -205,7 +210,7 @@ public class MiscUtil {
 
 	//gets rid of lambdas that could contain references to blockstate properties we might not have
 	public static BlockBehaviour.Properties copyPropertySafe(BlockBehaviour blockBehaviour) {
-		BlockBehaviour.Properties p = BlockBehaviour.Properties.copy(blockBehaviour);
+		BlockBehaviour.Properties p = BlockBehaviour.Properties.ofFullCopy(blockBehaviour);
 		p.lightLevel(s -> 0);
 		p.offsetType(BlockBehaviour.OffsetType.NONE);
 		p.mapColor(blockBehaviour.defaultMapColor());

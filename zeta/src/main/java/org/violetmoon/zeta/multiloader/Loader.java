@@ -5,7 +5,8 @@ import org.jetbrains.annotations.ApiStatus;
 import java.util.function.Supplier;
 
 public enum Loader {
-    FORGE, FABRIC;
+    // TODO - impl fabric once it gets xplat-ified
+    FORGE/*, FABRIC*/;
 
     public static final Loader CURRENT = getCurrent();
 
@@ -20,6 +21,6 @@ public enum Loader {
 
     @ApiStatus.Internal
     public static Loader getCurrent() {
-        return Loader.FABRIC;
+        return Loader.FORGE;
     }
 }

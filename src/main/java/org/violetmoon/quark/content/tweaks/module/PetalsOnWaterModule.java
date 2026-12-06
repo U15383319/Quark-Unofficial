@@ -34,11 +34,11 @@ import net.minecraft.world.phys.Vec3;
 @ZetaLoadModule(category = "tweaks")
 public class PetalsOnWaterModule extends ZetaModule {
 
-	Block water_pink_petals;
+	public static Block water_pink_petals;
 
 	@LoadEvent
 	public final void register(ZRegister event) {
-		water_pink_petals = new WaterPetalBlock(Items.PINK_PETALS, "water_pink_petals", this, Properties.copy(Blocks.PINK_PETALS));
+		water_pink_petals = new WaterPetalBlock(Items.PINK_PETALS, "water_pink_petals", this, Properties.ofFullCopy(Blocks.PINK_PETALS));
 	}
 
 	@PlayEvent

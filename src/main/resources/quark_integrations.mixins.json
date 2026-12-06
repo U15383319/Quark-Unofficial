@@ -1,11 +1,10 @@
 {
   "minVersion": "0.8",
   "required": false,
-  "compatibilityLevel": "JAVA_17",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "quark.mixins.refmap.json",
   "package": "org.violetmoon.quark.integration.mixin",
-  "refmap": "quark.refmap.json",
-  "plugin": "org.violetmoon.quark.integration.QuarkIntegrationMixinPlugin",
   "mixins": [
-    "lootr.ConfigManagerMixin"
+    "lootr.LootrServiceRegistryMixin"
   ]
 }

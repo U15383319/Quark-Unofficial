@@ -1,13 +1,15 @@
 package org.violetmoon.quark.content.tools.base;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.DyeColor;
-import org.jetbrains.annotations.NotNull;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.Collection;
 import java.util.HashMap;
 
@@ -16,6 +18,11 @@ import java.util.HashMap;
  * Created at 10:00 AM on 12/23/23.
  */
 public class RuneColor implements StringRepresentable {
+    public static final MapCodec<RuneColor> RUNE_COLOR_CODEC = RecordCodecBuilder.mapCodec(
+            inst -> inst.group(
+                    Codec.STRING.optionalFieldOf("color", "blank").forGetter(runeColor -> runeColor.name)
+            ).apply(inst, RuneColor::byName)
+    );
 
 	private static final HashMap<String, RuneColor> BY_NAME = new HashMap<>();
 	private static final HashMap<DyeColor, RuneColor> BY_COLOR = new HashMap<>();
@@ -86,7 +93,7 @@ public class RuneColor implements StringRepresentable {
 		return dyeColor;
 	}
 
-	@NotNull
+	@Nonnull
 	@Override
 	public String getSerializedName() {
 		return this.name;

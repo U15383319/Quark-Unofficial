@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-import org.violetmoon.quark.content.management.module.EasyTransferingModule;
+import org.violetmoon.quark.content.management.module.EasyTransferringModule;
 
 @Mixin(AbstractContainerScreen.class)
 public class ContainerScreenMixin {
@@ -14,19 +14,19 @@ public class ContainerScreenMixin {
 	@ModifyVariable(
 		method = "mouseClicked(DDI)Z",
 		at = @At("STORE"),
-		index = 14 // Fabric: vanilla local index (15 with Forge patches)
+		index = 15
 	)
 	private boolean hasShiftDownClick(boolean curr) {
-		return EasyTransferingModule.Client.hasShiftDown(curr);
+		return EasyTransferringModule.Client.hasShiftDown(curr);
 	}
 
 	@ModifyVariable(
 		method = "mouseReleased(DDI)Z",
 		at = @At("STORE"),
-		index = 11 // Fabric: vanilla local index (12 with Forge patches)
+		index = 12
 	)
 	private boolean hasShiftDownRelease(boolean curr) {
-		return EasyTransferingModule.Client.hasShiftDown(curr);
+		return EasyTransferringModule.Client.hasShiftDown(curr);
 	}
 
 }

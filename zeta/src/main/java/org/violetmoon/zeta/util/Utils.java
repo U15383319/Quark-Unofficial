@@ -1,8 +1,9 @@
 package org.violetmoon.zeta.util;
 
-import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLLoader;
+import net.neoforged.fml.loading.FMLPaths;
 import org.jetbrains.annotations.Nullable;
-import org.violetmoon.zeta.Zeta;
 
 import java.nio.file.Path;
 
@@ -10,23 +11,23 @@ import java.nio.file.Path;
 // Either remove or move zeta helper stuff here.Forge specific behavior can be done with Platform delegates
 public class Utils {
     public static Path configDir() {
-        return FabricLoader.getInstance().getConfigDir();
+        return FMLPaths.CONFIGDIR.get();
     }
 
     public static Path modsDir() {
-        return FabricLoader.getInstance().getGameDir().resolve("mods");
+        return FMLPaths.MODSDIR.get();
     }
 
     public static boolean isDevEnv() {
-        return FabricLoader.getInstance().isDevelopmentEnvironment();
+        return !FMLLoader.isProduction();
     }
 
     // modloader services
     public boolean isModLoaded(String modid){
-        return FabricLoader.getInstance().isModLoaded(modid);
+        return ModList.get().isLoaded(modid);
     }
 
     public @Nullable String getModDisplayName(String modid){
-        return FabricLoader.getInstance().getModContainer(modid).map(container -> container.getMetadata().getName()).orElse(null);
+        return ModList.get().getModContainerById(modid).map(container -> container.getModInfo().getDisplayName()).orElse(null);
     }
 }

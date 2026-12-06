@@ -36,12 +36,12 @@ public class VariantLadderBlock extends LadderBlock implements IZetaBlock {
 			return;
 
 		module.zeta().registry.registerBlock(this, type + "_ladder", true);
-		CreativeTabManager.addToCreativeTabNextTo(CreativeModeTabs.FUNCTIONAL_BLOCKS, this, Blocks.LADDER, false);
+		CreativeTabManager.addNextToItem(CreativeModeTabs.FUNCTIONAL_BLOCKS, this, Blocks.LADDER, false);
 		module.zeta().renderLayerRegistry.put(this, RenderLayerRegistry.Layer.CUTOUT);
 	}
 
 	@Override
-	public boolean isFlammableZeta(BlockState state, BlockGetter world, BlockPos pos, Direction face) {
+	public boolean isFlammable(BlockState state, BlockGetter world, BlockPos pos, Direction face) {
 		return flammable;
 	}
 

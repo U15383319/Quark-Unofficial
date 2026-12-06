@@ -1,6 +1,5 @@
 package org.violetmoon.quark.content.building.block;
 
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.violetmoon.quark.base.Quark;
@@ -204,6 +203,10 @@ public class WoodPostBlock extends ZetaBlock implements SimpleWaterloggedBlock {
 
 			if(sideState.getBlock() instanceof WoodPostBlock && sideState.getValue(AXIS) == d.getAxis()) {
 				return  PostSideType.OTHER_POST;
+			}
+
+			if (d == Direction.UP && sideState.getBlock() instanceof HedgeBlock) {
+				return WoodPostBlock.PostSideType.OTHER_POST;
 			}
 			return PostSideType.NONE;
 		}

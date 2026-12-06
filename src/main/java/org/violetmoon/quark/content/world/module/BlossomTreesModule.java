@@ -5,35 +5,36 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BiomeTags;
-import net.minecraft.world.level.block.ComposterBlock;
-import net.minecraft.world.level.block.grower.AbstractTreeGrower;
+import net.minecraft.world.level.block.FlowerPotBlock;
+import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.levelgen.GenerationStep.Decoration;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.material.MapColor;
-import org.violetmoon.zeta.util.ZetaTags;
+import net.neoforged.neoforge.common.Tags;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.base.handler.WoodSetHandler;
 import org.violetmoon.quark.base.handler.WoodSetHandler.WoodSet;
+import org.violetmoon.quark.base.util.CompostManager;
 import org.violetmoon.quark.base.util.QuarkWorldGenWeights;
+import org.violetmoon.quark.content.building.module.MorePottedPlantsModule;
 import org.violetmoon.quark.content.world.block.BlossomLeavesBlock;
 import org.violetmoon.quark.content.world.config.BlossomTreeConfig;
 import org.violetmoon.quark.content.world.gen.BlossomTreeGenerator;
 import org.violetmoon.zeta.block.ZetaSaplingBlock;
 import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.event.bus.LoadEvent;
-import org.violetmoon.zeta.event.bus.PlayEvent;
 import org.violetmoon.zeta.event.load.ZCommonSetup;
-import org.violetmoon.zeta.event.load.ZRegister;
 import org.violetmoon.zeta.event.load.ZGatherHints;
+import org.violetmoon.zeta.event.load.ZRegister;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
-import org.violetmoon.zeta.world.PassthroughTreeGrower;
 import org.violetmoon.zeta.world.WorldGenHandler;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
-@ZetaLoadModule(category = "world")
+@ZetaLoadModule(category = "world", description = "(Trumpet Trees)")
 public class BlossomTreesModule extends ZetaModule {
 
 	public static final ResourceKey<ConfiguredFeature<?, ?>> BLUE_BLOSSOM_KEY = registerKey("blue_blossom");
@@ -43,13 +44,13 @@ public class BlossomTreesModule extends ZetaModule {
 	public static final ResourceKey<ConfiguredFeature<?, ?>> RED_BLOSSOM_KEY = registerKey("red_blossom");
 
 	@Config
-	public BlossomTreeConfig blue = new BlossomTreeConfig(200, ZetaTags.Biomes.IS_SNOWY);
+	public BlossomTreeConfig blue = new BlossomTreeConfig(200, Tags.Biomes.IS_SNOWY);
 	@Config
-	public BlossomTreeConfig lavender = new BlossomTreeConfig(100, ZetaTags.Biomes.IS_SWAMP);
+	public BlossomTreeConfig lavender = new BlossomTreeConfig(100, Tags.Biomes.IS_SWAMP);
 	@Config
 	public BlossomTreeConfig orange = new BlossomTreeConfig(100, BiomeTags.IS_SAVANNA);
 	@Config
-	public BlossomTreeConfig yellow = new BlossomTreeConfig(200, ZetaTags.Biomes.IS_PLAINS);
+	public BlossomTreeConfig yellow = new BlossomTreeConfig(200, Tags.Biomes.IS_PLAINS);
 	@Config
 	public BlossomTreeConfig red = new BlossomTreeConfig(30, BiomeTags.IS_BADLANDS);
 
@@ -67,7 +68,7 @@ public class BlossomTreesModule extends ZetaModule {
 		public BlossomLeavesBlock leaves;
 
 		public ResourceKey<ConfiguredFeature<?, ?>> configuredFeatureKey;
-		public AbstractTreeGrower grower;
+		public TreeGrower grower;
 		public ZetaSaplingBlock sapling;
 	}
 
@@ -90,10 +91,16 @@ public class BlossomTreesModule extends ZetaModule {
 		tree.leaves = new BlossomLeavesBlock(regname, this, color);
 
 		tree.configuredFeatureKey = configuredFeatureKey;
-		tree.grower = new PassthroughTreeGrower(configuredFeatureKey);
+		tree.grower = new TreeGrower(
+				regname,
+				Optional.empty(),
+				Optional.of(configuredFeatureKey),
+				Optional.empty()
+		);
 		tree.sapling = new ZetaSaplingBlock(regname, this, tree.grower);
 
-		event.getVariantRegistry().addFlowerPot(tree.sapling, zeta().registry.getRegistryName(tree.sapling, BuiltInRegistries.BLOCK).getPath(), Functions.identity()); //sure
+		FlowerPotBlock saplingPot = event.getVariantRegistry().addFlowerPot(tree.sapling, this.zeta().registry.getRegistryName(tree.sapling, BuiltInRegistries.BLOCK).getPath(), Functions.identity()); //sure
+		MorePottedPlantsModule.addJustForDatagen(saplingPot, tree.sapling);
 
 		return tree;
 	}
@@ -104,22 +111,29 @@ public class BlossomTreesModule extends ZetaModule {
 			for(BlossomTree tree : blossomTrees) {
 				WorldGenHandler.addGenerator(this, new BlossomTreeGenerator(tree.quarkConfig, tree.configuredFeatureKey), Decoration.TOP_LAYER_MODIFICATION, QuarkWorldGenWeights.BLOSSOM_TREES);
 
-				ComposterBlock.COMPOSTABLES.put(tree.leaves.asItem(), 0.3F);
-				ComposterBlock.COMPOSTABLES.put(tree.sapling.asItem(), 0.3F);
-				
-				zeta().fuel.addFuel(tree.sapling, 100);
+
+
+				Quark.ZETA.fuel.addFuel(tree.sapling, 100);
 			}
 		});
+		if(this.isEnabled()) {
+			for (BlossomTree tree : blossomTrees) {
+				CompostManager.addChance(tree.leaves.asItem(), 0.3F);
+				CompostManager.addChance(tree.sapling.asItem(), 0.3F);
+			}
+		}
 	}
 
 	@LoadEvent
 	public void addAdditionalHints(ZGatherHints event) {
-		for(BlossomTree tree : blossomTrees)
-			event.hintItem(tree.sapling);
+		if(isEnabled()){
+			for(BlossomTree tree : blossomTrees)
+				event.hintItem(tree.sapling);
+		}
 	}
 
 	private static ResourceKey<ConfiguredFeature<?, ?>> registerKey(String name) {
-		return ResourceKey.create(Registries.CONFIGURED_FEATURE, Quark.asResource(name));
+		return Quark.asResourceKey(Registries.CONFIGURED_FEATURE, name);
 	}
 
 }

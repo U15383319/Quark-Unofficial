@@ -2,6 +2,7 @@ package org.violetmoon.quark.content.tools.item;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -28,10 +29,10 @@ import net.minecraft.world.phys.Vec3;
 
 import org.jetbrains.annotations.NotNull;
 
+import org.violetmoon.quark.base.components.QuarkDataComponents;
 import org.violetmoon.zeta.item.ZetaItem;
 import org.violetmoon.zeta.module.ZetaModule;
 import org.violetmoon.zeta.registry.CreativeTabManager;
-import org.violetmoon.zeta.util.ItemNBTHelper;
 
 import java.util.UUID;
 
@@ -45,7 +46,7 @@ public class SlimeInABucketItem extends ZetaItem {
 				new Item.Properties()
 						.stacksTo(1)
 						.craftRemainder(Items.BUCKET));
-		CreativeTabManager.addToCreativeTabNextTo(CreativeModeTabs.TOOLS_AND_UTILITIES, this, Items.TADPOLE_BUCKET, false);
+		CreativeTabManager.addNextToItem(CreativeModeTabs.TOOLS_AND_UTILITIES, this, Items.TADPOLE_BUCKET, false);
 	}
 
 	@Override
@@ -55,9 +56,9 @@ public class SlimeInABucketItem extends ZetaItem {
 			int x = Mth.floor(pos.x);
 			int z = Mth.floor(pos.z);
 			boolean slime = isSlimeChunk(serverLevel, x, z);
-			boolean excited = ItemNBTHelper.getBoolean(stack, TAG_EXCITED, false);
+			boolean excited = Boolean.TRUE.equals(stack.get(QuarkDataComponents.EXCITED));
 			if(excited != slime)
-				ItemNBTHelper.setBoolean(stack, TAG_EXCITED, slime);
+				stack.set(QuarkDataComponents.EXCITED, slime);
 		}
 	}
 
@@ -77,10 +78,10 @@ public class SlimeInABucketItem extends ZetaItem {
 		if(!level.isClientSide) {
 			Slime slime = new Slime(EntityType.SLIME, level);
 
-			CompoundTag data = ItemNBTHelper.getCompound(player.getItemInHand(hand), TAG_ENTITY_DATA, true);
-			if(data != null)
+			if ((player.getItemInHand(hand).has(QuarkDataComponents.SLIME_NBT))){
+				CompoundTag data = player.getItemInHand(hand).get(QuarkDataComponents.SLIME_NBT).copyTag();
 				slime.load(data);
-			else {
+            } else {
 				slime.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1.0);
 				slime.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.3);
 				slime.setHealth(slime.getMaxHealth());
@@ -106,10 +107,11 @@ public class SlimeInABucketItem extends ZetaItem {
 	@NotNull
 	@Override
 	public Component getName(@NotNull ItemStack stack) {
-		if(stack.hasTag()) {
-			CompoundTag cmp = ItemNBTHelper.getCompound(stack, TAG_ENTITY_DATA, false);
+		if(stack.has(QuarkDataComponents.SLIME_NBT)) {
+			CompoundTag cmp = stack.get(QuarkDataComponents.SLIME_NBT).copyTag();
 			if(cmp != null && cmp.contains("CustomName")) {
-				Component custom = Component.Serializer.fromJson(cmp.getString("CustomName"));
+
+				Component custom = Component.Serializer.fromJson(cmp.getString("CustomName"), RegistryAccess.EMPTY);
 				return Component.translatable("item.quark.slime_in_a_bucket.named", custom);
 			}
 		}

@@ -1,11 +1,8 @@
 package org.violetmoon.quark.addons.oddities.module;
 
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import com.google.common.collect.Lists;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -14,35 +11,35 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-
-import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import org.violetmoon.quark.addons.oddities.block.MatrixEnchantingTableBlock;
 import org.violetmoon.quark.addons.oddities.block.be.MatrixEnchantingTableBlockEntity;
 import org.violetmoon.quark.addons.oddities.client.render.be.MatrixEnchantingTableRenderer;
 import org.violetmoon.quark.addons.oddities.client.screen.MatrixEnchantingScreen;
 import org.violetmoon.quark.addons.oddities.inventory.MatrixEnchantingMenu;
 import org.violetmoon.quark.addons.oddities.util.CustomInfluence;
-import org.violetmoon.quark.addons.oddities.util.Influence;
+import org.violetmoon.quark.addons.oddities.util.InfluenceLocations;
 import org.violetmoon.quark.base.Quark;
+import org.violetmoon.quark.base.components.QuarkDataComponents;
+import org.violetmoon.quark.mixin.mixins.client.accessor.AccessorMenuScreens;
 import org.violetmoon.zeta.advancement.ManualTrigger;
 import org.violetmoon.zeta.client.event.load.ZClientSetup;
 import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.event.bus.LoadEvent;
 import org.violetmoon.zeta.event.bus.PlayEvent;
 import org.violetmoon.zeta.event.load.ZConfigChanged;
+import org.violetmoon.zeta.event.load.ZGatherHints;
 import org.violetmoon.zeta.event.load.ZRegister;
 import org.violetmoon.zeta.event.play.ZBlock;
 import org.violetmoon.zeta.event.play.ZItemTooltip;
 import org.violetmoon.zeta.event.play.entity.player.ZPlayerInteract;
-import org.violetmoon.zeta.event.load.ZGatherHints;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
-import org.violetmoon.zeta.util.ItemNBTHelper;
 import org.violetmoon.zeta.util.MiscUtil;
 
 import java.util.ArrayList;
@@ -95,7 +92,7 @@ public class MatrixEnchantingModule extends ZetaModule {
 	@Config(description = "Set this to true to allow treasure enchantments to be rolled as pieces")
 	public static boolean allowTreasures = false;
 
-	@Config(description = "Set this to true to allow undiscoverable enchantments to be rolled as pieces")
+	@Config(description = "Set this to true to allow undiscoverable enchantments (that is, enchantments that are not in the #minecraft:in_enchanting_table tag) to be rolled as pieces")
 	public static boolean allowUndiscoverableEnchantments = false;
 
 	@Config(description = "Any treasure enchantment IDs here will be able to appear in books in matrix enchanting")
@@ -115,6 +112,9 @@ public class MatrixEnchantingModule extends ZetaModule {
 
 	@Config(description = "Matrix Enchanting can be done with short (<= 3px blocks) instead of air around the enchanting table. Set this to false to disable this behaviour.")
 	public static boolean allowShortBlockEnchanting = true;
+
+	@Config(description = "If true, items that have 0 enchantability, but are in the #c:enchantables tag, such as Shears and Shields, can be enchanted in the Matrix Enchanter")
+	public static boolean allowZeroEnchantability = false;
 
 	@Config(description = "Candles with soul sand below them or below the bookshelves dampen enchantments instead of influence them.")
 	public static boolean soulCandlesInvert = true;
@@ -137,7 +137,7 @@ public class MatrixEnchantingModule extends ZetaModule {
 			"minecraft:bane_of_arthropods", // Gray
 			"minecraft:protection", // Light Gray
 			"minecraft:respiration,minecraft:loyalty,minecraft:infinity", // Cyan
-			"minecraft:sweeping,minecraft:multishot", // Purple
+			"minecraft:sweeping_edge,minecraft:multishot", // Purple
 			"minecraft:efficiency,minecraft:sharpness,minecraft:lure,minecraft:power,minecraft:impaling,minecraft:quick_charge", // Blue
 			"minecraft:aqua_affinity,minecraft:depth_strider,minecraft:riptide", //Brown
 			"minecraft:thorns,minecraft:piercing", // Green
@@ -165,7 +165,7 @@ public class MatrixEnchantingModule extends ZetaModule {
 	@Config(description = "If you set this to false, the vanilla Enchanting Table will no longer automatically convert to the Matrix Enchanting table. You'll have to add a recipe for the Matrix Enchanting Table to make use of this.", flag = "matrix_enchanting_autoconvert")
 	public static boolean automaticallyConvert = true;
 
-	public static Map<DyeColor, Influence> candleInfluences = new HashMap<>();
+	public static Map<DyeColor, InfluenceLocations> candleInfluences = new HashMap<>();
 	public static Map<BlockState, CustomInfluence> customInfluences = new HashMap<>();
 
 	public static Block matrixEnchanter;
@@ -176,7 +176,7 @@ public class MatrixEnchantingModule extends ZetaModule {
 	public final void register(ZRegister event) {
 		matrixEnchanter = new MatrixEnchantingTableBlock(this);
 
-		menuType = new ExtendedScreenHandlerType<>(MatrixEnchantingMenu::fromNetwork);
+		menuType = IMenuTypeExtension.create(MatrixEnchantingMenu::fromNetwork);
 		Quark.ZETA.registry.register(menuType, "matrix_enchanting", Registries.MENU);
 
 		blockEntityType = BlockEntityType.Builder.of(MatrixEnchantingTableBlockEntity::new, matrixEnchanter).build(null);
@@ -187,12 +187,14 @@ public class MatrixEnchantingModule extends ZetaModule {
 
 	@LoadEvent
 	public void addAdditionalHints(ZGatherHints event) {
-		MutableComponent comp = Component.translatable("quark.jei.hint.matrix_enchanting");
-		if(allowInfluencing)
-			comp = comp.append(" ").append(Component.translatable("quark.jei.hint.matrix_influencing"));
+		if(isEnabled()){
+			MutableComponent comp = Component.translatable("quark.jei.hint.matrix_enchanting");
+			if(allowInfluencing)
+				comp = comp.append(" ").append(Component.translatable("quark.jei.hint.matrix_influencing"));
 
-		event.accept(Items.ENCHANTING_TABLE, comp);
-		event.accept(matrixEnchanter.asItem(), comp);
+			event.accept(Items.ENCHANTING_TABLE, comp);
+			event.accept(matrixEnchanter.asItem(), comp);
+		}
 	}
 
 	@PlayEvent
@@ -215,26 +217,23 @@ public class MatrixEnchantingModule extends ZetaModule {
 		parseInfluences();
 	}
 
-	private Influence parseEnchantmentList(String enchantmentList) {
-		List<Enchantment> boost = new ArrayList<>();
-		List<Enchantment> dampen = new ArrayList<>();
+	private InfluenceLocations parseEnchantmentList(String enchantmentList) {
+		List<ResourceLocation> boost = new ArrayList<>();
+		List<ResourceLocation> dampen = new ArrayList<>();
 		String[] enchantments = enchantmentList.split(",");
 		for(String enchStr : enchantments) {
 			boolean damp = enchStr.startsWith("-");
 			if(damp)
 				enchStr = enchStr.substring(1);
 
-			Enchantment ench = BuiltInRegistries.ENCHANTMENT.get(new ResourceLocation(enchStr));
-			if(ench != null) {
-				if(damp)
-					dampen.add(ench);
-				else
-					boost.add(ench);
-			} else {
-				Quark.LOG.error("Matrix Enchanting Influencing: Enchantment " + enchStr + " does not exist!");
-			}
+			if(damp)
+				dampen.add(ResourceLocation.parse(enchStr));
+			else
+				boost.add(ResourceLocation.parse(enchStr));
+
+			//Holder<Enchantment> ench = Holder.direct(Quark.proxy.hackilyGetCurrentClientLevelRegistryAccess().registry(Registries.ENCHANTMENT).get().get(ResourceLocation.parse(enchStr)));
 		}
-		return new Influence(boost, dampen);
+		return new InfluenceLocations(boost, dampen);
 	}
 
 	private void parseInfluences() {
@@ -252,7 +251,7 @@ public class MatrixEnchantingModule extends ZetaModule {
 				} catch (NumberFormatException e) {
 					continue;
 				}
-				Influence boosts = parseEnchantmentList(split[3]);
+				InfluenceLocations boosts = parseEnchantmentList(split[3]);
 
 				customInfluences.put(state, new CustomInfluence(strength, color, boosts));
 			}
@@ -275,14 +274,16 @@ public class MatrixEnchantingModule extends ZetaModule {
 
 		@LoadEvent
 		public final void clientSetup(ZClientSetup event) {
-			MenuScreens.register(menuType, MatrixEnchantingScreen::new);
-			BlockEntityRenderers.register(blockEntityType, MatrixEnchantingTableRenderer::new);
+			event.enqueueWork(() -> {
+				AccessorMenuScreens.invokeRegister(menuType, MatrixEnchantingScreen::new);
+				BlockEntityRenderers.register(blockEntityType, MatrixEnchantingTableRenderer::new);
+			});
 		}
 
 		@PlayEvent
 		public void onTooltip(ZItemTooltip event) {
 			ItemStack stack = event.getItemStack();
-			if(showTooltip && ItemNBTHelper.verifyExistence(stack, MatrixEnchantingTableBlockEntity.TAG_STACK_MATRIX))
+			if(showTooltip && stack.has(QuarkDataComponents.STACK_MATRIX))
 				event.getToolTip().add(Component.translatable("quark.gui.enchanting.pending").withStyle(ChatFormatting.AQUA));
 		}
 	}

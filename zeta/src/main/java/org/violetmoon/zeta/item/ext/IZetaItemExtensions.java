@@ -1,33 +1,32 @@
 package org.violetmoon.zeta.item.ext;
 
-import net.fabricmc.fabric.api.entity.event.v1.EntityElytraEvents;
-import org.violetmoon.zeta.util.ZetaEnchantmentHelper;
-import java.util.Map;
-import java.util.function.Consumer;
-
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ElytraItem;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ShearsItem;
+import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.LevelReader;
+import net.neoforged.neoforge.registries.datamaps.builtin.FurnaceFuel;
+import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
+import org.jetbrains.annotations.Nullable;
 
-@SuppressWarnings("deprecation") //forge ext
+import java.util.function.Consumer;
+
 public interface IZetaItemExtensions {
+
+	private Item self() {
+		return (Item)this;
+	}
 
 	default InteractionResult onItemUseFirstZeta(ItemStack stack, UseOnContext context) {
 		return InteractionResult.PASS;
@@ -37,7 +36,7 @@ public interface IZetaItemExtensions {
 		return false;
 	}
 
-	default boolean onEntityItemUpdateZeta(ItemStack stack, ItemEntity ent) {
+	default boolean onEntityItemUpdateZeta(ItemStack stack, ItemEntity entity) {
 		return false;
 	}
 
@@ -45,7 +44,7 @@ public interface IZetaItemExtensions {
 		return false;
 	}
 
-	default boolean canEquipZeta(ItemStack stack, EquipmentSlot equipmentSlot, Entity ent) {
+	default boolean canEquipZeta(ItemStack stack, EquipmentSlot armorType, LivingEntity entity) {
 		return false;
 	}
 
@@ -53,46 +52,35 @@ public interface IZetaItemExtensions {
 		return true;
 	}
 
-	@Nullable
-	default String getArmorTextureZeta(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-		return null;
-	}
-
-	default int getMaxDamageZeta(ItemStack stack) {
-		return stack.getItem().getMaxDamage();
+	default int getEnchantmentValueZeta(ItemStack stack) {
+		return 0;
 	}
 
 	default boolean canShearZeta(ItemStack stack) { //canPerformAction
 		return stack.getItem() instanceof ShearsItem;
 	}
 
-	default int getEnchantmentValueZeta(ItemStack stack) {
-		return stack.getItem().getEnchantmentValue();
+	default int getEnchantmentLevelZeta(ItemStack stack, Holder<Enchantment> enchantment) {
+		ItemEnchantments itemenchantments = stack.getTagEnchantments();
+		return itemenchantments.getLevel(enchantment);
 	}
 
-	default boolean canApplyAtEnchantingTableZeta(ItemStack stack, Enchantment enchantment) {
-		return enchantment.category.canEnchant(stack.getItem());
-	}
-
-	default int getEnchantmentLevelZeta(ItemStack stack, Enchantment enchantment) {
-		return ZetaEnchantmentHelper.getTagEnchantmentLevel(enchantment, stack);
-	}
-
-	default Map<Enchantment, Integer> getAllEnchantmentsZeta(ItemStack stack) {
-		return EnchantmentHelper.deserializeEnchantments(stack.getEnchantmentTags());
+	@Deprecated
+	default ItemEnchantments getAllEnchantmentsZeta(ItemStack stack, HolderLookup.RegistryLookup<Enchantment> lookup) {
+		return stack.get(DataComponents.ENCHANTMENTS);
 	}
 
 	default boolean shouldCauseReequipAnimationZeta(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
 		return !oldStack.equals(newStack);
 	}
 
-	//TODO: initCapabilities
-
+	// IItemExtension#getBurnTime is annotated as OverrideOnly for some reason, hardcode to be safe for now
 	default int getBurnTimeZeta(ItemStack stack, @Nullable RecipeType<?> recipeType) {
-		return 0;
+		FurnaceFuel furnaceFuel = stack.getItem().builtInRegistryHolder().getData(NeoForgeDataMaps.FURNACE_FUELS);
+		return furnaceFuel == null ? 0 : furnaceFuel.burnTime();
 	}
 
-	default <T extends LivingEntity> int damageItemZeta(ItemStack stack, int amount, T entity, Consumer<T> onBroken) {
+	default <T extends LivingEntity> int damageItemZeta(ItemStack stack, int amount, T entity, Consumer<Item> onBroken) {
 		return amount;
 	}
 
@@ -101,13 +89,6 @@ public interface IZetaItemExtensions {
 	}
 
 	default boolean canElytraFlyZeta(ItemStack stack, LivingEntity entity) {
-		//forge has a funky little extension for this
-		// Fabric: mods veto elytra flight through EntityElytraEvents.ALLOW (Forge: mixins into ElytraItem#canElytraFly)
-		return stack.getItem() instanceof ElytraItem && ElytraItem.isFlyEnabled(stack) && EntityElytraEvents.ALLOW.invoker().allowElytraFlight(entity);
+		return stack.getItem() instanceof ElytraItem && ElytraItem.isFlyEnabled(stack);
 	}
-
-	default int getDefaultTooltipHideFlagsZeta(@NotNull ItemStack stack) {
-		return 0;
-	}
-
 }

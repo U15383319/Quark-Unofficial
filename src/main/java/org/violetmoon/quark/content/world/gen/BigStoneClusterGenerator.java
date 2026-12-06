@@ -9,7 +9,6 @@ import org.violetmoon.quark.content.world.config.AirStoneClusterConfig;
 import org.violetmoon.quark.content.world.config.BigStoneClusterConfig;
 import org.violetmoon.quark.content.world.module.BigStoneClustersModule;
 import org.violetmoon.zeta.world.generator.multichunk.ClusterBasedGenerator;
-import org.violetmoon.zeta.world.generator.multichunk.ClusterBasedGenerator.IGenerationContext;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -41,6 +40,7 @@ public class BigStoneClusterGenerator extends ClusterBasedGenerator {
 			if(config.biomes.canSpawn(getBiome(world, pos, true)))
 				return new BlockPos[] { pos };
 		}
+
 
 		return new BlockPos[0];
 	}

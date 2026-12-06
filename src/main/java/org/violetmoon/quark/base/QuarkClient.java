@@ -2,20 +2,24 @@ package org.violetmoon.quark.base;
 
 import org.violetmoon.quark.integration.lootr.client.ClientLootrIntegration;
 import org.violetmoon.quark.integration.lootr.client.IClientLootrIntegration;
-import org.violetmoon.zeta.client.ClientTicker;
+import org.violetmoon.quark.integration.obe.QuarkOBEIntegration;
 import org.violetmoon.zeta.client.ZetaClient;
 import org.violetmoon.zeta.util.ZetaSide;
-import org.violetmoon.zetaimplfabric.client.FabricZetaClient;
+import org.violetmoon.zetaimplforge.client.ForgeZetaClient;
 
 public class QuarkClient {
 
 	static {
-		if (Quark.ZETA.side == ZetaSide.SERVER)
+		if (Quark.ZETA.side == ZetaSide.SERVER) {
 			throw new IllegalAccessError("SOMEONE LOADED QuarkClient ON THE SERVER!!!! DON'T DO THAT!!!!!!");
+		}
+
+		if(Quark.ZETA.isModLoaded("obe")) {
+			QuarkOBEIntegration.init();
+		}
 	}
 
-	public static final ZetaClient ZETA_CLIENT = new FabricZetaClient(Quark.ZETA);
-	public static final ClientTicker ticker = ClientTicker.INSTANCE;
+	public static final ZetaClient ZETA_CLIENT = new ForgeZetaClient(Quark.ZETA);
 
 	public static final String MISC_GROUP = "quark.gui.keygroup.misc";
 	public static final String INV_GROUP = "quark.gui.keygroup.inv";

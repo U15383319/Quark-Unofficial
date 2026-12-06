@@ -1,7 +1,5 @@
 package org.violetmoon.zeta.piston;
 
-import org.violetmoon.zeta.block.ext.IZetaBlockExtensions;
-
 import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -72,7 +70,7 @@ public class ZetaPistonStructureResolver extends PistonStructureResolver {
             pushLimit = wantsPushLimit.values().intStream().max().orElse(12);
 
             if (wasPushLimit < pushLimit)
-                ZetaMod.LOGGER.info("'{}' is raising Zeta's piston structure resolver push limit to {} blocks.", modid, pushLimit);
+                ZetaMod.LOGGER.info("'{}' is raising Zeta's piston structure resolver push limit to {} blocks.", modid,""+ pushLimit);
         }
     }
 
@@ -117,10 +115,23 @@ public class ZetaPistonStructureResolver extends PistonStructureResolver {
         } else if (!addBlockLine(blockToMove, moveDirection))
             return false;
         else {
-            for (BlockPos blockpos : myToPush) {
-                if (addBranchingBlocks(world, blockpos, isBlockBranching(world, blockpos)) == MoveResult.PREVENT)
-                    return false;
-            }
+            //vanilla does this
+            //for(int i = 0; i < this.toPush.size(); ++i) {
+            //  BlockPos blockpos = (BlockPos)this.toPush.get(i);
+            //  if (this.level.getBlockState(blockpos).isStickyBlock() && !this.addBranchingBlocks(blockpos)) {
+            //    return false;
+            //  }
+            //}
+            //we need to replace the stickiness logic with more complicated branching logic
+            //i.e. a normal block needs to trigger addBranchingBlocks code if there is a Quark chain next to it.
+            //an indexed for is fine in vanilla since it never removes blocks from toPush; we should also avoid that
+
+	          //noinspection ForLoopReplaceableByForEach //it isn't, we modify myToPush
+	          for(int i = 0; i < myToPush.size(); i++) {
+		            BlockPos blockpos = myToPush.get(i);
+		                if(addBranchingBlocks(world, blockpos, isBlockBranching(world, blockpos)) == MoveResult.PREVENT)
+			                  return false;
+	          }
 
             return true;
         }
@@ -164,7 +175,7 @@ public class ZetaPistonStructureResolver extends PistonStructureResolver {
                     state = world.getBlockState(target);
 
 					//vanilla logic
-                    if (state.isAir() ||  !(IZetaBlockExtensions.get(oldState).canStickToZeta(oldState, state) && IZetaBlockExtensions.get(state).canStickToZeta(state, oldState)) || !PistonBaseBlock.isPushable(state, world, target, moveDirection, false, moveDirection.getOpposite()) || target.equals(pistonPos))
+                    if (state.isAir() ||  !(oldState.canStickTo(state) && state.canStickTo(oldState)) || !PistonBaseBlock.isPushable(state, world, target, moveDirection, false, moveDirection.getOpposite()) || target.equals(pistonPos))
                         break;
 
                     if (getStickCompatibility(world, state, oldState, target, oldPos) != MoveResult.MOVE)
@@ -224,7 +235,7 @@ public class ZetaPistonStructureResolver extends PistonStructureResolver {
 
                     if (state.getPistonPushReaction() == PushReaction.DESTROY) {
                         myToDestroy.add(currentPos);
-                        myToPush.remove(currentPos);
+//                        myToPush.remove(currentPos);
                         return true;
                     }
 
@@ -296,7 +307,6 @@ public class ZetaPistonStructureResolver extends PistonStructureResolver {
                 case BREAK:
                     if (PistonBaseBlock.isPushable(targetState, world, targetPos, moveDirection, true, moveDirection)) {
                         myToDestroy.add(targetPos);
-                        myToPush.remove(targetPos);
                         return MoveResult.BREAK;
                     }
 
@@ -349,7 +359,7 @@ public class ZetaPistonStructureResolver extends PistonStructureResolver {
         if (indirect != null)
             return indirect.isEnabled() ? indirect.getStickyCondition() : null;
 
-        if (IZetaBlockExtensions.get(state).isStickyBlockZeta(state))
+        if (state.isStickyBlock())
             return DefaultStickCondition.INSTANCE;
 
         return null;
@@ -382,7 +392,7 @@ public class ZetaPistonStructureResolver extends PistonStructureResolver {
     }
 
     private static boolean isBlockSticky(BlockState state) {
-        if (IZetaBlockExtensions.get(state).isStickyBlockZeta(state))
+        if (state.isStickyBlock())
             return true;
 
         IIndirectConnector indirect = getIndirectStickiness(state);

@@ -5,7 +5,6 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -36,13 +35,13 @@ public class ChainsConnectBlocksModule extends ZetaModule {
 
 	@LoadEvent
 	public final void configChanged(ZConfigChanged event) {
-		staticEnabled = enabled;
+		staticEnabled = isEnabled();
 	}
 
 	public static class ChainConnection implements IIndirectConnector {
 
 		public static ChainConnection INSTANCE = new ChainConnection();
-		public static Predicate<BlockState> PREDICATE = s -> s.getBlock() == Blocks.CHAIN;
+		public static Predicate<BlockState> PREDICATE = s -> s.getBlock() instanceof ChainBlock;
 
 		@Override
 		public boolean isEnabled() {

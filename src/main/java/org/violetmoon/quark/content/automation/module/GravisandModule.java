@@ -28,13 +28,12 @@ public class GravisandModule extends ZetaModule {
 
 	@LoadEvent
 	public final void register(ZRegister event) {
-		gravisand = new GravisandBlock("gravisand", this, Block.Properties.copy(Blocks.SAND));
+		gravisand = new GravisandBlock("gravisand", this, Block.Properties.ofFullCopy(Blocks.SAND));
 
 		gravisandType = EntityType.Builder.<Gravisand>of(Gravisand::new, MobCategory.MISC)
 				.sized(0.98F, 0.98F)
 				.clientTrackingRange(10)
 				.updateInterval(20) // update interval
-				.setCustomClientFactory((spawnEntity, world) -> new Gravisand(gravisandType, world))
 				.build("gravisand");
 		Quark.ZETA.registry.register(gravisandType, "gravisand", Registries.ENTITY_TYPE);
 	}
@@ -43,7 +42,7 @@ public class GravisandModule extends ZetaModule {
 	public static class Client extends GravisandModule {
 		@LoadEvent
 		public final void clientSetup(ZClientSetup event) {
-			EntityRenderers.register(gravisandType, FallingBlockRenderer::new);
+			event.enqueueWork(() -> EntityRenderers.register(gravisandType, FallingBlockRenderer::new));
 		}
 	}
 }

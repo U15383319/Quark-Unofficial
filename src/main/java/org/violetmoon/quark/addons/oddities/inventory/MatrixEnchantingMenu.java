@@ -13,10 +13,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import org.violetmoon.zeta.util.ZetaTags;
-
+import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.NotNull;
-
 import org.violetmoon.quark.addons.oddities.block.be.MatrixEnchantingTableBlockEntity;
 import org.violetmoon.quark.addons.oddities.module.MatrixEnchantingModule;
 
@@ -34,7 +32,7 @@ public class MatrixEnchantingMenu extends AbstractContainerMenu {
 			public int getMaxStackSize() {
 				return 1;
 			}
-		});
+        });
 
 		// Lapis Slot
 		addSlot(new Slot(tile, 1, 15, 44) {
@@ -73,11 +71,13 @@ public class MatrixEnchantingMenu extends AbstractContainerMenu {
 	}
 
 	private boolean isLapis(ItemStack stack) {
-		return stack.is(ZetaTags.Items.GEMS_LAPIS);
+		return stack.is(Tags.Items.ENCHANTING_FUELS);
 	}
 
 	private void finish(Player player, ItemStack stack) {
-		enchanter.setItem(0, ItemStack.EMPTY);
+		if (!player.level().isClientSide()) {
+            enchanter.setItem(0, ItemStack.EMPTY);
+        }
 
 		player.awardStat(Stats.ENCHANT_ITEM);
 
@@ -107,7 +107,7 @@ public class MatrixEnchantingMenu extends AbstractContainerMenu {
 		ItemStack originalStack = ItemStack.EMPTY;
 		Slot slot = slots.get(index);
 
-		if(slot != null && slot.hasItem()) {
+		if(slot.hasItem()) {
 			ItemStack stackInSlot = slot.getItem();
 			originalStack = stackInSlot.copy();
 
@@ -118,14 +118,14 @@ public class MatrixEnchantingMenu extends AbstractContainerMenu {
 				if(!moveItemStackTo(stackInSlot, 1, 2, true))
 					return ItemStack.EMPTY;
 			} else {
-				if(slots.get(0).hasItem() || !slots.get(0).mayPlace(stackInSlot))
+				if(slots.getFirst().hasItem() || !slots.getFirst().mayPlace(stackInSlot))
 					return ItemStack.EMPTY;
 
-				if(stackInSlot.hasTag()) // Forge: Fix MC-17431
-					slots.get(0).set(stackInSlot.split(1));
+				if(!stackInSlot.isEmpty() && !stackInSlot.getComponents().isEmpty()) // Forge: Fix MC-17431
+					slots.getFirst().set(stackInSlot.split(1));
 
 				else if(!stackInSlot.isEmpty()) {
-					slots.get(0).set(new ItemStack(stackInSlot.getItem(), 1));
+					slots.getFirst().set(new ItemStack(stackInSlot.getItem(), 1));
 					stackInSlot.shrink(1);
 				}
 			}

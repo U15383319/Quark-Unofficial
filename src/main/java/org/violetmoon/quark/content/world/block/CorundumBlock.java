@@ -2,8 +2,7 @@ package org.violetmoon.quark.content.world.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -30,7 +29,7 @@ import org.violetmoon.zeta.module.ZetaModule;
  */
 public class CorundumBlock extends ZetaGlassBlock {
 
-	public final float[] colorComponents;
+	public final int color;
 	public final boolean waxed;
 
 	public CorundumClusterBlock cluster;
@@ -46,10 +45,7 @@ public class CorundumBlock extends ZetaGlassBlock {
 						.randomTicks()
 						.noOcclusion());
 
-		float r = ((color >> 16) & 0xff) / 255f;
-		float g = ((color >> 8) & 0xff) / 255f;
-		float b = (color & 0xff) / 255f;
-		colorComponents = new float[] { r, g, b };
+		this.color = color;
 		this.waxed = waxed;
 
 		if(module == null) //auto registration below this line
@@ -69,7 +65,7 @@ public class CorundumBlock extends ZetaGlassBlock {
 	}
 
 	@Override
-	public void tick(@NotNull BlockState state, @NotNull ServerLevel worldIn, @NotNull BlockPos pos, @NotNull RandomSource random) {
+	protected void randomTick(@NotNull BlockState state, @NotNull ServerLevel worldIn, @NotNull BlockPos pos, @NotNull RandomSource random) {
 		if(canGrow(worldIn, pos) && random.nextInt(CorundumModule.caveCrystalGrowthChance) == 0) {
 			BlockState down = worldIn.getBlockState(pos.below());
 			BlockPos up = pos.above();
@@ -88,12 +84,16 @@ public class CorundumBlock extends ZetaGlassBlock {
 
 	@Override
 	public void animateTick(@NotNull BlockState stateIn, @NotNull Level worldIn, @NotNull BlockPos pos, @NotNull RandomSource rand) {
+        float red = ((color >> 16) & 255)/255f;
+        float green = ((color >> 8) & 255) / 255f;
+        float blue = (color & 255) / 255f;
 		if(canGrow(worldIn, pos)) {
 			double x = (double) pos.getX() + rand.nextDouble();
 			double y = (double) pos.getY() + rand.nextDouble();
 			double z = (double) pos.getZ() + rand.nextDouble();
 
-			worldIn.addParticle(ParticleTypes.AMBIENT_ENTITY_EFFECT, x, y, z, colorComponents[0], colorComponents[1], colorComponents[2]);
+			//Unsure if this is correct behavior.
+			worldIn.addParticle(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, red, green, blue), x, y, z, rand.nextFloat(), rand.nextFloat(), rand.nextFloat());
 		}
 
 		if(!waxed)
@@ -114,17 +114,16 @@ public class CorundumBlock extends ZetaGlassBlock {
 					double ol = ((ox * ox) + (oy * oy) + (oz * oz)) * -2;
 					if(ol == 0)
 						ol = 0.0001;
-					worldIn.addParticle(ParticleTypes.END_ROD, x, y, z, ox / ol, oy / ol, oz / ol);
+                    worldIn.addParticle(ParticleTypes.END_ROD, x, y, z, ox / ol, oy / ol, oz / ol);
 				}
 
-				worldIn.addParticle(new DustParticleOptions(new Vector3f(colorComponents[0], colorComponents[1], colorComponents[2]), size), x, y, z, 0, 0, 0);
+				worldIn.addParticle(new DustParticleOptions(new Vector3f(red, green, blue), size), x, y, z, 0, 0, 0);
 			}
 	}
 
 	@Nullable
 	@Override
-	public float[] getBeaconColorMultiplierZeta(BlockState state, LevelReader world, BlockPos pos, BlockPos beaconPos) {
-		return colorComponents;
+	public Integer getBeaconColorMultiplierZeta(BlockState state, LevelReader world, BlockPos pos, BlockPos beaconPos) {
+		return color;
 	}
-
 }

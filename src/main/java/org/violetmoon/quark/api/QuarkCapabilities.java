@@ -1,11 +1,10 @@
 package org.violetmoon.quark.api;
 
-import org.violetmoon.zeta.capability.ZetaCapability;
+import net.neoforged.neoforge.capabilities.ItemCapability;
+import org.jetbrains.annotations.Nullable;
+import org.violetmoon.quark.base.Quark;
 
+// Nuked for now.
 public class QuarkCapabilities {
-	public static final ZetaCapability<ICustomSorting> SORTING = new ZetaCapability<>("quark:sorting");
-	public static final ZetaCapability<ITransferManager> TRANSFER = new ZetaCapability<>("quark:transfer");
-	public static final ZetaCapability<IPistonCallback> PISTON_CALLBACK = new ZetaCapability<>("quark:piston_callback");
-	public static final ZetaCapability<IMagnetTracker> MAGNET_TRACKER_CAPABILITY = new ZetaCapability<>("quark:magnet_tracker");
-	public static final ZetaCapability<IRuneColorProvider> RUNE_COLOR = new ZetaCapability<>("quark:rune_color");
+    public static final ItemCapability<ICustomSorting, @Nullable Void> CUSTOM_SORTING_CAPABILITY = ItemCapability.createVoid(Quark.asResource("custom_sorting"), ICustomSorting.class);
 }

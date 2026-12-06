@@ -1,12 +1,11 @@
 package org.violetmoon.zeta.util.handler;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
-import java.util.function.Consumer;
 
+import net.minecraft.world.item.crafting.*;
 import org.jetbrains.annotations.ApiStatus;
-import org.jetbrains.annotations.Nullable;
+import org.violetmoon.zeta.Zeta;
 import org.violetmoon.zeta.event.bus.IZetaPlayEvent;
 import org.violetmoon.zeta.event.bus.PlayEvent;
 import org.violetmoon.zeta.event.load.ZAddReloadListener;
@@ -25,13 +24,6 @@ import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.AbstractCookingRecipe;
-import net.minecraft.world.item.crafting.CustomRecipe;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.item.crafting.ShapedRecipe;
-import net.minecraft.world.item.crafting.ShapelessRecipe;
 
 @ApiStatus.Internal
 public class RecipeCrawlHandler {
@@ -85,8 +77,10 @@ public class RecipeCrawlHandler {
 			vanillaRecipeDigestion.clear();
 			backwardsVanillaDigestion.clear();
 
-			for (Recipe<?> recipe : manager.getRecipes()) {
+			//todo: Chat verify this works, and then clean it up
+			for (RecipeHolder<?> recipeHolder : manager.getRecipes()) {
 				try {
+					Recipe<?> recipe = recipeHolder.value();
 					if (recipe == null)
 						throw new IllegalStateException("Recipe is null");
 					if (recipe.getIngredients() == null)
@@ -96,18 +90,16 @@ public class RecipeCrawlHandler {
 
 					boolean isMisc = false;
 					IZetaPlayEvent event;
-					if (recipe instanceof ShapedRecipe sr)
-						event = new ZRecipeCrawl.Visit.Shaped(sr, access);
-					else if (recipe instanceof ShapelessRecipe sr)
-						event = new ZRecipeCrawl.Visit.Shapeless(sr, access);
-					else if (recipe instanceof CustomRecipe cr)
-						event = new ZRecipeCrawl.Visit.Custom(cr, access);
-					else if (recipe instanceof AbstractCookingRecipe acr)
-						event = new ZRecipeCrawl.Visit.Cooking(acr, access);
-					else {
-						event = new ZRecipeCrawl.Visit.Misc(recipe, access);
-						isMisc = true;
-					}
+                    switch (recipe) {
+                        case ShapedRecipe sr -> event = new ZRecipeCrawl.Visit.Shaped((RecipeHolder<ShapedRecipe>) recipeHolder, access);
+                        case ShapelessRecipe sr -> event = new ZRecipeCrawl.Visit.Shapeless((RecipeHolder<ShapelessRecipe>) recipeHolder, access);
+                        case CustomRecipe cr -> event = new ZRecipeCrawl.Visit.Custom((RecipeHolder<CustomRecipe>) recipeHolder, access);
+                        case AbstractCookingRecipe acr -> event = new ZRecipeCrawl.Visit.Cooking((RecipeHolder<ShapelessRecipe>) recipeHolder, access);
+                        default -> {
+                            event = new ZRecipeCrawl.Visit.Misc((RecipeHolder<Recipe<?>>) recipeHolder, access);
+                            isMisc = true;
+                        }
+                    }
 					//misc recipes could have custom logic that we cant make many assumptions on. For example FD cutting board recipes are lossy.
 					//for instance a hanging sign can be cut into a plank. A hanging sign is magnetic but this does not mean planks are
 					if(!isMisc) {
@@ -115,10 +107,10 @@ public class RecipeCrawlHandler {
 					}
 					fire(event);
 				} catch (Exception e) {
-					if (recipe == null)
+					if (recipeHolder == null)
 						ZetaMod.LOGGER.error("Encountered null recipe in RecipeManager.getRecipes. This is not good");
 					else
-						ZetaMod.LOGGER.error("Failed to scan recipe " + recipe.getId() + ". This should be reported to " + recipe.getId().getNamespace() + "!", e);
+						ZetaMod.LOGGER.error("Failed to scan recipe {}. This should be reported to {}!", recipeHolder.id(), recipeHolder.id().getNamespace(), e);
 				}
 			}
 		}
@@ -159,15 +151,15 @@ public class RecipeCrawlHandler {
 				ItemStack remaining;
 
 				try {
-					remaining = inStack.getItem().getRecipeRemainder(inStack); // Fabric: FabricItem#getRecipeRemainder (Forge: ItemStack#getCraftingRemainingItem)
+					remaining = inStack.getCraftingRemainingItem();
 				} catch(Exception e) {
-					ZetaMod.LOGGER.error("Item {} threw an exception from FabricItem#getRecipeRemainder!! This is very broken, report to the author of that mod", inStack.getItem(), e);
+					ZetaMod.LOGGER.error("Item {} threw an exception from IForgeItemStack#getCraftingRemainingItem!! This is very broken, report to the author of that mod", inStack.getItem(), e);
 					continue;
 				}
 
 				if(remaining == null) {
 					//sigh. let's at least not make this into our problem
-					ZetaMod.LOGGER.error("Item {} returned NULL from FabricItem#getRecipeRemainder. This is wrong and will cause problems down the line", inStack.getItem());
+					ZetaMod.LOGGER.error("Item {} returned NULL from IForgeItemStack#getCraftingRemainingItem. This is wrong and will cause problems down the line", inStack.getItem());
 					continue;
 				}
 
@@ -177,14 +169,5 @@ public class RecipeCrawlHandler {
 				}
 			}
 		}
-	}
-
-	//delete this if you see it. Just here so this update doesnt crash with an old quark version
-	@Deprecated(forRemoval = true)
-	public void recursivelyFindCraftedItemsFromStrings(@Nullable Collection<String> derivationList, @Nullable Collection<String> whitelist, @Nullable Collection<String> blacklist, Consumer<Item> callback) {
-	}
-
-	@Deprecated(forRemoval = true)
-	public void recursivelyFindCraftedItems(@Nullable Collection<Item> derivationList, @Nullable Collection<Item> whitelist, @Nullable Collection<Item> blacklist, Consumer<Item> callback) {
 	}
 }

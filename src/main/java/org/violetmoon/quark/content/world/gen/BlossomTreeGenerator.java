@@ -1,8 +1,9 @@
 package org.violetmoon.quark.content.world.gen;
 
-import org.violetmoon.zeta.util.ZetaPlantable;
 import java.util.Optional;
 
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.FarmBlock;
 import org.violetmoon.quark.content.world.config.BlossomTreeConfig;
 import org.violetmoon.zeta.world.generator.Generator;
 
@@ -14,7 +15,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
@@ -39,12 +39,14 @@ public class BlossomTreeGenerator extends Generator {
 	@Override
 	public void generateChunk(WorldGenRegion worldIn, ChunkGenerator generator, RandomSource rand, BlockPos pos) {
 		BlockPos placePos = pos.offset(rand.nextInt(16), 0, rand.nextInt(16));
+        placePos = worldIn.getHeightmapPos(Types.MOTION_BLOCKING, placePos);
 		if(quarkConfig.biomeConfig.canSpawn(getBiome(worldIn, placePos, false)) && rand.nextInt(quarkConfig.rarity) == 0) {
 			placePos = worldIn.getHeightmapPos(Types.MOTION_BLOCKING, placePos).below();
 
 			BlockState ground = worldIn.getBlockState(placePos);
 
-			if(ZetaPlantable.canSustainPlant(ground, worldIn, pos, Direction.UP, Blocks.OAK_SAPLING)) { //TODO: forge
+
+			if (ground.getBlock().canSustainPlant(ground, worldIn, pos, Direction.UP, Blocks.OAK_SAPLING.defaultBlockState()).isTrue() || ground.is(BlockTags.DIRT) || ground.getBlock() instanceof FarmBlock) {
 				BlockPos up = placePos.above();
 				BlockState upState = worldIn.getBlockState(up);
 

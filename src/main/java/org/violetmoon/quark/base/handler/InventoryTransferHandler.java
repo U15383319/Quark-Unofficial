@@ -1,36 +1,33 @@
 package org.violetmoon.quark.base.handler;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.BiPredicate;
-
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.world.inventory.CraftingMenu;
-import org.apache.commons.lang3.tuple.Pair;
-import org.jetbrains.annotations.NotNull;
-import org.violetmoon.quark.api.IQuarkButtonAllowed;
-import org.violetmoon.quark.api.ITransferManager;
-import org.violetmoon.quark.api.QuarkCapabilities;
-import org.violetmoon.quark.base.Quark;
-import org.violetmoon.quark.base.config.QuarkGeneralConfig;
-import org.violetmoon.quark.content.management.module.EasyTransferingModule;
-
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import org.violetmoon.zeta.item.handler.IItemHandler;
-import org.violetmoon.zeta.item.handler.ItemHandlerHelper;
-import org.violetmoon.zeta.item.handler.SlotItemHandler;
-import org.violetmoon.zeta.item.handler.InvWrapper;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.items.SlotItemHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import org.apache.commons.lang3.tuple.Pair;
+import org.jetbrains.annotations.NotNull;
+import org.violetmoon.quark.api.IQuarkButtonAllowed;
+import org.violetmoon.quark.api.ITransferManager;
+import org.violetmoon.quark.base.Quark;
+import org.violetmoon.quark.base.config.QuarkGeneralConfig;
+import org.violetmoon.quark.content.management.module.EasyTransferringModule;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiPredicate;
 
 public class InventoryTransferHandler {
 
 	public static void transfer(Player player, boolean isRestock, boolean smart) {
-		if(!Quark.ZETA.modules.isEnabled(EasyTransferingModule.class) || player.isSpectator() || !accepts(player.containerMenu, player))
+		if(!Quark.ZETA.modules.isEnabled(EasyTransferringModule.class) || player.isSpectator() || !accepts(player.containerMenu, player))
 			return;
 
 		//		if(!useContainer && !player.getEntityWorld().getWorldInfo().getGameRulesInstance().getBoolean(StoreToChests.GAME_RULE)) {
@@ -71,21 +68,13 @@ public class InventoryTransferHandler {
 	//		return null;
 	//	}
 
-	private static boolean hasProvider(Object te) {
-		return te instanceof BlockEntity be && Quark.ZETA.capabilityManager.hasCapability(QuarkCapabilities.TRANSFER, be);
-	}
-
-	private static ITransferManager getProvider(Object te) {
-		return Quark.ZETA.capabilityManager.getCapability(QuarkCapabilities.TRANSFER, (BlockEntity) te);
-	}
-
 	public static boolean accepts(AbstractContainerMenu container, Player player) {
 		//extracting from the crafting table with the button dups items
 		if (container instanceof CraftingMenu || (player.level().isClientSide() && container instanceof CreativeModeInventoryScreen.ItemPickerMenu))
 			return false;
 
-		if(hasProvider(container))
-			return getProvider(container).acceptsTransfer(player);
+		if (container instanceof ITransferManager transferManager)
+			return transferManager.acceptsTransfer(player);
 
 		return container instanceof IQuarkButtonAllowed || (container.slots.size() - player.getInventory().items.size() >= QuarkGeneralConfig.chestButtonSlotTarget);
 	}
@@ -130,7 +119,7 @@ public class InventoryTransferHandler {
 
 					boolean itemEqual = stack.getItem() == stackAt.getItem();
 					boolean damageEqual = stack.getDamageValue() == stackAt.getDamageValue();
-					boolean nbtEqual = ItemStack.isSameItemSameTags(stackAt, stack);
+					boolean nbtEqual = ItemStack.isSameItemSameComponents(stackAt, stack);
 
 					if(itemEqual && damageEqual && nbtEqual)
 						return true;
@@ -228,7 +217,7 @@ public class InventoryTransferHandler {
 
 		@Override
 		public void transfer(TransferPredicate predicate) {
-			IItemHandler inv = itemHandlers.get(0).getLeft();
+			IItemHandler inv = itemHandlers.getFirst().getLeft();
 			IItemHandler playerInv = new PlayerInvWrapper(player.getInventory());
 
 			for(int i = inv.getSlots() - 1; i >= 0; i--) {
@@ -275,8 +264,8 @@ public class InventoryTransferHandler {
 		public static IItemHandler provideWrapper(Slot slot, AbstractContainerMenu container) {
 			if(slot instanceof SlotItemHandler slotItemHandler) {
 				IItemHandler handler = slotItemHandler.getItemHandler();
-				if(hasProvider(handler)) {
-					return getProvider(handler).getTransferItemHandler(() -> handler);
+				if(container instanceof ITransferManager transferManager) {
+					return transferManager.getTransferItemHandler(() -> handler);
 				} else {
 					return handler;
 				}
@@ -286,8 +275,10 @@ public class InventoryTransferHandler {
 		}
 
 		public static IItemHandler provideWrapper(Container inv, AbstractContainerMenu container) {
-			if(hasProvider(inv))
-				return getProvider(inv).getTransferItemHandler(() -> new ContainerWrapper(inv, container));
+			if(container instanceof ITransferManager transferManager) {
+				return transferManager.getTransferItemHandler(() -> new ContainerWrapper(inv, container));
+			}
+
 			return new ContainerWrapper(inv, container);
 		}
 
@@ -309,7 +300,7 @@ public class InventoryTransferHandler {
 		private Slot getSlot(int slotId) {
 			Container inv = getInv();
 			for(Slot slot : container.slots)
-				if(slot.container == inv && slot.getContainerSlot() == slotId)
+				if(slot.container == inv && slot.getSlotIndex() == slotId)
 					return slot;
 
 			return null;

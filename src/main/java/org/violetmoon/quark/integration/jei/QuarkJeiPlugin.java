@@ -4,6 +4,8 @@ import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
+import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
+import mezz.jei.api.ingredients.subtypes.UidContext;
 import mezz.jei.api.recipe.IRecipeManager;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.vanilla.IJeiAnvilRecipe;
@@ -15,7 +17,10 @@ import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
+import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.EnchantedBookItem;
@@ -27,16 +32,19 @@ import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.violetmoon.quark.addons.oddities.block.be.MatrixEnchantingTableBlockEntity;
 import org.violetmoon.quark.addons.oddities.client.screen.BackpackInventoryScreen;
 import org.violetmoon.quark.addons.oddities.client.screen.CrateScreen;
 import org.violetmoon.quark.addons.oddities.module.MatrixEnchantingModule;
-import org.violetmoon.quark.addons.oddities.util.Influence;
+import org.violetmoon.quark.addons.oddities.util.InfluenceLocations;
 import org.violetmoon.quark.base.Quark;
+import org.violetmoon.quark.base.components.QuarkDataComponents;
 import org.violetmoon.quark.content.building.module.VariantFurnacesModule;
 import org.violetmoon.quark.content.tools.item.AncientTomeItem;
 import org.violetmoon.quark.content.tools.module.AncientTomesModule;
 import org.violetmoon.quark.content.tools.module.PickarangModule;
+import org.violetmoon.quark.content.tools.recipe.SmithingRuneRecipe;
 import org.violetmoon.quark.content.tweaks.module.DiamondRepairModule;
 import org.violetmoon.quark.content.tweaks.recipe.ElytraDuplicationRecipe;
 import org.violetmoon.quark.content.tweaks.recipe.SlabToBlockRecipe;
@@ -50,10 +58,8 @@ import java.util.stream.Stream;
 
 @JeiPlugin
 public class QuarkJeiPlugin implements IModPlugin {
-    // Quark Woven: EMI runs JEI plugins too (when both are installed), but QuarkEmiPlugin already adds all of this to EMI
-    private static final boolean EMI = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("emi");
-
-    private static final ResourceLocation UID = new ResourceLocation(Quark.MOD_ID, Quark.MOD_ID);
+    // Zeta will get JEI's event bus if we load the Quark class now
+    private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(Quark.MOD_ID, Quark.MOD_ID);
 
     public static final RecipeType<InfluenceEntry> INFLUENCING =
             RecipeType.create(Quark.MOD_ID, "influence", InfluenceEntry.class);
@@ -66,19 +72,31 @@ public class QuarkJeiPlugin implements IModPlugin {
 
     @Override
     public void registerItemSubtypes(@NotNull ISubtypeRegistration registration) {
-        if (EMI)
-            return;
+        registration.registerSubtypeInterpreter(AncientTomesModule.ancient_tome, new ISubtypeInterpreter<ItemStack>() {
+            @Override
+            public @Nullable Object getSubtypeData(ItemStack ingredient, UidContext context) {
+                return ingredient.get(QuarkDataComponents.TOME_ENCHANTMENTS);
+                //similar to what EnchantedBookSubtypeInterpreter does
+            }
 
-        registration.useNbtForSubtypes(AncientTomesModule.ancient_tome);
+            @Override
+            public String getLegacyStringSubtypeInfo(ItemStack ingredient, UidContext context) {
+                return "ancient_tome";
+            }
+        });
+    }
+
+    @Override
+    public void onRuntimeAvailable(@NotNull IJeiRuntime jeiRuntime) {
+        if(Quark.ZETA.modules.isEnabled(DiamondRepairModule.class))
+            hideAnvilRepairRecipes(jeiRuntime.getRecipeManager());
     }
 
     @Override
     public void registerVanillaCategoryExtensions(@NotNull IVanillaCategoryExtensionRegistration registration) {
-        if (EMI)
-            return;
-
-        registration.getCraftingCategory().addCategoryExtension(ElytraDuplicationRecipe.class, ElytraDuplicationExtension::new);
-        registration.getCraftingCategory().addCategoryExtension(SlabToBlockRecipe.class, SlabToBlockExtension::new);
+        registration.getCraftingCategory().addExtension(ElytraDuplicationRecipe.class, new ElytraDuplicationExtension<>());
+        registration.getCraftingCategory().addExtension(SlabToBlockRecipe.class, new SlabToBlockExtension<>());
+        registration.getSmithingCategory().addExtension(SmithingRuneRecipe.class, new RunicEtchingExtension());
     }
 
     private boolean matrix() {
@@ -87,18 +105,12 @@ public class QuarkJeiPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(@NotNull IRecipeCategoryRegistration registration) {
-        if (EMI)
-            return;
-
         if (matrix())
             registration.addRecipeCategories(new InfluenceCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
     public void registerRecipes(@NotNull IRecipeRegistration registration) {
-        if (EMI)
-            return;
-
         IVanillaRecipeFactory factory = registration.getVanillaRecipeFactory();
 
         if (Quark.ZETA.modules.isEnabled(AncientTomesModule.class))
@@ -118,9 +130,6 @@ public class QuarkJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(@NotNull IRecipeCatalystRegistration registration) {
-        if (EMI)
-            return;
-
         if (Quark.ZETA.modules.isEnabled(VariantFurnacesModule.class)) {
             registration.addRecipeCatalyst(new ItemStack(VariantFurnacesModule.deepslateFurnace), RecipeTypes.FUELING, RecipeTypes.SMELTING);
             registration.addRecipeCatalyst(new ItemStack(VariantFurnacesModule.blackstoneFurnace), RecipeTypes.FUELING, RecipeTypes.SMELTING);
@@ -136,28 +145,24 @@ public class QuarkJeiPlugin implements IModPlugin {
 
     @Override
     public void registerGuiHandlers(@NotNull IGuiHandlerRegistration registration) {
-        if (EMI)
-            return;
-
         registration.addGuiContainerHandler(CrateScreen.class, new CrateGuiHandler());
         registration.addRecipeClickArea(BackpackInventoryScreen.class, 137, 29, 10, 13, RecipeTypes.CRAFTING);
     }
 
     @Override
     public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
-        if (EMI)
-            return;
-
         registration.addRecipeTransferHandler(new BackpackRecipeTransferHandler(registration.getTransferHelper()), RecipeTypes.CRAFTING);
     }
 
     private void registerAncientTomeAnvilRecipes(@NotNull IRecipeRegistration registration, @NotNull IVanillaRecipeFactory factory) {
         List<IJeiAnvilRecipe> recipes = new ArrayList<>();
-        for (Enchantment enchant : AncientTomesModule.validEnchants) {
-            EnchantmentInstance data = new EnchantmentInstance(enchant, enchant.getMaxLevel());
+        for (Holder<Enchantment> enchant : AncientTomesModule.validEnchants) {
+            EnchantmentInstance data = new EnchantmentInstance(enchant, enchant.value().getMaxLevel());
             recipes.add(factory.createAnvilRecipe(EnchantedBookItem.createForEnchantment(data),
                     Collections.singletonList(AncientTomeItem.getEnchantedItemStack(enchant)),
-                    Collections.singletonList(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(data.enchantment, data.level + 1)))));
+                    Collections.singletonList(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(data.enchantment, data.level + 1))),
+                    Quark.asResource("ancient_tome_book_overleveling")
+            ));
         }
         registration.addRecipes(RecipeTypes.ANVIL, recipes);
     }
@@ -165,16 +170,16 @@ public class QuarkJeiPlugin implements IModPlugin {
     private void registerPickarangAnvilRepairs(Item pickarang, Item repairMaterial, @NotNull IRecipeRegistration registration, @NotNull IVanillaRecipeFactory factory) {
         //Repair ratios taken from JEI anvil maker
         ItemStack nearlyBroken = new ItemStack(pickarang);
-        nearlyBroken.setDamageValue(nearlyBroken.getMaxDamage());
+        nearlyBroken.setDamageValue(nearlyBroken.getMaxDamage() - 1);
         ItemStack veryDamaged = nearlyBroken.copy();
         veryDamaged.setDamageValue(veryDamaged.getMaxDamage() * 3 / 4);
         ItemStack damaged = nearlyBroken.copy();
         damaged.setDamageValue(damaged.getMaxDamage() * 2 / 4);
 
         IJeiAnvilRecipe materialRepair = factory.createAnvilRecipe(nearlyBroken,
-                Collections.singletonList(new ItemStack(repairMaterial)), Collections.singletonList(veryDamaged));
+                Collections.singletonList(new ItemStack(repairMaterial)), Collections.singletonList(veryDamaged), Quark.asResource("nearly_broken_pickarang_repair"));
         IJeiAnvilRecipe toolRepair = factory.createAnvilRecipe(veryDamaged,
-                Collections.singletonList(veryDamaged), Collections.singletonList(damaged));
+                Collections.singletonList(veryDamaged), Collections.singletonList(damaged), Quark.asResource("very_damaged_pickarang_repair"));
 
         registration.addRecipes(RecipeTypes.ANVIL, Arrays.asList(materialRepair, toolRepair));
     }
@@ -183,17 +188,17 @@ public class QuarkJeiPlugin implements IModPlugin {
         registration.addRecipes(INFLUENCING,
                 Arrays.stream(DyeColor.values()).map(color -> {
                     Block candle = MatrixEnchantingTableBlockEntity.CANDLES.get(color.getId());
-                    Influence influence = MatrixEnchantingModule.candleInfluences.get(color);
+                    InfluenceLocations influenceLocations = MatrixEnchantingModule.candleInfluences.get(color);
 
-                    return new InfluenceEntry(candle, influence);
+                    return new InfluenceEntry(candle, influenceLocations);
                 }).filter(InfluenceEntry::hasAny).collect(Collectors.toList()));
 
         registration.addRecipes(INFLUENCING,
                 MatrixEnchantingModule.customInfluences.entrySet().stream().map(entry -> {
                     Block block = entry.getKey().getBlock();
-                    Influence influence = entry.getValue().influence();
+                    InfluenceLocations influenceLocations = entry.getValue().influence();
 
-                    return new InfluenceEntry(block, influence);
+                    return new InfluenceEntry(block, influenceLocations);
                 }).filter(InfluenceEntry::hasAny).collect(Collectors.toList()));
     }
 
@@ -228,7 +233,7 @@ public class QuarkJeiPlugin implements IModPlugin {
             ItemStack left = new ItemStack(item);
             ItemStack out = left.copy();
 
-            int max = Quark.ZETA.itemExtensions.get(left).getMaxDamageZeta(left);
+            int max = left.get(DataComponents.MAX_DAMAGE);
 
             left.setDamageValue(max - 1);
             out.setDamageValue(max - max / 4);

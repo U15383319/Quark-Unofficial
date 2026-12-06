@@ -10,20 +10,21 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.ConcretePowderBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 
 @Mixin(ConcretePowderBlock.class)
 public class ConcretePowderBlockMixin {
 	
-	@Inject(method = "touchesLiquid", at = @At("HEAD"), cancellable = true)
-	private static void touchesLiquid(BlockGetter pLevel, BlockPos pPos, CallbackInfoReturnable<Boolean> cbi) {
-		if(MagmaKeepsConcretePowderModule.preventSolidify(pLevel, pPos, null)) { // Fabric: vanilla touchesLiquid has no state parameter (unused)
+	@Inject(method = "touchesLiquid", at = @At("HEAD"), cancellable = true, remap = false)
+	private static void touchesLiquid(BlockGetter pLevel, BlockPos pPos, BlockState state, CallbackInfoReturnable<Boolean> cbi) {
+		if(MagmaKeepsConcretePowderModule.preventSolidify(pLevel, pPos, state)) {
 			cbi.setReturnValue(false);
 			cbi.cancel();
 		}
 	}
 	
-	@Inject(method = "shouldSolidify", at = @At("HEAD"), cancellable = true)
-	private static void shouldSolidify(BlockGetter pLevel, BlockPos pPos, BlockState pState, CallbackInfoReturnable<Boolean> cbi) { // Fabric: Forge adds a FluidState parameter
+	@Inject(method = "shouldSolidify(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;)Z", at = @At("HEAD"), cancellable = true, remap = false)
+	private static void shouldSolidify(BlockGetter pLevel, BlockPos pPos, BlockState pState, FluidState fluidState, CallbackInfoReturnable<Boolean> cbi) {
 		if(MagmaKeepsConcretePowderModule.preventSolidify(pLevel, pPos, pState)) {
 			cbi.setReturnValue(false);
 			cbi.cancel();

@@ -1,7 +1,7 @@
 package org.violetmoon.zeta.util;
 
 import net.minecraft.server.MinecraftServer;
-import org.violetmoon.zetaimplfabric.util.ServerTracker;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.violetmoon.zeta.Zeta;
 
 public class ZetaCommonProxy {
@@ -16,7 +16,7 @@ public class ZetaCommonProxy {
 	 * but on the physical server... make a best-effort to use the server thread, and otherwise yolo
 	 */
 	public void tryToExecuteOnMainThread(Runnable runnable) {
-		MinecraftServer server = ServerTracker.getCurrentServer();
+		MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
 		if(server != null)
 			server.execute(runnable);
 		else {

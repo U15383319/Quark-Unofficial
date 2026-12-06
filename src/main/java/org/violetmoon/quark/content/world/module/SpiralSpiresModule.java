@@ -21,7 +21,6 @@ import org.violetmoon.quark.base.util.QuarkWorldGenWeights;
 import org.violetmoon.quark.content.world.block.MyaliteCrystalBlock;
 import org.violetmoon.quark.content.world.gen.SpiralSpireGenerator;
 import org.violetmoon.zeta.advancement.ManualTrigger;
-import org.violetmoon.zeta.block.IZetaBlock;
 import org.violetmoon.zeta.block.OldMaterials;
 import org.violetmoon.zeta.block.ZetaBlock;
 import org.violetmoon.zeta.config.Config;
@@ -32,9 +31,9 @@ import org.violetmoon.zeta.config.type.DimensionConfig;
 import org.violetmoon.zeta.event.bus.LoadEvent;
 import org.violetmoon.zeta.event.bus.PlayEvent;
 import org.violetmoon.zeta.event.load.ZCommonSetup;
+import org.violetmoon.zeta.event.load.ZGatherHints;
 import org.violetmoon.zeta.event.load.ZRegister;
 import org.violetmoon.zeta.event.play.entity.ZEntityTeleport;
-import org.violetmoon.zeta.event.load.ZGatherHints;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 import org.violetmoon.zeta.util.Hint;
@@ -82,8 +81,8 @@ public class SpiralSpiresModule extends ZetaModule {
 		dusky_myalite = new ZetaBlock("dusky_myalite", this, props).setCreativeTab(CreativeModeTabs.BUILDING_BLOCKS, Blocks.PURPUR_BLOCK, true);
 		myalite_crystal = new MyaliteCrystalBlock(this);
 
-		((IZetaBlock) dusky_myalite).setCreativeTab(CreativeModeTabs.NATURAL_BLOCKS, Blocks.END_STONE, false);
-		((IZetaBlock) myalite_crystal).setCreativeTab(CreativeModeTabs.NATURAL_BLOCKS, Blocks.END_STONE, false);
+		//((IZetaBlock) dusky_myalite).setCreativeTab(CreativeModeTabs.NATURAL_BLOCKS, Blocks.END_STONE, false);
+		//((IZetaBlock) myalite_crystal).setCreativeTab(CreativeModeTabs.NATURAL_BLOCKS, Blocks.END_STONE, false);
 
 		useViaductTrigger = event.getAdvancementModifierRegistry().registerManualTrigger("use_viaduct");
 	}
@@ -95,14 +94,16 @@ public class SpiralSpiresModule extends ZetaModule {
 
 	@LoadEvent
 	public void addAdditionalHints(ZGatherHints event) {
-		MutableComponent comp = Component.translatable("quark.jei.hint.myalite_crystal_get");
+		if(isEnabled()){
+			MutableComponent comp = Component.translatable("quark.jei.hint.myalite_crystal_get");
 
-		if(enableMyaliteViaducts)
-			comp = comp.append(" ").append(Component.translatable("quark.jei.hint.myalite_crystal_viaduct"));
-		if(renewableMyalite && Quark.ZETA.modules.isEnabled(CorundumModule.class))
-			comp = comp.append(" ").append(Component.translatable("quark.jei.hint.myalite_crystal_grow"));
+			if(enableMyaliteViaducts)
+				comp = comp.append(" ").append(Component.translatable("quark.jei.hint.myalite_crystal_viaduct"));
+			if(renewableMyalite && Quark.ZETA.modules.isEnabled(CorundumModule.class))
+				comp = comp.append(" ").append(Component.translatable("quark.jei.hint.myalite_crystal_grow"));
 
-		event.accept(myalite_crystal.asItem(), comp);
+			event.accept(myalite_crystal.asItem(), comp);
+		}
 	}
 
 	@PlayEvent

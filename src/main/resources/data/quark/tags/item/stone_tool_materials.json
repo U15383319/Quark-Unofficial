@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "#c:stones",
+    "#c:cobblestones",
+    "minecraft:flint",
+    "minecraft:sandstone",
+    "quark:limestone",
+    "quark:jasper",
+    "quark:shale",
+    "quark:permafrost",
+    "minecraft:blackstone",
+    "minecraft:calcite"
+  ],
+  "remove": [
+    "#c:cobblestones/infested"
+  ]
+}

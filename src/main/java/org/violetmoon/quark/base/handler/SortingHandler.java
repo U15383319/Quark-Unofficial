@@ -1,6 +1,10 @@
 package org.violetmoon.quark.base.handler;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionResult;
@@ -12,21 +16,19 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import org.violetmoon.zeta.item.handler.IItemHandler;
-import org.violetmoon.zeta.item.handler.SlotItemHandler;
-import org.violetmoon.zeta.item.handler.InvWrapper;
-
+import net.neoforged.neoforge.items.SlotItemHandler;
+import org.apache.commons.lang3.ArrayUtils;
 import org.violetmoon.quark.addons.oddities.inventory.BackpackMenu;
 import org.violetmoon.quark.addons.oddities.inventory.slot.CachedItemHandlerSlot;
 import org.violetmoon.quark.api.ICustomSorting;
 import org.violetmoon.quark.api.ISortingLockedSlots;
 import org.violetmoon.quark.api.QuarkCapabilities;
 import org.violetmoon.quark.base.Quark;
+import org.violetmoon.quark.base.components.QuarkDataComponents;
 import org.violetmoon.quark.content.management.module.InventorySortingModule;
 
 import java.util.*;
@@ -34,12 +36,13 @@ import java.util.function.Predicate;
 
 public final class SortingHandler {
 
-	private static final Comparator<ItemStack> FALLBACK_COMPARATOR = jointComparator(Arrays.asList(
+	private static final Comparator<ItemStack> FALLBACK_COMPARATOR = comparatorJoiner(Arrays.asList(
 			Comparator.comparingInt((ItemStack s) -> Item.getId(s.getItem())),
 			SortingHandler::damageCompare,
 			(ItemStack s1, ItemStack s2) -> s2.getCount() - s1.getCount(),
-			(ItemStack s1, ItemStack s2) -> s2.hashCode() - s1.hashCode(),
-			SortingHandler::fallbackNBTCompare));
+			SortingHandler::fallbackComponentCompare,
+			(ItemStack s1, ItemStack s2) -> s2.hashCode() - s1.hashCode()
+	));
 
 	private static final Comparator<ItemStack> FOOD_COMPARATOR = jointComparator(Arrays.asList(
 			SortingHandler::foodHealCompare,
@@ -68,7 +71,17 @@ public final class SortingHandler {
 			SortingHandler::potionComplexityCompare,
 			SortingHandler::potionTypeCompare));
 
-	public static void sortInventory(Player player, boolean forcePlayer) {
+	private static final Comparator<ItemStack> ENCHANTED_BOOK_COMPARATOR = jointComparator(List.of(
+            SortingHandler::enchantedBookCompare
+    ));
+
+	private static final Comparator<ItemStack> TOME_COMPARATOR = jointComparator(List.of(
+            SortingHandler::tomeCompare
+    ));
+
+	private static boolean warningShown = false;
+
+	public static void sortContainer(Player player, boolean forcePlayer) {
 		if(!Quark.ZETA.modules.isEnabled(InventorySortingModule.class))
 			return;
 
@@ -89,16 +102,26 @@ public final class SortingHandler {
 		}
 
 		for(Slot s : c.slots) {
+
+			if(!warningShown && s instanceof SlotItemHandler){
+				MutableComponent issue = Component.literal("Quark currently cannot sort SlotItemHandler containers correctly :(")
+						.setStyle(Style.EMPTY
+								.withColor(TextColor.fromLegacyFormat(ChatFormatting.BLUE))
+								.withUnderlined(true)
+								.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://github.com/VazkiiMods/Quark/issues/5675"
+						)));
+				player.sendSystemMessage(issue);
+				warningShown = true;
+				player.closeContainer();
+			}
+
 			Container inv = s.container;
 			if((inv == player.getInventory()) == playerContainer) {
-				if(!playerContainer && s instanceof SlotItemHandler slot) {
-					sortInventory(slot.getItemHandler(), lockedSlots);
-				} else {
-					InvWrapper wrapper = new InvWrapper(inv);
-					if(playerContainer)
-						sortInventory(wrapper, 9, 36, lockedSlots);
-					else
-						sortInventory(wrapper, lockedSlots);
+				if(playerContainer) {
+					sortContainer(inv, 9, 36, lockedSlots);
+				}
+				else {
+					sortContainer(inv, lockedSlots);
 				}
 				break;
 			}
@@ -106,26 +129,26 @@ public final class SortingHandler {
 
 		if(backpack)
 			for(Slot s : c.slots)
-				if(s instanceof CachedItemHandlerSlot) {
-					sortInventory(((CachedItemHandlerSlot) s).getItemHandler(), lockedSlots);
+				if(s instanceof CachedItemHandlerSlot cachedSlot) {
+					sortContainer(cachedSlot.container, lockedSlots);
 					break;
 				}
 	}
 
-	public static void sortInventory(IItemHandler handler, int[] lockedSlots) {
-		sortInventory(handler, 0, lockedSlots);
+	public static void sortContainer(Container container, int[] lockedSlots) {
+		sortContainer(container, 0, lockedSlots);
 	}
 
-	public static void sortInventory(IItemHandler handler, int iStart, int[] lockedSlots) {
-		sortInventory(handler, iStart, handler.getSlots(), lockedSlots);
+	public static void sortContainer(Container container, int iStart, int[] lockedSlots) {
+		sortContainer(container, iStart, container.getContainerSize(), lockedSlots);
 	}
 
-	public static void sortInventory(IItemHandler handler, int iStart, int iEnd, int[] lockedSlots) {
+	public static void sortContainer(Container container, int iStart, int iEnd, int[] lockedSlots) {
 		List<ItemStack> stacks = new ArrayList<>();
 		List<ItemStack> restore = new ArrayList<>();
 
 		for(int i = iStart; i < iEnd; i++) {
-			ItemStack stackAt = handler.getStackInSlot(i);
+			ItemStack stackAt = container.getItem(i);
 
 			restore.add(stackAt.copy());
 			if(!isLocked(i, lockedSlots) && !stackAt.isEmpty())
@@ -135,56 +158,79 @@ public final class SortingHandler {
 		mergeStacks(stacks);
 		sortStackList(stacks);
 
-		if(setInventory(handler, stacks, iStart, iEnd, lockedSlots) == InteractionResult.FAIL)
-			setInventory(handler, restore, iStart, iEnd, lockedSlots);
+		if(setContainer(container, stacks, iStart, iEnd, lockedSlots) == InteractionResult.FAIL)
+			setContainer(container, restore, iStart, iEnd, lockedSlots);
 	}
 
-	private static InteractionResult setInventory(IItemHandler inventory, List<ItemStack> stacks, int iStart, int iEnd, int[] lockedSlots) {
-		int skipped = 0;
-		for(int i = iStart; i < iEnd; i++) {
-			if(isLocked(i, lockedSlots)) {
+	private static InteractionResult setContainer(Container container, List<ItemStack> stacks, int iStart, int iEnd, int[] lockedSlots) {
+		int skipped = 0; // Track how many slots have been skipped
+
+		// Copy container over to a map to make sure when we clear the container we can restore the slots that dont get sorted.
+		Map<Integer, ItemStack> containerCopy = new HashMap<>();
+		for (int containSlot = 0; containSlot < container.getContainerSize(); containSlot++) {
+			containerCopy.put(containSlot, container.getItem(containSlot));
+		}
+
+		//#5515 - do not clear container without checking for locked slots!
+		for (int slot = 0; slot < container.getContainerSize(); slot++)
+		{
+			if (!ArrayUtils.contains(lockedSlots, slot)) {
+				container.setItem(slot, ItemStack.EMPTY);
+			}
+		}
+
+		// Restore any items that shouldn't of been cleared.
+		for (int slot = 0; slot < container.getContainerSize(); slot++) {
+			if (slot < iStart || slot >= iEnd) {
+				container.setItem(slot, containerCopy.get(slot));
+			}
+		}
+
+		// Set the sorted slots to what they are supposed to be.
+		for (int slot = iStart; (slot < iEnd) && (stacks.size() > slot - iStart - skipped); slot++) {
+			// Check if it's a locked slot, in which case we skip it.
+			if(isLocked(slot, lockedSlots)) {
+				container.setItem(slot, containerCopy.get(slot));
 				skipped++;
 				continue;
 			}
 
-			int j = i - iStart - skipped;
-			ItemStack stack = j >= stacks.size() ? ItemStack.EMPTY : stacks.get(j);
-
-			ItemStack stackInSlot = inventory.getStackInSlot(i);
-			if(!stackInSlot.isEmpty()) {
-				ItemStack extractTest = inventory.extractItem(i, inventory.getSlotLimit(i), true);
-				if(extractTest.isEmpty() || extractTest.getCount() != stackInSlot.getCount())
-					return InteractionResult.PASS;
-			}
-
-			if(!stack.isEmpty() && !inventory.isItemValid(i, stack))
-				return InteractionResult.PASS;
+			container.setItem(slot, stacks.get(slot - iStart - skipped));
 		}
 
-		for(int i = iStart; i < iEnd; i++) {
-			if(isLocked(i, lockedSlots))
-				continue;
-
-			inventory.extractItem(i, inventory.getSlotLimit(i), false);
-		}
-
-		skipped = 0;
-		for(int i = iStart; i < iEnd; i++) {
-			if(isLocked(i, lockedSlots)) {
-				skipped++;
-				continue;
-			}
-
-			int j = i - iStart - skipped;
-			ItemStack stack = j >= stacks.size() ? ItemStack.EMPTY : stacks.get(j);
-
-			if(!stack.isEmpty())
-				if(!inventory.insertItem(i, stack, false).isEmpty())
-					return InteractionResult.FAIL;
-		}
+		container.setChanged();
 
 		return InteractionResult.SUCCESS;
 	}
+
+	/*
+	public static void sortSlotItemHandler(SlotItemHandler slotItemHandler, int[] lockedSlots) {
+		sortSlotItemHandler(slotItemHandler, 0, lockedSlots);
+	}
+
+	public static void sortSlotItemHandler(SlotItemHandler slotItemHandler, int iStart, int[] lockedSlots) {
+		sortSlotItemHandler(slotItemHandler, iStart, slotItemHandler.getMaxStackSize(), lockedSlots);
+	}
+
+	public static void sortSlotItemHandler(SlotItemHandler slotItemHandler, int iStart, int iEnd, int[] lockedSlots) {
+		List<ItemStack> stacks = new ArrayList<>();
+		List<ItemStack> restore = new ArrayList<>();
+
+		for(int i = iStart; i < iEnd; i++) {
+			ItemStack stackAt = slotItemHandler.getItemHandler().getStackInSlot(i);
+
+			restore.add(stackAt.copy());
+			if(!isLocked(i, lockedSlots) && !stackAt.isEmpty())
+				stacks.add(stackAt.copy());
+		}
+
+		mergeStacks(stacks);
+		sortStackList(stacks);
+
+		if(setSlotItemHandler(slotItemHandler, stacks, iStart, iEnd, lockedSlots) == InteractionResult.FAIL)
+			setSlotItemHandler(slotItemHandler, restore, iStart, iEnd, lockedSlots);
+	}
+	*/
 
 	private static boolean isLocked(int slot, int[] locked) {
 		if(locked == null)
@@ -217,7 +263,7 @@ public final class SortingHandler {
 			if(stackAt.isEmpty())
 				continue;
 
-			if(stackAt.getCount() < stackAt.getMaxStackSize() && ItemStack.isSameItem(stack, stackAt) && ItemStack.isSameItemSameTags(stack, stackAt)) {
+			if(stackAt.getCount() < stackAt.getMaxStackSize() && ItemStack.isSameItem(stack, stackAt) && ItemStack.isSameItemSameComponents(stack, stackAt)) {
 				int setSize = stackAt.getCount() + stack.getCount();
 				int carryover = Math.max(0, setSize - stackAt.getMaxStackSize());
 				stackAt.setCount(carryover);
@@ -289,7 +335,12 @@ public final class SortingHandler {
 	}
 
 	public static Comparator<ItemStack> jointComparator(List<Comparator<ItemStack>> comparators) {
-		return jointComparatorFallback((ItemStack s1, ItemStack s2) -> {
+		return jointComparatorFallback(comparatorJoiner(comparators), FALLBACK_COMPARATOR);
+	}
+
+	// Really the reason its been separated from jointComparator is that fallback is technically its own fallback which seems bad.
+	private static Comparator<ItemStack> comparatorJoiner(List<Comparator<ItemStack>> comparators) {
+		return (ItemStack s1, ItemStack s2) -> {
 			for(Comparator<ItemStack> comparator : comparators) {
 				if(comparator == null)
 					continue;
@@ -302,7 +353,7 @@ public final class SortingHandler {
 			}
 
 			return 0;
-		}, FALLBACK_COMPARATOR);
+		};
 	}
 
 	private static Comparator<ItemStack> jointComparatorFallback(Comparator<ItemStack> comparator, Comparator<ItemStack> fallback) {
@@ -343,7 +394,7 @@ public final class SortingHandler {
 				else if(o instanceof ItemStack stack)
 					itemList.add(stack.getItem());
 				else if(o instanceof String s) {
-					Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(s));
+					Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(s));
 					if(item != Items.AIR)
 						itemList.add(item);
 				}
@@ -355,21 +406,21 @@ public final class SortingHandler {
 	private static int nutrition(FoodProperties properties) {
 		if(properties == null)
 			return 0;
-		return properties.getNutrition();
+		return properties.nutrition();
 	}
 
 	private static int foodHealCompare(ItemStack stack1, ItemStack stack2) {
-		return nutrition(stack2.getItem().getFoodProperties()) - nutrition(stack1.getItem().getFoodProperties());
+		return nutrition(stack2.get(DataComponents.FOOD)) - nutrition(stack1.get(DataComponents.FOOD));
 	}
 
 	private static float saturation(FoodProperties properties) {
 		if(properties == null)
 			return 0;
-		return Math.min(20, properties.getNutrition() * properties.getSaturationModifier() * 2);
+		return Math.min(20, properties.nutrition() * properties.saturation() * 2);
 	}
 
 	private static int foodSaturationCompare(ItemStack stack1, ItemStack stack2) {
-		return (int) (saturation(stack2.getItem().getFoodProperties()) - saturation(stack1.getItem().getFoodProperties()));
+		return (int) (saturation(stack2.get(DataComponents.FOOD)) - saturation(stack1.get(DataComponents.FOOD)));
 	}
 
 	private static int enchantmentCompare(ItemStack stack1, ItemStack stack2) {
@@ -380,11 +431,12 @@ public final class SortingHandler {
 		if(!stack.isEnchanted())
 			return 0;
 
-		Map<Enchantment, Integer> enchantments = EnchantmentHelper.getEnchantments(stack);
+		ItemEnchantments enchantments = stack.getTagEnchantments();
 		int total = 0;
 
-		for(Integer i : enchantments.values())
-			total += i;
+		for (Holder<Enchantment> enchantment : enchantments.keySet()) {
+			total += enchantments.getLevel(enchantment);
+		}
 
 		return total;
 	}
@@ -409,7 +461,7 @@ public final class SortingHandler {
 		EquipmentSlot slot2 = armor2.getEquipmentSlot();
 
 		if(slot1 == slot2)
-			return armor2.getMaterial().getDefenseForType(armor2.getType()) - armor2.getMaterial().getDefenseForType(armor1.getType());
+			return armor2.getMaterial().value().getDefense(armor2.getType()) - armor2.getMaterial().value().getDefense(armor1.getType());
 
 		return slot2.getIndex() - slot1.getIndex();
 	}
@@ -418,9 +470,10 @@ public final class SortingHandler {
 		return stack1.getDamageValue() - stack2.getDamageValue();
 	}
 
-	public static int fallbackNBTCompare(ItemStack stack1, ItemStack stack2) {
-		boolean hasTag1 = stack1.hasTag();
-		boolean hasTag2 = stack2.hasTag();
+	public static int fallbackComponentCompare(ItemStack stack1, ItemStack stack2) {
+		//Can components even be empty?
+		boolean hasTag1 = !stack1.getComponents().isEmpty();
+		boolean hasTag2 = !stack2.getComponents().isEmpty();
 
 		if(hasTag2 && !hasTag1)
 			return -1;
@@ -429,12 +482,14 @@ public final class SortingHandler {
 		else if(!hasTag1)
 			return 0;
 
-		return stack2.getTag().toString().hashCode() - stack1.getTag().toString().hashCode();
+		return stack2.getComponents().toString().hashCode() - stack1.getComponents().toString().hashCode();
 	}
 
 	public static int potionComplexityCompare(ItemStack stack1, ItemStack stack2) {
-		List<MobEffectInstance> effects1 = PotionUtils.getCustomEffects(stack1);
-		List<MobEffectInstance> effects2 = PotionUtils.getCustomEffects(stack2);
+		List<MobEffectInstance> effects1 = new ArrayList<>();
+		stack1.get(DataComponents.POTION_CONTENTS).getAllEffects().forEach(effects1::add);
+		List<MobEffectInstance> effects2 = new ArrayList<>();
+		stack2.get(DataComponents.POTION_CONTENTS).getAllEffects().forEach(effects2::add);
 
 		int totalPower1 = 0;
 		int totalPower2 = 0;
@@ -447,23 +502,75 @@ public final class SortingHandler {
 	}
 
 	public static int potionTypeCompare(ItemStack stack1, ItemStack stack2) {
-		Potion potion1 = PotionUtils.getPotion(stack1);
-		Potion potion2 = PotionUtils.getPotion(stack2);
+		Holder<Potion> potion1 = stack1.get(DataComponents.POTION_CONTENTS).potion().get();
+		Holder<Potion> potion2 = stack2.get(DataComponents.POTION_CONTENTS).potion().get();
 
-		return BuiltInRegistries.POTION.getId(potion2) - BuiltInRegistries.POTION.getId(potion1);
+		return BuiltInRegistries.POTION.getId(potion2.value()) - BuiltInRegistries.POTION.getId(potion1.value());
+	}
+
+	public static int enchantedBookCompare(ItemStack stack1, ItemStack stack2) {
+		ItemEnchantments ench1 = stack1.get(DataComponents.STORED_ENCHANTMENTS);
+		ItemEnchantments ench2 = stack2.get(DataComponents.STORED_ENCHANTMENTS);
+
+		int compareValue = ench2.keySet().size() - ench1.keySet().size();
+		if (compareValue != 0) return compareValue;
+
+		String str1 = "";
+		for (Holder<Enchantment> holder1 : ench1.keySet()) {
+			str1 = str1 + holder1.getRegisteredName();
+		}
+
+		String str2 = "";
+		for (Holder<Enchantment> holder2 : ench2.keySet()) {
+			str2 = str2 + holder2.getRegisteredName();
+		}
+
+		compareValue = str2.compareTo(str1);
+		if (compareValue != 0) return compareValue;
+
+		List<Holder<Enchantment>> hold1 = ench1.keySet().stream().toList();
+		List<Holder<Enchantment>> hold2 = ench2.keySet().stream().toList();
+
+		for (int i = 0; i < hold1.size(); i++) {
+			int lvl1 = ench1.getLevel(hold1.get(i));
+			int lvl2 = ench2.getLevel(hold2.get(i));
+			if (lvl2 - lvl1 != 0) return lvl2-lvl1;
+		}
+
+		return 0;
+	}
+
+	public static int tomeCompare(ItemStack stack1, ItemStack stack2) {
+		ItemEnchantments ench1 = stack1.get(QuarkDataComponents.TOME_ENCHANTMENTS);
+		ItemEnchantments ench2 = stack2.get(QuarkDataComponents.TOME_ENCHANTMENTS);
+
+		int compareValue = ench2.keySet().size() - ench1.keySet().size();
+		if (compareValue != 0) return compareValue;
+
+		String str1 = "";
+		for (Holder<Enchantment> holder1 : ench1.keySet()) {
+			str1 = str1 + holder1.getRegisteredName();
+		}
+
+		String str2 = "";
+		for (Holder<Enchantment> holder2 : ench2.keySet()) {
+			str2 = str2 + holder2.getRegisteredName();
+		}
+
+		compareValue = str2.compareTo(str1);
+		return compareValue;
 	}
 
 	static boolean hasCustomSorting(ItemStack stack) {
-		return Quark.ZETA.capabilityManager.hasCapability(QuarkCapabilities.SORTING, stack);
+		return stack.getCapability(QuarkCapabilities.CUSTOM_SORTING_CAPABILITY) != null;
 	}
 
 	static ICustomSorting getCustomSorting(ItemStack stack) {
-		return Quark.ZETA.capabilityManager.getCapability(QuarkCapabilities.SORTING, stack);
+		return stack.getCapability(QuarkCapabilities.CUSTOM_SORTING_CAPABILITY);
 	}
 
 	private enum ItemType {
 
-		FOOD(ItemStack::isEdible, FOOD_COMPARATOR),
 		TORCH(list(Blocks.TORCH)),
 		TOOL_PICKAXE(classPredicate(PickaxeItem.class), TOOL_COMPARATOR),
 		TOOL_SHOVEL(classPredicate(ShovelItem.class), TOOL_COMPARATOR),
@@ -475,11 +582,14 @@ public final class SortingHandler {
 		CROSSBOW(classPredicate(CrossbowItem.class), BOW_COMPARATOR),
 		TRIDENT(classPredicate(TridentItem.class), BOW_COMPARATOR),
 		ARROWS(classPredicate(ArrowItem.class)),
-		POTION(classPredicate(PotionItem.class), POTION_COMPARATOR),
-		TIPPED_ARROW(classPredicate(TippedArrowItem.class), POTION_COMPARATOR),
+		POTION(stack -> stack.has(DataComponents.POTION_CONTENTS) && stack.get(DataComponents.POTION_CONTENTS).potion().isPresent(), POTION_COMPARATOR),
+		//TIPPED_ARROW(classPredicate(TippedArrowItem.class), POTION_COMPARATOR),
 		MINECART(classPredicate(MinecartItem.class)),
 		RAIL(list(Blocks.RAIL, Blocks.POWERED_RAIL, Blocks.DETECTOR_RAIL, Blocks.ACTIVATOR_RAIL)),
 		DYE(classPredicate(DyeItem.class)),
+		FOOD(stack -> (stack.has(DataComponents.FOOD)), FOOD_COMPARATOR),
+		ENCHANTED_BOOK(stack -> (stack.has(DataComponents.STORED_ENCHANTMENTS) && !stack.get(DataComponents.STORED_ENCHANTMENTS).isEmpty()), ENCHANTED_BOOK_COMPARATOR),
+		ANCIENT_TOME(stack -> (stack.has(QuarkDataComponents.TOME_ENCHANTMENTS) && !stack.get(QuarkDataComponents.TOME_ENCHANTMENTS).isEmpty()), TOME_COMPARATOR),
 		ANY(inverseClassPredicate(BlockItem.class)),
 		BLOCK(classPredicate(BlockItem.class));
 

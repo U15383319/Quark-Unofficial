@@ -1,9 +1,0 @@
-{
-  "type": "quark:elytra_duplication",
-  "fabric:load_conditions": [
-    {
-      "condition": "quark:flag",
-      "flag": "dragon_scales"
-    }
-  ]
-}

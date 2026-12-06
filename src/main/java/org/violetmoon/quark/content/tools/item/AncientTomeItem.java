@@ -1,21 +1,15 @@
 package org.violetmoon.quark.content.tools.item;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.item.EnchantedBookItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.*;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentInstance;
-import net.minecraft.world.level.Level;
-
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.jetbrains.annotations.NotNull;
-
-import org.violetmoon.quark.content.experimental.module.EnchantmentsBegoneModule;
+import org.violetmoon.quark.base.components.QuarkDataComponents;
 import org.violetmoon.quark.content.tools.module.AncientTomesModule;
 import org.violetmoon.zeta.item.ZetaItem;
 import org.violetmoon.zeta.module.ZetaModule;
@@ -27,9 +21,8 @@ import java.util.List;
 public class AncientTomeItem extends ZetaItem implements CreativeTabManager.AppendsUniquely {
 
 	public AncientTomeItem(ZetaModule module) {
-		super("ancient_tome", module,
-				new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
-		CreativeTabManager.addToCreativeTab(CreativeModeTabs.INGREDIENTS, this);
+		super("ancient_tome", module, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+		CreativeTabManager.addToTab(CreativeModeTabs.INGREDIENTS, this);
 	}
 
 	@Override
@@ -42,46 +35,42 @@ public class AncientTomeItem extends ZetaItem implements CreativeTabManager.Appe
 		return true;
 	}
 
-	@Override
-	public boolean canApplyAtEnchantingTableZeta(ItemStack stack, Enchantment enchantment) {
-		return false;
+	public static ItemStack getEnchantedItemStack(Holder<Enchantment> enchantment) {
+		ItemStack stack = new ItemStack(AncientTomesModule.ancient_tome);
+        ItemEnchantments.Mutable enchantments = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+        enchantments.set(enchantment, enchantment.value().getMaxLevel());
+        stack.set(QuarkDataComponents.TOME_ENCHANTMENTS, enchantments.toImmutable());
+		return stack;
 	}
 
-	public static ItemStack getEnchantedItemStack(Enchantment ench) {
-		ItemStack newStack = new ItemStack(AncientTomesModule.ancient_tome);
-		EnchantedBookItem.addEnchantment(newStack, new EnchantmentInstance(ench, ench.getMaxLevel()));
-		return newStack;
-	}
-
-	public static Component getFullTooltipText(Enchantment ench) {
-		return Component.translatable("quark.misc.ancient_tome_tooltip", Component.translatable(ench.getDescriptionId()), Component.translatable("enchantment.level." + (ench.getMaxLevel() + 1))).withStyle(ChatFormatting.GRAY);
+	public static Component getFullTooltipText(Holder<Enchantment> ench) {
+		return Component.translatable("quark.misc.ancient_tome_tooltip", Component.translatable(ench.value().description().getString()), Component.translatable("enchantment.level." + (ench.value().getMaxLevel() + AncientTomesModule.maxLimitBreakLevels))).withStyle(ChatFormatting.GRAY);
 	}
 
 	@Override
-	public void appendHoverText(@NotNull ItemStack stack, Level worldIn, @NotNull List<Component> tooltip, @NotNull TooltipFlag flagIn) {
-		super.appendHoverText(stack, worldIn, tooltip, flagIn);
+	public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext tooltipContext, @NotNull List<Component> tooltips, @NotNull TooltipFlag flag) {
+		super.appendHoverText(stack, tooltipContext, tooltips, flag);
+		Holder<Enchantment> ench = AncientTomesModule.getTomeEnchantment(stack);
+        Component component = ench != null ? getFullTooltipText(ench) : Component.translatable("quark.misc.ancient_tome_tooltip_any").withStyle(ChatFormatting.GRAY);
+        tooltips.add(component);
 
-		Enchantment ench = AncientTomesModule.getTomeEnchantment(stack);
-		if(ench != null)
-			tooltip.add(getFullTooltipText(ench));
-		else
-			tooltip.add(Component.translatable("quark.misc.ancient_tome_tooltip_any").withStyle(ChatFormatting.GRAY));
-
-		if(AncientTomesModule.curseGear) {
-			tooltip.add(Component.translatable("quark.misc.ancient_tome_tooltip_curse").withStyle(ChatFormatting.RED));
+		if (AncientTomesModule.curseGear) {
+			tooltips.add(Component.translatable("quark.misc.ancient_tome_tooltip_curse").withStyle(ChatFormatting.RED));
 		}
 	}
 
 	@Override
-	public List<ItemStack> appendItemsToCreativeTab() {
+	public List<ItemStack> appendItemsToCreativeTab(RegistryAccess access) {
 		List<ItemStack> items = new ArrayList<>();
-		BuiltInRegistries.ENCHANTMENT.forEach(ench -> {
-			if(!EnchantmentsBegoneModule.shouldBegone(ench) && (!AncientTomesModule.sanityCheck || ench.getMaxLevel() != 1)) {
-				if(!AncientTomesModule.isInitialized() || AncientTomesModule.validEnchants.contains(ench)) {
-					items.add(getEnchantedItemStack(ench));
-				}
-			}
-		});
-		return items;
-	}
+
+        access.registry(Registries.ENCHANTMENT).get().asHolderIdMap().forEach(ench -> {
+            if (!AncientTomesModule.sanityCheck || ench.value().getMaxLevel() != 1) {
+                if (!AncientTomesModule.isInitialized() && AncientTomesModule.validEnchants.contains(ench)) {
+                    items.add(getEnchantedItemStack(ench));
+                }
+            }
+        });
+
+        return items;
+    }
 }

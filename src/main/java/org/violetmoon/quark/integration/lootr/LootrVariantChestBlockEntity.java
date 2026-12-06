@@ -3,10 +3,8 @@ package org.violetmoon.quark.integration.lootr;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-
+import noobanidus.mods.lootr.common.block.entity.LootrChestBlockEntity;
 import org.violetmoon.quark.base.Quark;
-
-import net.zestyblaze.lootr.block.entities.LootrChestBlockEntity;
 
 /**
  * @author WireSegal
@@ -21,6 +19,4 @@ public class LootrVariantChestBlockEntity extends LootrChestBlockEntity {
 	public LootrVariantChestBlockEntity(BlockPos pWorldPosition, BlockState pBlockState) {
 		this(Quark.LOOTR_INTEGRATION.chestTE(), pWorldPosition, pBlockState);
 	}
-
-	// Fabric: upstream overrides Forge's getRenderBoundingBox here, which doesn't exist in vanilla (chests render fine without)
 }

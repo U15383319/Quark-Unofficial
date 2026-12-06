@@ -5,10 +5,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.FoliageColor;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.*;
@@ -40,7 +38,7 @@ public class FallenLogGenerator extends Generator {
 
         int chance = biome.is(FallenLogsModule.reducedLogsTag) ? FallenLogsModule.sparseBiomeRarity : FallenLogsModule.rarity;
         if (rand.nextInt(chance) == 0) {
-            BlockPos pos = worldIn.getHeightmapPos(Types.WORLD_SURFACE_WG, center);
+            BlockPos pos = worldIn.getHeightmapPos(Types.OCEAN_FLOOR_WG, center);
             placeFallenLogAt(worldIn, pos);
         }
     }
@@ -184,7 +182,7 @@ public class FallenLogGenerator extends Generator {
             Holder<Biome> b = level.getBiome(pos);
             var biome = b.value();
 			List<Decor> list = new ArrayList<>();
-            var climateSettings = biome.climateSettings /* Fabric: no Forge biome modifiers changing the climate */;
+            var climateSettings = biome.getModifiedClimateSettings();
             double temperature = Mth.clamp(climateSettings.temperature(), 0.0F, 1.0F);
             double humidify = Mth.clamp(climateSettings.downfall(), 0.0F, 1.0F);
             humidify *= temperature;

@@ -6,7 +6,6 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import org.jetbrains.annotations.Nullable;
 import org.violetmoon.zeta.module.ZetaModule;
 
-import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 /**
@@ -32,9 +31,6 @@ public interface ILootrIntegration {
 		return null;
 	}
 
-	default void populate(Map<Block, Block> map) {
-		// NO-OP
-	}
 
 	default void postRegister() {
 		// NO-OP

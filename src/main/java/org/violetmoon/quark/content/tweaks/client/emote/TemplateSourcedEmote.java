@@ -1,16 +1,16 @@
 package org.violetmoon.quark.content.tweaks.client.emote;
 
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.world.entity.player.Player;
 
+import net.neoforged.fml.loading.FMLLoader;
 import org.violetmoon.quark.base.Quark;
 
 import aurelienribon.tweenengine.Timeline;
 
 public class TemplateSourcedEmote extends EmoteBase {
 
-	private static final boolean DEOBF = FabricLoader.getInstance().isDevelopmentEnvironment();
+	private static final boolean DEV_ENV = !FMLLoader.isProduction();
 
 	public TemplateSourcedEmote(EmoteDescriptor desc, Player player, HumanoidModel<?> model, HumanoidModel<?> armorModel, HumanoidModel<?> armorLegsModel) {
 		super(desc, player, model, armorModel, armorLegsModel);
@@ -22,7 +22,7 @@ public class TemplateSourcedEmote extends EmoteBase {
 	}
 
 	public boolean shouldLoadTimelineOnLaunch() {
-		return DEOBF;
+		return DEV_ENV;
 	}
 
 	@Override

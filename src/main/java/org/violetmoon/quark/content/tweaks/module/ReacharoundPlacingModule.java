@@ -1,6 +1,5 @@
 package org.violetmoon.quark.content.tweaks.module;
 
-import net.minecraft.core.registries.Registries;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Window;
@@ -12,10 +11,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -32,6 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import org.apache.commons.lang3.tuple.Pair;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.zeta.client.event.play.ZClientTick;
@@ -48,9 +48,8 @@ import java.util.List;
 
 @ZetaLoadModule(category = "tweaks")
 public class ReacharoundPlacingModule extends ZetaModule {
-
-	public static final ResourceLocation OVERLAY_HORIZONTAL = new ResourceLocation(Quark.MOD_ID, "textures/gui/reacharound_overlay_horizontal.png");
-	public static final ResourceLocation OVERLAY_VERTICAL = new ResourceLocation(Quark.MOD_ID, "textures/gui/reacharound_overlay_vertical.png");
+	public static final ResourceLocation OVERLAY_HORIZONTAL = Quark.asResource("textures/gui/reacharound_overlay_horizontal.png");
+	public static final ResourceLocation OVERLAY_VERTICAL = Quark.asResource("textures/gui/reacharound_overlay_vertical.png");
 
 	@Config
 	@Config.Min(0)
@@ -70,7 +69,7 @@ public class ReacharoundPlacingModule extends ZetaModule {
 
 	@LoadEvent
 	public final void setup(ZCommonSetup event) {
-		reacharoundTag = TagKey.create(Registries.ITEM, new ResourceLocation(Quark.MOD_ID, "reacharound_able"));
+		reacharoundTag = Quark.asTagKey(Registries.ITEM, "reacharound_able");
 	}
 
 	@PlayEvent
@@ -80,11 +79,8 @@ public class ReacharoundPlacingModule extends ZetaModule {
 
 		if(target != null && event.getHand() == target.hand) {
 			ItemStack stack = event.getItemStack();
-			if(!player.mayUseItemAt(target.pos, target.dir, stack) || !player.level().mayInteract(player, target.pos))
-				return;
-
-			if(!Quark.FLAN_INTEGRATION.canPlace(player, target.pos))
-				return;
+			if(!player.mayUseItemAt(target.pos, target.dir, stack) || !player.level().mayInteract(player, target.pos)) return;
+			if(!Quark.FLAN_INTEGRATION.canPlace(player, target.pos)) return;
 
 			int count = stack.getCount();
 			InteractionHand hand = event.getHand();
@@ -172,8 +168,11 @@ public class ReacharoundPlacingModule extends ZetaModule {
 		if(take2Res.getType() == HitResult.Type.BLOCK) {
 			BlockPos pos = ((BlockHitResult) take2Res).getBlockPos().relative(dir);
 			BlockState state = world.getBlockState(pos);
+			//the -2 is because take2Res.getLocation() is below the player and getLookAngle is at the player's eyes
+			Vec3 behind = player.position().subtract(player.getLookAngle().x(), -2, player.getLookAngle().z());
 
-			if((world.isEmptyBlock(pos) || state.canBeReplaced()))
+			//behind.distanceTo(take2Res.getLocation()) get's up to 0.85 when the block is behind the player and never below 2 when it's in front
+			if((world.isEmptyBlock(pos) || state.canBeReplaced()) && behind.distanceTo(take2Res.getLocation()) > 0.9F)
 				return new ReacharoundTarget(pos, dir.getOpposite(), hand);
 		}
 
@@ -195,47 +194,49 @@ public class ReacharoundPlacingModule extends ZetaModule {
 	public static class Client extends ReacharoundPlacingModule {
 
 		@PlayEvent
-		public void onRender(ZRenderGuiOverlay.Crosshair.Post event) {
-			GuiGraphics guiGraphics = event.getGuiGraphics();
+		public void onRender(ZRenderGuiOverlay.Post event) {
+			if (event.getLayerName().equals(VanillaGuiLayers.CROSSHAIR) && !Minecraft.getInstance().options.hideGui) {
+				GuiGraphics guiGraphics = event.getGuiGraphics();
 
-			Minecraft mc = Minecraft.getInstance();
-			Player player = mc.player;
+				Minecraft mc = Minecraft.getInstance();
+				Player player = mc.player;
 
-			if(mc.options.hideGui)
-				return;
-			
-			HitResult result = mc.hitResult;
-			if(result instanceof BlockHitResult bhr) {
-				BlockPos hitPos = bhr.getBlockPos();
-				BlockState stateAt = player.level().getBlockState(hitPos);
-				if(!stateAt.isAir())
+				if(player != null && player.isSpectator())
 					return;
-			}
-				
 
-			if(player != null && currentTarget != null) {
-				Window res = event.getWindow();
-				PoseStack matrix = event.getGuiGraphics().pose();
+				HitResult result = mc.hitResult;
+				if (result instanceof BlockHitResult bhr) {
+					BlockPos hitPos = bhr.getBlockPos();
+					BlockState stateAt = player.level().getBlockState(hitPos);
+					if (!stateAt.isAir())
+						return;
+				}
 
-				boolean vertical = (currentTarget.dir.getAxis() == Axis.Y);
-				ResourceLocation texture = (vertical ? OVERLAY_VERTICAL : OVERLAY_HORIZONTAL);
 
-				RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+				if (player != null && currentTarget != null) {
+					Window res = event.getWindow();
+					PoseStack matrix = event.getGuiGraphics().pose();
 
-				matrix.pushPose();
-				int x = (res.getGuiScaledWidth() - 15) / 2;
-				int y = (res.getGuiScaledHeight() - 15) / 2;
-				guiGraphics.blit(texture, x, y, 0, 0, 16, 16, 16, 16);
+					boolean vertical = (currentTarget.dir.getAxis() == Axis.Y);
+					ResourceLocation texture = (vertical ? OVERLAY_VERTICAL : OVERLAY_HORIZONTAL);
 
-				matrix.popPose();
+                    RenderSystem.enableBlend();
+					RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
 
-				RenderSystem.defaultBlendFunc();
+					matrix.pushPose();
+					int x = (res.getGuiScaledWidth() - 15) / 2;
+					int y = (res.getGuiScaledHeight() - 15) / 2;
+					guiGraphics.blit(texture, x, y, 0, 0, 16, 16, 16, 16);
 
+					matrix.popPose();
+
+					RenderSystem.defaultBlendFunc();
+				}
 			}
 		}
 
 		@PlayEvent
-		public void clientTick(ZClientTick.End event) {
+		public void clientTick(ZClientTick.Start event) {
 
 			currentTarget = null;
 

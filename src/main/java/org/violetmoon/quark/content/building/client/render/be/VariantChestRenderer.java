@@ -12,14 +12,13 @@ import org.violetmoon.quark.content.building.module.VariantChestsModule;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.ChestRenderer;
 import net.minecraft.client.resources.model.Material;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.properties.ChestType;
 
 public class VariantChestRenderer extends ChestRenderer<ChestBlockEntity> {
 
-    private final Map<Pair<Block, ChestType>, Material> materialMap = new HashMap<>();
+    public static final Map<Pair<Block, ChestType>, Material> MATERIAL_MAP = new HashMap<>();
     protected final boolean isTrap;
 
     public VariantChestRenderer(BlockEntityRendererProvider.Context context, boolean isTrap) {
@@ -33,7 +32,7 @@ public class VariantChestRenderer extends ChestRenderer<ChestBlockEntity> {
         Block block = tile.getBlockState().getBlock();
         
         Pair<Block, ChestType> pair = Pair.of(block, type);
-        return materialMap.computeIfAbsent(pair, b -> {
+        return MATERIAL_MAP.computeIfAbsent(pair, b -> {
             if (!(block instanceof VariantChestsModule.IVariantChest v)) return null;
             //apply the texture naming convention
             StringBuilder tex = new StringBuilder(v.getTextureFolder())
@@ -45,11 +44,11 @@ public class VariantChestRenderer extends ChestRenderer<ChestBlockEntity> {
             else
                 tex.append(choose(type, "normal", "left", "right"));
 
-            return new Material(Sheets.CHEST_SHEET, new ResourceLocation(Quark.MOD_ID, tex.toString()));
+            return new Material(Sheets.CHEST_SHEET, Quark.asResource(tex.toString()));
         });
     }
 
-    protected <X> X choose(ChestType type, X single, X left, X right) {
+    public static <X> X choose(ChestType type, X single, X left, X right) {
         return switch (type) {
             case SINGLE -> single;
             case LEFT -> left;

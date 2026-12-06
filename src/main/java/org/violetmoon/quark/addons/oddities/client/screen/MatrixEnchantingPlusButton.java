@@ -12,11 +12,11 @@ import org.jetbrains.annotations.NotNull;
 public class MatrixEnchantingPlusButton extends Button {
 
 	public MatrixEnchantingPlusButton(int x, int y, OnPress onPress) {
-		super(x, y, 50, 12, Component.literal(""), onPress, DEFAULT_NARRATION);
+		super(Button.builder(Component.literal(""), onPress).size(50, 12).pos(x, y));
 	}
 
 	@Override
-	public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+	public void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
 		boolean hovered = mouseX >= getX() && mouseY >= getY() && mouseX < getX() + width && mouseY < getY() + height;
 		if(!visible)
 			return;

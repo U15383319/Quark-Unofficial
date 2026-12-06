@@ -1,51 +1,46 @@
 package org.violetmoon.quark.base.proxy;
 
-import java.time.LocalDateTime;
-import java.time.Month;
-import java.util.List;
-
-import org.jetbrains.annotations.Nullable;
-import org.violetmoon.quark.api.event.SimpleHarvestEvent;
-import org.violetmoon.quark.base.Quark;
-import org.violetmoon.quark.base.capability.CapabilityHandler;
-import org.violetmoon.quark.base.config.QuarkGeneralConfig;
-import org.violetmoon.quark.base.handler.ContributorRewardHandler;
-import org.violetmoon.quark.base.handler.QuarkSounds;
-import org.violetmoon.quark.base.handler.WoodSetHandler;
-import org.violetmoon.quark.base.network.QuarkNetwork;
-import org.violetmoon.quark.base.recipe.ExclusionRecipe;
-import org.violetmoon.zeta.config.SyncedFlagHandler;
-import org.violetmoon.zeta.event.bus.IZetaPlayEvent;
-import org.violetmoon.zeta.event.bus.LoadEvent;
-import org.violetmoon.zeta.event.load.ZCommonSetup;
-import org.violetmoon.zeta.event.load.ZConfigChanged;
-import org.violetmoon.zeta.event.load.ZRegister;
-import org.violetmoon.zeta.module.ZetaCategory;
-import org.violetmoon.zetaimplfabric.module.ClassScanModuleFinder;
-
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.Nullable;
+import org.violetmoon.quark.base.Quark;
+import org.violetmoon.quark.base.capability.CapabilityHandler;
+import org.violetmoon.quark.base.components.QuarkDataComponents;
+import org.violetmoon.quark.base.config.QuarkGeneralConfig;
+import org.violetmoon.quark.base.handler.ContributorRewardHandler;
+import org.violetmoon.quark.base.handler.QuarkRemapHandler;
+import org.violetmoon.quark.base.handler.QuarkSounds;
+import org.violetmoon.quark.base.handler.WoodSetHandler;
+import org.violetmoon.quark.base.network.QuarkNetwork;
+import org.violetmoon.quark.base.recipe.ExclusionRecipe;
+import org.violetmoon.quark.content.building.recipe.MixedExclusionRecipe;
+import org.violetmoon.zeta.event.bus.LoadEvent;
+import org.violetmoon.zeta.event.load.ZRegister;
+import org.violetmoon.zeta.module.ZetaCategory;
+import org.violetmoon.zetaimplforge.module.ModFileScanDataModuleFinder;
+
+import java.time.LocalDateTime;
+import java.time.Month;
+import java.util.List;
 
 public class CommonProxy {
 
 	public static boolean jingleTheBells = false;
 
 	public void start() {
-		// CAPABILITIES
-		// Fabric: Zeta capabilities need no platform-specific backing (FabricCapabilityManager)
-
 		// GLOBAL EVENT LISTENERS
 		Quark.ZETA.loadBus
 				.subscribe(ContributorRewardHandler.class)
 				.subscribe(QuarkSounds.class)
 				.subscribe(WoodSetHandler.class)
+				.subscribe(QuarkDataComponents.class)
+				.subscribe(QuarkRemapHandler.class)
 				.subscribe(this);
 
 		Quark.ZETA.playBus
@@ -67,11 +62,9 @@ public class CommonProxy {
 						new ZetaCategory("mobs", Items.PIG_SPAWN_EGG),
 						new ZetaCategory("client", Items.ENDER_EYE),
 						new ZetaCategory("experimental", Items.TNT),
-						// Fabric: upstream turns this category on only when the Quark Oddities add-on (mod id quarkoddities) is
-						// installed; here it is part of Quark, switched off by default in the config
-						new ZetaCategory("oddities", () -> new ItemStack(Items.CHORUS_FRUIT), null, false)
+						new ZetaCategory("oddities", Items.CHORUS_FRUIT, Quark.ODDITIES_ID)
 				),
-				new ClassScanModuleFinder(Quark.MOD_ID, "org.violetmoon.quark"),
+				new ModFileScanDataModuleFinder(Quark.MOD_ID), //forge only
 				QuarkGeneralConfig.INSTANCE
 		);
 
@@ -84,6 +77,7 @@ public class CommonProxy {
 	@LoadEvent
 	public void recipe(ZRegister event) {
 		event.getRegistry().register(ExclusionRecipe.SERIALIZER, "exclusion", Registries.RECIPE_SERIALIZER);
+		event.getRegistry().register(MixedExclusionRecipe.SERIALIZER, "mixed_exclusion", Registries.RECIPE_SERIALIZER);
 	}
 
 	/**
@@ -102,6 +96,6 @@ public class CommonProxy {
 	}
 
 	public @Nullable RegistryAccess hackilyGetCurrentClientLevelRegistryAccess() {
-		return null;
+		return Quark.ZETA.hackilyGetCurrentLevelRegistryAccess();
 	}
 }

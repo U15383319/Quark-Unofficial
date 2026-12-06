@@ -1,24 +1,19 @@
 package org.violetmoon.quark.content.building.entity;
 
-import org.violetmoon.zetaimplfabric.entity.ZetaSpawnData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.piston.PistonMovingBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-
-
 import org.jetbrains.annotations.NotNull;
-
 import org.violetmoon.quark.content.building.block.StoolBlock;
+import org.violetmoon.quark.mixin.mixins.accessor.AccessorPistonMovingBlockEntity;
 
 import java.util.List;
 
@@ -28,18 +23,18 @@ public class Stool extends Entity {
 		super(entityTypeIn, worldIn);
 	}
 
-	@Override
+    @Override
 	public void tick() {
 		super.tick();
 
-		List<Entity> passengers = getPassengers();
+        List<Entity> passengers = getPassengers();
 		boolean dead = passengers.isEmpty();
 
 		BlockPos pos = blockPosition();
 		BlockState state = level().getBlockState(pos);
 
 		if(!dead) {
-			if(!(state.getBlock() instanceof StoolBlock)) {
+            if(!(state.getBlock() instanceof StoolBlock)) {
 				PistonMovingBlockEntity piston = null;
 				boolean didOffset = false;
 
@@ -58,8 +53,14 @@ public class Stool extends Entity {
 					}
 
 				if(piston != null) {
+                    boolean lmfao = noPhysics;
+                    noPhysics = false;
 					Direction dir = piston.getMovementDirection();
-					move(MoverType.PISTON, new Vec3((float) dir.getStepX() * 0.33, (float) dir.getStepY() * 0.33, (float) dir.getStepZ() * 0.33));
+                    // Somehow, the progress being at 0.98f stops it from desyncing as easily? What.
+                    AccessorPistonMovingBlockEntity.getMoveEntityByPiston(dir, this, piston.getProgress(0.98f), dir);
+                    //float p = piston.getProgress(0);
+					//move(MoverType.PISTON, new Vec3((float) dir.getStepX() * p, (float) dir.getStepY() * p, (float) dir.getStepZ() * p));
+                    noPhysics = lmfao;
 
 					didOffset = true;
 				}
@@ -77,12 +78,12 @@ public class Stool extends Entity {
 	}
 
 	@Override
-	public double getPassengersRidingOffset() {
-		return -0.3;
+	public Vec3 getPassengerRidingPosition(Entity entity) {
+		return super.getPassengerRidingPosition(entity).subtract(0, 0.5, 0);//this.position().add(this.getPassengerAttachmentPoint(entity, entity.getType().getDimensions(), -0.3F));
 	}
 
 	@Override
-	protected void defineSynchedData() {
+	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		// NO-OP
 	}
 
@@ -95,10 +96,4 @@ public class Stool extends Entity {
 	protected void addAdditionalSaveData(@NotNull CompoundTag compound) {
 		// NO-OP
 	}
-
-	@Override
-	public Packet<ClientGamePacketListener> getAddEntityPacket() {
-		return ZetaSpawnData.getEntitySpawningPacket(this);
-	}
-
 }

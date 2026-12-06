@@ -1,55 +1,40 @@
 package org.violetmoon.quark.content.experimental.module;
 
-import net.fabricmc.fabric.api.entity.event.v1.EntityElytraEvents;
-import com.mojang.serialization.Dynamic;
-
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.gossip.GossipContainer;
-import net.minecraft.world.entity.ai.gossip.GossipType;
-import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
-
-import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.levelgen.structure.StructureSet;
-import net.minecraft.world.level.levelgen.structure.StructureSpawnOverride;
-import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.event.bus.LoadEvent;
 import org.violetmoon.zeta.event.bus.PlayEvent;
-import org.violetmoon.zeta.event.bus.ZResult;
 import org.violetmoon.zeta.event.load.ZConfigChanged;
 import org.violetmoon.zeta.event.play.ZAnvilUpdate;
 import org.violetmoon.zeta.event.play.ZItemTooltip;
 import org.violetmoon.zeta.event.play.entity.ZEntityMobGriefing;
 import org.violetmoon.zeta.event.play.entity.living.ZLivingDrops;
-import org.violetmoon.zeta.event.play.entity.living.ZLivingTick;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.Optional;
 import java.util.function.Predicate;
 
 @ZetaLoadModule(category = "experimental", enabledByDefault = false)
 public class GameNerfsModule extends ZetaModule {
-
-	private static final String TAG_TRADES_ADJUSTED = "quark:zombie_trades_adjusted";
 
 	@Config(
 		description = "Makes Mending act like the Unmending mod\n"
@@ -62,9 +47,6 @@ public class GameNerfsModule extends ZetaModule {
 				"If you want Mending II, disable the sanity check on Ancient Tomes and add minecraft:mending to the tomes."
 	)
 	public static boolean noNerfForMendingTwo = false;
-
-	@Config(description = "Resets all villager discounts when zombified to prevent reducing prices to ridiculous levels")
-	public static boolean nerfVillagerDiscount = true;
 
 	@Config(description = "Makes Iron Golems not drop Iron Ingots")
 	public static boolean disableIronFarms = true;
@@ -104,18 +86,13 @@ public class GameNerfsModule extends ZetaModule {
 	public static List<String> nonGriefingEntities = Arrays.asList("minecraft:creeper", "minecraft:enderman");
 
 	@Config
-	public static List<String> elytraAllowedDimensions = Arrays.asList("minecraft:the_end");
+	public static List<String> elytraAllowedDimensions = List.of("minecraft:the_end");
 
 	private static boolean staticEnabled;
 
-	static {
-		// Fabric: Forge used ElytraItemMixin on IForgeItem#canElytraFly
-		EntityElytraEvents.ALLOW.register(entity -> canEntityUseElytra(entity, true));
-	}
-
 	@LoadEvent
 	public final void configChanged(ZConfigChanged event) {
-		staticEnabled = enabled;
+		staticEnabled = isEnabled();
 	}
 
 	// Source for this magic number is the ice-boat-nerf mod
@@ -131,7 +108,7 @@ public class GameNerfsModule extends ZetaModule {
 			return true;
 
 		Level level = entity.level();
-		String dim = level.dimensionTypeId().location().toString();
+		String dim = level.dimension().location().toString();
 		return elytraAllowedDimensions.contains(dim);
 	}
 
@@ -153,84 +130,87 @@ public class GameNerfsModule extends ZetaModule {
 
 	@PlayEvent
 	public void onMobGriefing(ZEntityMobGriefing event) {
-		if(!enableSelectiveMobGriefing || event.getEntity() == null)
-			return;
+		if(!enableSelectiveMobGriefing || event.getEntity() == null) return;
 
 		String name = BuiltInRegistries.ENTITY_TYPE.getKey(event.getEntity().getType()).toString();
 		if(nonGriefingEntities.contains(name))
-			event.setResult(ZResult.DENY);
+			event.setCanGrief(false);
 	}
 
-	public static Predicate<ItemStack> limitMendingItems(Predicate<ItemStack> base) {
-		if(!staticEnabled || !nerfMending)
-			return base;
+	public static Predicate<ItemStack> limitMendingItems(Predicate<ItemStack> base, RegistryAccess access) {
+		if(!staticEnabled || !nerfMending) return base;
 
-		if(noNerfForMendingTwo)
-			return (stack) -> base.test(stack) && Quark.ZETA.itemExtensions.get(stack).getEnchantmentLevelZeta(stack, Enchantments.MENDING) > 1;
+		if (noNerfForMendingTwo) {
+			Holder<Enchantment> mending = access.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.MENDING);
+			return (stack) -> base.test(stack) && Quark.ZETA.itemExtensions.get(stack).getEnchantmentLevelZeta(stack, mending) > 1;
+		}
 		return (stack) -> false;
 	}
 
-	private boolean isMending(Map<Enchantment, Integer> enchantments) {
-		return enchantments.containsKey(Enchantments.MENDING) && (!noNerfForMendingTwo || enchantments.get(Enchantments.MENDING) < 2);
+	private boolean hasMending(ItemStack stack, Holder<Enchantment> mending) {
+		int mendingLevel = 0;
+        if (stack.has(DataComponents.STORED_ENCHANTMENTS)) {
+            mendingLevel = stack.get(DataComponents.STORED_ENCHANTMENTS).getLevel(mending);
+        } else if (stack.has(DataComponents.ENCHANTMENTS)) {
+            mendingLevel = stack.get(DataComponents.ENCHANTMENTS).getLevel(mending);
+        }
+		return mendingLevel > 0 && (!noNerfForMendingTwo || mendingLevel < 2);
 	}
 
 	@PlayEvent
 	public void onAnvilUpdate(ZAnvilUpdate event) {
-		if(!nerfMending)
-			return;
+		if (!nerfMending) return;
 
+		Holder<Enchantment> mending = event.getPlayer().level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.MENDING);
 		ItemStack left = event.getLeft();
 		ItemStack right = event.getRight();
-		ItemStack out = event.getOutput();
+		ItemStack output = event.getOutput();
 
-		if(out.isEmpty() && (left.isEmpty() || right.isEmpty()))
-			return;
+		if (output.isEmpty() && (left.isEmpty() || right.isEmpty())) return;
 
 		boolean isMended = false;
 
-		Map<Enchantment, Integer> enchLeft = EnchantmentHelper.getEnchantments(left);
-		Map<Enchantment, Integer> enchRight = EnchantmentHelper.getEnchantments(right);
-
-		if(isMending(enchLeft) || isMending(enchRight)) {
-			if(left.getItem() == right.getItem())
+		if (hasMending(left, mending) || hasMending(right, mending)) {
+			if ((left.getItem().equals(right.getItem())) || (right.getItem().equals(Items.ENCHANTED_BOOK))) {
 				isMended = true;
-
-			if(right.getItem() == Items.ENCHANTED_BOOK)
-				isMended = true;
+			}
 		}
 
-		if(isMended) {
-			if(out.isEmpty())
-				out = left.copy();
+		if (isMended) {
+			if (output.isEmpty()) {
+				output = left.copy();
+			}
 
-			if(!out.hasTag())
-				out.setTag(new CompoundTag());
+			ItemEnchantments enchLeft = Optional.ofNullable(output.get(DataComponents.ENCHANTMENTS)).orElse(ItemEnchantments.EMPTY);
+			ItemEnchantments.Mutable toApply = new ItemEnchantments.Mutable(enchLeft);
+			ItemEnchantments enchRight = Optional.ofNullable(right.get(DataComponents.ENCHANTMENTS)).orElse(ItemEnchantments.EMPTY);
 
-			Map<Enchantment, Integer> enchOutput = EnchantmentHelper.getEnchantments(out);
-			for(Enchantment enchantment : enchRight.keySet()) {
-				if(enchantment.canEnchant(out)) {
-					int level = enchRight.get(enchantment);
-					if(enchOutput.containsKey(enchantment)) {
-						int levelPresent = enchOutput.get(enchantment);
+			for(Holder<Enchantment> enchantment : enchRight.keySet()) {
+				if(enchantment.value().canEnchant(output)) {
+					int level = enchRight.getLevel(enchantment);
+					if(toApply.keySet().contains(enchantment)) {
+						int levelPresent = toApply.getLevel(enchantment);
 						if(level > levelPresent)
-							enchOutput.put(enchantment, level);
-						else if(level == levelPresent && enchantment.getMaxLevel() > level)
-							enchOutput.put(enchantment, level + 1);
+							toApply.set(enchantment, level);
+						else if(level == levelPresent && enchantment.value().getMaxLevel() > level)
+							toApply.set(enchantment, level + 1);
 					} else {
-						enchOutput.put(enchantment, level);
+						toApply.set(enchantment, level);
 					}
 				}
 			}
-			if(isMending(enchOutput))
-				enchOutput.remove(Enchantments.MENDING);
 
-			EnchantmentHelper.setEnchantments(enchOutput, out);
+            toApply.removeIf(enchantmentHolder -> enchantmentHolder.is(mending));
 
-			out.setRepairCost(0);
-			if(out.isDamageableItem())
-				out.setDamageValue(0);
+            output.set(DataComponents.ENCHANTMENTS, toApply.toImmutable());
 
-			event.setOutput(out);
+
+            output.set(DataComponents.REPAIR_COST, 0);
+			if (output.isDamageableItem()) {
+				output.setDamageValue(0);
+			}
+
+			event.setOutput(output);
 			event.setCost(5);
 		}
 	}
@@ -240,35 +220,12 @@ public class GameNerfsModule extends ZetaModule {
 
 		@PlayEvent
 		public void onTooltip(ZItemTooltip event) {
-			if(!nerfMending)
-				return;
+			if (!nerfMending) return;
 
 			Component itemgotmodified = Component.translatable("quark.misc.repaired").withStyle(ChatFormatting.YELLOW);
-			int repairCost = event.getItemStack().getBaseRepairCost();
-			if(repairCost > 0)
+			if (Optional.ofNullable(event.getItemStack().get(DataComponents.REPAIR_COST)).orElse(0) > 0) {
 				event.getToolTip().add(itemgotmodified);
-		}
-	}
-
-	@PlayEvent
-	public void onTick(ZLivingTick event) {
-		if(nerfVillagerDiscount && event.getEntity().getType() == EntityType.ZOMBIE_VILLAGER && !event.getEntity().getPersistentData().contains(TAG_TRADES_ADJUSTED)) {
-			ZombieVillager zombie = (ZombieVillager) event.getEntity();
-
-			Tag gossipsNbt = zombie.gossips;
-
-			GossipContainer manager = new GossipContainer();
-			manager.update(new Dynamic<>(NbtOps.INSTANCE, gossipsNbt));
-
-			for(UUID uuid : manager.gossips.keySet()) {
-				GossipContainer.EntityGossips gossips = manager.gossips.get(uuid);
-				gossips.remove(GossipType.MAJOR_POSITIVE);
-				gossips.remove(GossipType.MINOR_POSITIVE);
 			}
-
-			zombie.gossips = manager.store(NbtOps.INSTANCE);
-
-			zombie.getPersistentData().putBoolean(TAG_TRADES_ADJUSTED, true);
 		}
 	}
 

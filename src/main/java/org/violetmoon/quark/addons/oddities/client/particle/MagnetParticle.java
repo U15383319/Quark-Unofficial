@@ -5,18 +5,13 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleGroup;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 import org.violetmoon.quark.addons.oddities.block.MagnetBlock;
-import org.violetmoon.quark.addons.oddities.module.MagnetsModule;
 
 import java.util.List;
-import java.util.Optional;
 
 public class MagnetParticle extends TextureSheetParticle {
 
@@ -57,43 +52,8 @@ public class MagnetParticle extends TextureSheetParticle {
 
     //same as render function just witn jitter
     @Override
-    public void render(VertexConsumer pBuffer, Camera pRenderInfo, float pPartialTicks) {
-        Vec3 vec3 = pRenderInfo.getPosition();
-        float x = (float) (Mth.lerp(pPartialTicks, this.xo, this.x) - vec3.x());
-        float y = (float) (Mth.lerp(pPartialTicks, this.yo, this.y) - vec3.y());
-        float z = (float) (Mth.lerp(pPartialTicks, this.zo, this.z) - vec3.z());
-        Quaternionf quaternionf;
-        if (this.roll == 0.0F) {
-            quaternionf = pRenderInfo.rotation();
-        } else {
-            quaternionf = new Quaternionf(pRenderInfo.rotation());
-            quaternionf.rotateZ(Mth.lerp(pPartialTicks, this.oRoll, this.roll));
-        }
-
-        Vector3f[] avector3f = new Vector3f[]{new Vector3f(-1.0F, -1.0F, 0.0F), new Vector3f(-1.0F, 1.0F, 0.0F), new Vector3f(1.0F, 1.0F, 0.0F), new Vector3f(1.0F, -1.0F, 0.0F)};
-        float size = this.getQuadSize(pPartialTicks);
-
-        for (int i = 0; i < 4; ++i) {
-            Vector3f vector3f = avector3f[i];
-            float xWob = Mth.lerp(pPartialTicks, this.xWobbleO, this.xWobble);
-            float yWob = Mth.lerp(pPartialTicks, this.yWobbleO, this.yWobble);
-            vector3f.add(xWob, yWob, 0);
-            //vector3f.add(3 * Mth.sin((this.age + pPartialTicks) / 14f), 3 * Mth.cos((this.age + pPartialTicks) / 14f), 0);
-            vector3f.rotate(quaternionf);
-            vector3f.mul(size);
-            vector3f.add(x, y, z);
-        }
-
-        float f6 = this.getU0();
-        float f7 = this.getU1();
-        float f4 = this.getV0();
-        float f5 = this.getV1();
-        float al = Mth.lerp(pPartialTicks, this.alphaO, this.alpha);
-        int j = this.getLightColor(pPartialTicks);
-        pBuffer.vertex(avector3f[0].x(), avector3f[0].y(), avector3f[0].z()).uv(f7, f5).color(this.rCol, this.gCol, this.bCol, al).uv2(j).endVertex();
-        pBuffer.vertex(avector3f[1].x(), avector3f[1].y(), avector3f[1].z()).uv(f7, f4).color(this.rCol, this.gCol, this.bCol, al).uv2(j).endVertex();
-        pBuffer.vertex(avector3f[2].x(), avector3f[2].y(), avector3f[2].z()).uv(f6, f4).color(this.rCol, this.gCol, this.bCol, al).uv2(j).endVertex();
-        pBuffer.vertex(avector3f[3].x(), avector3f[3].y(), avector3f[3].z()).uv(f6, f5).color(this.rCol, this.gCol, this.bCol, al).uv2(j).endVertex();
+    public void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
+        super.render(buffer, renderInfo, partialTicks);
     }
 
     @Override
@@ -159,9 +119,9 @@ public class MagnetParticle extends TextureSheetParticle {
         }
 
         @Override
-        public Particle createParticle(SimpleParticleType pType, ClientLevel pLevel, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed) {
-            MagnetParticle particle = new MagnetParticle(pLevel, pX, pY, pZ, pXSpeed, pYSpeed, pZSpeed);
-            particle.pickSprite(this.sprite);
+        public Particle createParticle(SimpleParticleType particleType, ClientLevel clientLevel, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed) {
+            MagnetParticle particle = new MagnetParticle(clientLevel, pX, pY, pZ, pXSpeed, pYSpeed, pZSpeed);
+            particle.pickSprite(sprite);
             return particle;
         }
     }

@@ -1,48 +1,21 @@
 package org.violetmoon.quark.content.tools.module;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-import org.violetmoon.quark.api.QuarkCapabilities;
-import org.violetmoon.quark.base.Quark;
-import org.violetmoon.quark.content.experimental.module.EnchantmentsBegoneModule;
-import org.violetmoon.quark.content.tools.base.RuneColor;
-import org.violetmoon.quark.content.tools.item.AncientTomeItem;
-import org.violetmoon.quark.content.tools.loot.EnchantTome;
-import org.violetmoon.quark.content.world.module.MonsterBoxModule;
-import org.violetmoon.zeta.advancement.ManualTrigger;
-import org.violetmoon.zeta.config.Config;
-import org.violetmoon.zeta.event.bus.LoadEvent;
-import org.violetmoon.zeta.event.bus.PlayEvent;
-import org.violetmoon.zeta.event.load.ZCommonSetup;
-import org.violetmoon.zeta.event.load.ZConfigChanged;
-import org.violetmoon.zeta.event.load.ZRegister;
-import org.violetmoon.zeta.event.play.ZAnvilRepair;
-import org.violetmoon.zeta.event.play.ZAnvilUpdate;
-import org.violetmoon.zeta.event.play.entity.player.ZPlayer;
-import org.violetmoon.zeta.event.play.loading.ZAttachCapabilities;
-import org.violetmoon.zeta.event.play.loading.ZLootTableLoad;
-import org.violetmoon.zeta.event.play.loading.ZVillagerTrades;
-import org.violetmoon.zeta.module.ZetaLoadModule;
-import org.violetmoon.zeta.module.ZetaModule;
-import org.violetmoon.zeta.util.Hint;
-
 import com.google.common.collect.Lists;
-
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentPredicate;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -52,16 +25,11 @@ import net.minecraft.world.entity.npc.VillagerTrades.ItemListing;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MerchantContainer;
 import net.minecraft.world.inventory.MerchantMenu;
-import net.minecraft.world.item.EnchantedBookItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.EnchantmentInstance;
-import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.enchantment.*;
+import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
@@ -69,6 +37,35 @@ import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.violetmoon.quark.base.Quark;
+import org.violetmoon.quark.base.components.QuarkDataComponents;
+import org.violetmoon.quark.content.tools.base.RuneColor;
+import org.violetmoon.quark.content.tools.item.AncientTomeItem;
+import org.violetmoon.quark.content.tools.loot.EnchantTome;
+import org.violetmoon.quark.content.world.module.MonsterBoxModule;
+import org.violetmoon.quark.mixin.mixins.accessor.AccessorMerchantMenu;
+import org.violetmoon.zeta.advancement.ManualTrigger;
+import org.violetmoon.zeta.config.Config;
+import org.violetmoon.zeta.event.bus.LoadEvent;
+import org.violetmoon.zeta.event.bus.PlayEvent;
+import org.violetmoon.zeta.event.load.ZAddReloadListener;
+import org.violetmoon.zeta.event.load.ZConfigChanged;
+import org.violetmoon.zeta.event.load.ZRegister;
+import org.violetmoon.zeta.event.play.ZAnvilRepair;
+import org.violetmoon.zeta.event.play.ZAnvilUpdate;
+import org.violetmoon.zeta.event.play.entity.player.ZPlayer;
+import org.violetmoon.zeta.event.play.loading.ZLootTableLoad;
+import org.violetmoon.zeta.event.play.loading.ZVillagerTrades;
+import org.violetmoon.zeta.module.ZetaLoadModule;
+import org.violetmoon.zeta.module.ZetaModule;
+import org.violetmoon.zeta.util.Hint;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 @ZetaLoadModule(category = "tools")
 public class AncientTomesModule extends ZetaModule {
@@ -81,14 +78,14 @@ public class AncientTomesModule extends ZetaModule {
 
 	@Config(description = "Format is lootTable,weight. i.e. \"minecraft:chests/stronghold_library,30\"")
 	public static List<String> lootTables = Lists.newArrayList(
-			loot(BuiltInLootTables.STRONGHOLD_LIBRARY, 20),
-			loot(BuiltInLootTables.SIMPLE_DUNGEON, 20),
-			loot(BuiltInLootTables.BASTION_TREASURE, 25),
-			loot(BuiltInLootTables.WOODLAND_MANSION, 15),
-			loot(BuiltInLootTables.NETHER_BRIDGE, 0),
-			loot(BuiltInLootTables.UNDERWATER_RUIN_BIG, 0),
-			loot(BuiltInLootTables.UNDERWATER_RUIN_SMALL, 0),
-			loot(BuiltInLootTables.ANCIENT_CITY, 4),
+			loot(BuiltInLootTables.STRONGHOLD_LIBRARY.location(), 20),
+			loot(BuiltInLootTables.SIMPLE_DUNGEON.location(), 20),
+			loot(BuiltInLootTables.BASTION_TREASURE.location(), 25),
+			loot(BuiltInLootTables.WOODLAND_MANSION.location(), 15),
+			loot(BuiltInLootTables.NETHER_BRIDGE.location(), 0),
+			loot(BuiltInLootTables.UNDERWATER_RUIN_BIG.location(), 0),
+			loot(BuiltInLootTables.UNDERWATER_RUIN_SMALL.location(), 0),
+			loot(BuiltInLootTables.ANCIENT_CITY.location(), 4),
 			loot(MonsterBoxModule.MONSTER_BOX_LOOT_TABLE, 5)
 	);
 
@@ -100,9 +97,11 @@ public class AncientTomesModule extends ZetaModule {
 	@Config
 	public static int normalUpgradeCost = 10;
 	@Config
-	public static int limitBreakUpgradeCost = 30;
+	public static int limitBreakUpgradeExtraCost = 20;
+    @Config
+    public static int maxLimitBreakLevels = 1;
 
-	public static LootItemFunctionType tomeEnchantType;
+	public static LootItemFunctionType<EnchantTome> tomeEnchantType;
 
 	@Config(name = "Valid Enchantments")
 	public static List<String> enchantNames = generateDefaultEnchantmentList();
@@ -130,7 +129,7 @@ public class AncientTomesModule extends ZetaModule {
 
 	@Hint
 	public static Item ancient_tome;
-	public static final List<Enchantment> validEnchants = new ArrayList<>();
+	public static final List<Holder<Enchantment>> validEnchants = new ArrayList<>();
 	private static boolean initialized = false;
 
 	public static ManualTrigger overlevelTrigger;
@@ -140,8 +139,8 @@ public class AncientTomesModule extends ZetaModule {
 	public void register(ZRegister event) {
 		ancient_tome = new AncientTomeItem(this);
 
-		tomeEnchantType = new LootItemFunctionType(new EnchantTome.Serializer());
-		Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, new ResourceLocation(Quark.MOD_ID, "tome_enchant"), tomeEnchantType);
+		tomeEnchantType = new LootItemFunctionType<>(EnchantTome.CODEC);
+		Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, Quark.asResource("tome_enchant"), tomeEnchantType);
 
 		overlevelTrigger = event.getAdvancementModifierRegistry().registerManualTrigger("overlevel");
 		instamineDeepslateTrigger = event.getAdvancementModifierRegistry().registerManualTrigger("instamine_deepslate");
@@ -164,7 +163,7 @@ public class AncientTomesModule extends ZetaModule {
 			String[] split = table.split(",");
 			if(split.length == 2) {
 				int weight;
-				ResourceLocation loc = new ResourceLocation(split[0]);
+				ResourceLocation loc = ResourceLocation.parse(split[0]);
 				try {
 					weight = Integer.parseInt(split[1]);
 				} catch (NumberFormatException e) {
@@ -174,17 +173,19 @@ public class AncientTomesModule extends ZetaModule {
 					lootTableWeights.put(loc, weight);
 			}
 		}
-
-		if(initialized)
-			setupEnchantList();
 	}
 
+	//idea for #5438. ZGatherHints::accept doesn't take an ItemStack.
+	/*
 	@LoadEvent
-	public void setup(ZCommonSetup event) {
-		setupEnchantList();
-		setupCursesList();
-		initialized = true;
+	public void addAdditionalHints(ZGatherHints event) {
+		if(isEnabled()) {
+			for(Holder<Enchantment> enchant : validEnchants){
+				event.accept(AncientTomeItem.getEnchantedItemStack(enchant), Component.translatable("quark.jei.hint.ancient_tome"));
+			}
+		}
 	}
+	 */
 
 	@PlayEvent
 	public void onLootTableLoad(ZLootTableLoad event) {
@@ -195,7 +196,7 @@ public class AncientTomesModule extends ZetaModule {
 			LootPoolEntryContainer entry = LootItem.lootTableItem(ancient_tome)
 					.setWeight(weight)
 					.setQuality(itemQuality)
-					.apply(() -> new EnchantTome(new LootItemCondition[0]))
+					.apply(() -> new EnchantTome(List.of(new LootItemCondition[0]), Optional.empty(), true))
 					.build();
 
 			event.add(entry);
@@ -207,115 +208,123 @@ public class AncientTomesModule extends ZetaModule {
 	}
 
 	@PlayEvent
+	public void onDataLoad(ZAddReloadListener event) {
+		Registry<Enchantment> enchRegistry = event.getRegistryAccess().registryOrThrow(Registries.ENCHANTMENT);
+		validEnchants.clear();
+
+		for (String enchantmentName : enchantNames) {
+			ResourceKey<Enchantment> resourceKey = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse(enchantmentName));
+			Optional<Holder.Reference<Enchantment>> holder = enchRegistry.getHolder(resourceKey);
+			if (holder.isEmpty()) {
+				Quark.LOG.error("Unknown enchantment found for Tomes!");
+				continue;
+			}
+			validEnchants.add(holder.get());
+		}
+
+		if (sanityCheck) {
+            validEnchants.removeIf((ench) -> ench.value().getMaxLevel() == 1);
+        }
+	}
+
+	@PlayEvent
 	public void onAnvilUpdate(ZAnvilUpdate.Highest event) {
 		ItemStack left = event.getLeft();
 		ItemStack right = event.getRight();
 		String name = event.getName();
+        boolean isLeftBook = left.is(Items.ENCHANTED_BOOK);
+        boolean isLeftTome = left.is(ancient_tome);
+        boolean isRightBook = right.is(Items.ENCHANTED_BOOK);
+        boolean isRightTome = right.is(ancient_tome);
+        boolean cannotCombineWithBook = !combineWithBooks && left.is(Items.ENCHANTED_BOOK);
 
-		if(!left.isEmpty() && !right.isEmpty() && left.getCount() == 1 && right.getCount() == 1) {
+        ItemStack output = left.copy();
+        int cost = 0;
 
-			// Apply tome to book or item
-			if(right.is(ancient_tome)) {
-				if(!combineWithBooks && left.is(Items.ENCHANTED_BOOK))
-					return;
+        ItemEnchantments leftEnch;
+        ItemEnchantments rightEnch;
+        ItemEnchantments.Mutable outputEnch = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
 
-				Enchantment ench = getTomeEnchantment(right);
-				Map<Enchantment, Integer> enchants = EnchantmentHelper.getEnchantments(left);
+        if ((isLeftBook || !left.is(right.getItem())) && (!isRightBook && !isRightTome)) {
+            return;
+        }
 
-				if(ench != null && enchants.containsKey(ench) && enchants.get(ench) <= ench.getMaxLevel()) {
-					int lvl = enchants.get(ench) + 1;
-					enchants.put(ench, lvl);
+        boolean leftEnchExists = left.has(DataComponents.STORED_ENCHANTMENTS) || left.has(DataComponents.ENCHANTMENTS);
+        boolean leftHasOverlevel = false;
+        if (leftEnchExists) {
+            leftEnch = (isLeftBook) ? left.get(DataComponents.STORED_ENCHANTMENTS) : left.get(DataComponents.ENCHANTMENTS);
+            for (Object2IntMap.Entry<Holder<Enchantment>> entry : leftEnch.entrySet()) {
+                if (entry.getIntValue() > entry.getKey().value().getMaxLevel()) leftHasOverlevel = true;
+                outputEnch.upgrade(entry.getKey(), entry.getIntValue());
+                cost += entry.getIntValue();
+            }
+        }
 
-					ItemStack out = left.copy();
-					EnchantmentHelper.setEnchantments(enchants, out);
-					int cost = lvl > ench.getMaxLevel() ? limitBreakUpgradeCost : normalUpgradeCost;
+        boolean rightEnchExists = right.has(DataComponents.STORED_ENCHANTMENTS) || right.has(DataComponents.ENCHANTMENTS);
+        boolean rightHasOverlevel = false;
+        if (rightEnchExists) {
+            rightEnch = (isRightBook) ? right.get(DataComponents.STORED_ENCHANTMENTS) : right.get(DataComponents.ENCHANTMENTS);
+            for (Object2IntMap.Entry<Holder<Enchantment>> entry : rightEnch.entrySet()) {
+                boolean isCompatible = true;
+                for (Holder<Enchantment> heldEnch : outputEnch.keySet()) {
+                    if (heldEnch.value().exclusiveSet().contains(entry.getKey()) && !heldEnch.equals(entry.getKey())) {
+                        isCompatible = false;
+                        break;
+                    }
+                }
 
-					if(name != null && !name.isEmpty() && (!out.hasCustomHoverName() || !out.getHoverName().getString().equals(name))) {
-						out.setHoverName(Component.literal(name));
-						cost++;
-					}
+                if (!isCompatible) return;
 
-					event.setOutput(out);
-					event.setCost(cost);
-				}
-			}
+                if (entry.getIntValue() > entry.getKey().value().getMaxLevel()) rightHasOverlevel = true;
+                outputEnch.upgrade(entry.getKey(), entry.getIntValue());
+                cost += entry.getIntValue();
+            }
+        }
 
-			// Apply overleveled book to item
-			else if(combineWithBooks && right.is(Items.ENCHANTED_BOOK)) {
-				Map<Enchantment, Integer> enchants = EnchantmentHelper.getEnchantments(right);
-				Map<Enchantment, Integer> currentEnchants = EnchantmentHelper.getEnchantments(left);
-				boolean hasOverLevel = false;
-				boolean hasMatching = false;
-				for(Map.Entry<Enchantment, Integer> entry : enchants.entrySet()) {
-					Enchantment enchantment = entry.getKey();
-					if(enchantment == null)
-						continue;
+        if (isRightTome) {
+            if (cannotCombineWithBook) return;
+            Holder<Enchantment> tomeEnch = getTomeEnchantment(right);
+            if (leftEnchExists && outputEnch.getLevel(tomeEnch) > 0 && outputEnch.getLevel(tomeEnch) < tomeEnch.value().getMaxLevel() + maxLimitBreakLevels) {
+                int newLevel = outputEnch.getLevel(tomeEnch) + 1;
+                int breakLevels = newLevel - tomeEnch.value().getMaxLevel();
+                outputEnch.upgrade(tomeEnch, newLevel);
+                cost = newLevel > tomeEnch.value().getMaxLevel() ? normalUpgradeCost + breakLevels * limitBreakUpgradeExtraCost : normalUpgradeCost;
+            } else return;
+        } else if (!leftHasOverlevel && !rightHasOverlevel) {
+            return;
+        } else {
+            cost += left.get(DataComponents.REPAIR_COST).intValue() + right.get(DataComponents.REPAIR_COST).intValue();
+        }
 
-					int level = entry.getValue();
-					if(level > enchantment.getMaxLevel()) {
-						hasOverLevel = true;
-						if(enchantment.canEnchant(left) || left.is(Items.ENCHANTED_BOOK)) {
-							hasMatching = true;
-							//remove incompatible enchantments
-							for(Iterator<Enchantment> iterator = currentEnchants.keySet().iterator(); iterator.hasNext();) {
-								Enchantment comparingEnchantment = iterator.next();
-								if(comparingEnchantment == enchantment)
-									continue;
+        if(name != null && !name.isEmpty() && (!output.has(DataComponents.CUSTOM_NAME) || !output.getHoverName().getString().equals(name))) {
+            output.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+            cost++;
+        }
 
-								if(!comparingEnchantment.isCompatibleWith(enchantment)) {
-									iterator.remove();
-								}
-							}
-							currentEnchants.put(enchantment, level);
-						}
-					} else if(enchantment.canEnchant(left)) {
-						boolean compatible = true;
-						//don't apply incompatible enchantments
-						for(Enchantment comparingEnchantment : currentEnchants.keySet()) {
-							if(comparingEnchantment == enchantment)
-								continue;
+        output.set((isLeftBook) ? DataComponents.STORED_ENCHANTMENTS : DataComponents.ENCHANTMENTS, outputEnch.toImmutable());
+        event.setOutput(output);
+        event.setCost(cost);
 
-							if(comparingEnchantment != null && !comparingEnchantment.isCompatibleWith(enchantment)) {
-								compatible = false;
-								break;
-							}
-						}
-						if(compatible) {
-							currentEnchants.put(enchantment, level);
-						}
-					}
-				}
-
-				if(hasOverLevel) {
-					if(hasMatching) {
-						ItemStack out = left.copy();
-						EnchantmentHelper.setEnchantments(currentEnchants, out);
-						int cost = normalUpgradeCost;
-
-						if(name != null && !name.isEmpty() && (!out.hasCustomHoverName() || !out.getHoverName().getString().equals(name))) {
-							out.setHoverName(Component.literal(name));
-							cost++;
-						}
-
-						event.setOutput(out);
-						event.setCost(cost);
-					}
-				}
-			}
-		}
-	}
+    }
 
 	@PlayEvent
 	public void onAnvilUse(ZAnvilRepair event) {
 		ItemStack output = event.getOutput();
 		ItemStack right = event.getRight();
 
-		if(curseGear && (right.is(ancient_tome) || event.getLeft().is(ancient_tome))) {
-			event.getOutput().enchant(curses.get(event.getEntity().level().random.nextInt(curses.size())), 1);
-		}
+        if (!(event.getEntity() instanceof ServerPlayer serverPlayer)) return;
 
-		if(isOverlevel(output) && (right.getItem() == Items.ENCHANTED_BOOK || right.getItem() == ancient_tome) && event.getEntity() instanceof ServerPlayer sp)
-			overlevelTrigger.trigger(sp);
+        if (curseGear && (right.is(ancient_tome) || event.getLeft().is(ancient_tome))) {
+            Level level = serverPlayer.level();
+            Optional<HolderSet.Named<Enchantment>> curses = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getTag(EnchantmentTags.CURSE);
+            if (curses.isPresent()) {
+                Holder<Enchantment> curse = curses.get().get(level.random.nextInt(curses.get().size()));
+                event.getOutput().enchant(curse, 1);
+            }
+        }
+
+		if (isOverlevel(output) && (right.getItem() == Items.ENCHANTED_BOOK || right.getItem() == ancient_tome))
+            overlevelTrigger.trigger(serverPlayer);
 	}
 
 	@PlayEvent
@@ -324,9 +333,10 @@ public class AncientTomesModule extends ZetaModule {
 			Player player = event.getPlayer();
 			ItemStack stack = player.getMainHandItem();
 			BlockState state = event.getState();
+			Holder<Enchantment> efficiency = event.getPlayer().level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY);
 
 			if(state.is(Blocks.DEEPSLATE)
-					&& EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_EFFICIENCY, stack) >= 6
+					&& EnchantmentHelper.getTagEnchantmentLevel(efficiency, stack) >= 6
 					&& event.getOriginalSpeed() >= 45F
 					&& (!deepslateTweakNeedsHaste2 || playerHasHaste2(player))) {
 
@@ -344,113 +354,68 @@ public class AncientTomesModule extends ZetaModule {
 	}
 
 	private static boolean isOverlevel(ItemStack stack) {
-		Map<Enchantment, Integer> enchants = EnchantmentHelper.getEnchantments(stack);
-		for(Map.Entry<Enchantment, Integer> entry : enchants.entrySet()) {
-			Enchantment enchantment = entry.getKey();
-			if(enchantment == null)
-				continue;
+		if (stack.has(DataComponents.STORED_ENCHANTMENTS)) {
+			ItemEnchantments enchantments = stack.get(DataComponents.STORED_ENCHANTMENTS);
+			for (Holder<Enchantment> enchant : enchantments.keySet()) {
+				if (enchant == null)
+					continue;
 
-			int level = entry.getValue();
-			if(level > enchantment.getMaxLevel()) {
-				return true;
+				int level = enchantments.getLevel(enchant);
+				if (level > enchant.value().getMaxLevel()) {
+					return true;
+				}
 			}
 		}
 
 		return false;
 	}
 
-	private static final ResourceLocation OVERLEVEL_COLOR_HANDLER = new ResourceLocation(Quark.MOD_ID, "overlevel_rune");
-
-	@PlayEvent
-	public void attachRuneCapability(ZAttachCapabilities.ItemStackCaps event) {
-		if(event.getObject().getItem() == Items.ENCHANTED_BOOK) {
-			event.addCapability(OVERLEVEL_COLOR_HANDLER, QuarkCapabilities.RUNE_COLOR, stack -> {
-				if(overleveledBooksGlowRainbow && isOverlevel(stack))
-					return RuneColor.RAINBOW;
-				else
-					return null;
-			});
-		}
-	}
-
 	public static Rarity shiftRarity(ItemStack itemStack, Rarity returnValue) {
 		return Quark.ZETA.modules.isEnabled(AncientTomesModule.class) && overleveledBooksGlowRainbow &&
 				itemStack.getItem() == Items.ENCHANTED_BOOK && isOverlevel(itemStack) ? Rarity.EPIC : returnValue;
-
 	}
+
+    public static RuneColor shiftRuneColor(ItemStack itemStack) {
+        if(itemStack.getItem() == Items.ENCHANTED_BOOK && overleveledBooksGlowRainbow && isOverlevel(itemStack))
+            return RuneColor.RAINBOW;
+        return null;
+    }
 
 	private static List<String> generateDefaultEnchantmentList() {
-		Enchantment[] enchants = new Enchantment[] {
-				Enchantments.FALL_PROTECTION,
-				Enchantments.THORNS,
-				Enchantments.SHARPNESS,
-				Enchantments.SMITE,
-				Enchantments.BANE_OF_ARTHROPODS,
-				Enchantments.KNOCKBACK,
-				Enchantments.FIRE_ASPECT,
-				Enchantments.MOB_LOOTING,
-				Enchantments.SWEEPING_EDGE,
-				Enchantments.BLOCK_EFFICIENCY,
-				Enchantments.UNBREAKING,
-				Enchantments.BLOCK_FORTUNE,
-				Enchantments.POWER_ARROWS,
-				Enchantments.PUNCH_ARROWS,
-				Enchantments.FISHING_LUCK,
-				Enchantments.FISHING_SPEED,
-				Enchantments.LOYALTY,
-				Enchantments.RIPTIDE,
-				Enchantments.IMPALING,
-				Enchantments.PIERCING
-		};
-
-		List<String> strings = new ArrayList<>();
-		for(Enchantment e : enchants) {
-			ResourceLocation regname = BuiltInRegistries.ENCHANTMENT.getKey(e);
-			if(e != null && regname != null)
-				strings.add(regname.toString());
-		}
-
-		return strings;
+        return Stream.of(
+                Enchantments.FEATHER_FALLING,
+                Enchantments.THORNS,
+                Enchantments.SHARPNESS,
+                Enchantments.SMITE,
+                Enchantments.BANE_OF_ARTHROPODS,
+                Enchantments.KNOCKBACK,
+                Enchantments.FIRE_ASPECT,
+                Enchantments.LOOTING,
+                Enchantments.SWEEPING_EDGE,
+                Enchantments.EFFICIENCY,
+                Enchantments.UNBREAKING,
+                Enchantments.FORTUNE,
+                Enchantments.POWER,
+                Enchantments.PUNCH,
+                Enchantments.LUCK_OF_THE_SEA,
+                Enchantments.LURE,
+                Enchantments.LOYALTY,
+                Enchantments.RIPTIDE,
+                Enchantments.IMPALING,
+                Enchantments.PIERCING,
+                Enchantments.DENSITY,
+                Enchantments.BREACH,
+                Enchantments.WIND_BURST
+        ).map(resourceKey -> resourceKey.location().toString()).toList();
 	}
 
-	private void setupEnchantList() {
-		initializeEnchantmentList(enchantNames, validEnchants);
-		if(sanityCheck)
-			validEnchants.removeIf((ench) -> ench.getMaxLevel() == 1);
-	}
-	
-	public static void initializeEnchantmentList(Iterable<String> enchantNames, List<Enchantment> enchants) {
-		enchants.clear();
-		for(String s : enchantNames) {
-			Enchantment enchant = BuiltInRegistries.ENCHANTMENT.get(new ResourceLocation(s));
-			if(enchant != null && !EnchantmentsBegoneModule.shouldBegone(enchant))
-				enchants.add(enchant);
-		}
-	}
+	public static Holder<Enchantment> getTomeEnchantment(ItemStack stack) {
+        if (stack.getItem() != ancient_tome) return null;
+		ItemEnchantments enchantments = stack.get(QuarkDataComponents.TOME_ENCHANTMENTS);
 
-	private final List<Enchantment> curses = new ArrayList<>();
-
-	public void setupCursesList() {
-		for(var e : BuiltInRegistries.ENCHANTMENT) {
-			if(e.isCurse())
-				curses.add(e);
-		}
-	}
-
-	public static Enchantment getTomeEnchantment(ItemStack stack) {
-		if(stack.getItem() != ancient_tome)
-			return null;
-
-		ListTag list = EnchantedBookItem.getEnchantments(stack);
-
-		for(int i = 0; i < list.size(); ++i) {
-			CompoundTag nbt = list.getCompound(i);
-			Enchantment enchant = BuiltInRegistries.ENCHANTMENT.get(ResourceLocation.tryParse(nbt.getString("id")));
-			if(enchant != null)
-				return enchant;
-		}
-
-		return null;
+        if (enchantments == null) return null;
+        Optional<Holder<Enchantment>> result = enchantments.keySet().stream().findFirst();
+        return result.orElse(null);
 	}
 
 	private static boolean isAncientTomeOffer(MerchantOffer offer) {
@@ -470,15 +435,15 @@ public class AncientTomesModule extends ZetaModule {
 	}
 
 	private static void moveFromInventoryToPaymentSlot(MerchantMenu menu, MerchantContainer container, MerchantOffer offer, int tradeSlot, ItemStack targetStack) {
-		menu.moveFromInventoryToPaymentSlot(tradeSlot, targetStack);
+		((AccessorMerchantMenu)menu).invokeMoveFromInventoryToPaymentSlot(tradeSlot, new ItemCost(targetStack.getItemHolder(), targetStack.getCount(), DataComponentPredicate.allOf(targetStack.getComponents())));
 		// Do a second pass with a softer match severity, but don't put in books that are the same as the output
 		if(container.getItem(tradeSlot).isEmpty() && !targetStack.isEmpty()) {
 			for(int slot = 3; slot < 39; ++slot) {
 				ItemStack inSlot = menu.slots.get(slot).getItem();
 				ItemStack currentStack = container.getItem(tradeSlot);
 
-				if(!ItemStack.isSameItemSameTags(inSlot, offer.getResult()) &&
-						!inSlot.isEmpty() && (currentStack.isEmpty() ? offer.isRequiredItem(inSlot, targetStack) : ItemStack.isSameItemSameTags(targetStack, inSlot))) {
+				if(!ItemStack.isSameItemSameComponents(inSlot, offer.getResult()) &&
+						!inSlot.isEmpty() && (currentStack.isEmpty() ? offer.satisfiedBy(inSlot, targetStack) : net.minecraft.world.item.ItemStack.isSameItemSameComponents(targetStack, inSlot))) {
 					int currentCount = currentStack.isEmpty() ? 0 : currentStack.getCount();
 					int amountToTake = Math.min(targetStack.getMaxStackSize() - currentCount, inSlot.getCount());
 					ItemStack newStack = inSlot.copy();
@@ -494,23 +459,24 @@ public class AncientTomesModule extends ZetaModule {
 		}
 	}
 
-	public static boolean matchWildcardEnchantedBook(MerchantOffer offer, ItemStack comparing, ItemStack reference) {
+	public static boolean matchWildcardEnchantedBook(MerchantOffer offer, ItemStack playerOfferA, ItemStack playerOfferB) {
 		// Doesn't check if enabled, since this should apply to the trades that have already been generated regardless
-		if(isAncientTomeOffer(offer) && comparing.is(Items.ENCHANTED_BOOK) && reference.is(Items.ENCHANTED_BOOK)) {
-			Map<Enchantment, Integer> referenceEnchants = EnchantmentHelper.getEnchantments(reference);
-			if(referenceEnchants.size() == 1) {
-				Enchantment enchantment = referenceEnchants.keySet().iterator().next();
-				int level = referenceEnchants.get(enchantment);
+		if (isAncientTomeOffer(offer) && playerOfferA.is(ancient_tome) && playerOfferB.is(Items.ENCHANTED_BOOK)) {
+			ItemEnchantments merchantOfferEnchants = offer.getCostB().get(DataComponents.STORED_ENCHANTMENTS);
+			if (merchantOfferEnchants != null && merchantOfferEnchants.size() == 1) {
+				Holder<Enchantment> enchantment = merchantOfferEnchants.keySet().iterator().next();
+				int level = merchantOfferEnchants.getLevel(enchantment);
 
-				Map<Enchantment, Integer> comparingEnchants = EnchantmentHelper.getEnchantments(comparing);
-				for(var entry : comparingEnchants.entrySet()) {
-					if(entry.getKey() == enchantment && entry.getValue() >= level) {
-						return true;
-					}
-				}
+				ItemEnchantments comparingEnchants = playerOfferB.get(DataComponents.STORED_ENCHANTMENTS);
+                if (comparingEnchants != null) {
+                    for (var entry : comparingEnchants.entrySet()) {
+                        if (entry.getKey() == enchantment && entry.getIntValue() >= level) {
+                            return true;
+                        }
+                    }
+                }
 			}
 		}
-
 		return false;
 	}
 
@@ -518,14 +484,25 @@ public class AncientTomesModule extends ZetaModule {
 		@Nullable
 		@Override
 		public MerchantOffer getOffer(@NotNull Entity trader, @NotNull RandomSource random) {
-			if(validEnchants.isEmpty() || !enabled)
+			if(validEnchants.isEmpty() || !isEnabled())
 				return null;
-			Enchantment target = validEnchants.get(random.nextInt(validEnchants.size()));
+			Holder<Enchantment> target = validEnchants.get(random.nextInt(validEnchants.size()));
 
-			ItemStack anyTome = new ItemStack(ancient_tome);
-			ItemStack enchantedBook = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(target, target.getMaxLevel()));
+			ItemStack enchantedBook = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(target, target.value().getMaxLevel()));
 			ItemStack outputTome = AncientTomeItem.getEnchantedItemStack(target);
-			return new MerchantOffer(anyTome, enchantedBook, outputTome, 3, 3, 0.2F);
+			return new MerchantOffer(
+					new ItemCost(ancient_tome),
+					Optional.of(
+							new ItemCost(
+									enchantedBook.getItemHolder(),
+									1,
+									DataComponentPredicate.allOf(enchantedBook.getComponents()
+									))),
+					outputTome,
+					3,
+					3,
+					0.2F
+			);
 		}
 	}
 }

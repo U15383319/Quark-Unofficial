@@ -1,7 +1,6 @@
 package org.violetmoon.quark.content.experimental.module;
 
 import com.mojang.text2speech.Narrator;
-
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -15,13 +14,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-
+import net.neoforged.neoforge.client.settings.KeyConflictContext;
+import net.neoforged.neoforge.client.settings.KeyModifier;
 import org.violetmoon.quark.base.QuarkClient;
+import org.violetmoon.quark.catnip.animation.AnimationTickHolder;
 import org.violetmoon.zeta.client.event.load.ZKeyMapping;
 import org.violetmoon.zeta.client.event.play.ZInput;
 import org.violetmoon.zeta.event.bus.LoadEvent;
@@ -65,10 +67,12 @@ public class NarratorReadoutModule extends ZetaModule {
 			Minecraft mc = Minecraft.getInstance();
 			if(mc.screen != null) {
 				if(mouse)
-					return (keybind.matchesMouse(key));
+					return (keybind.matchesMouse(key) &&
+							(keybind.getKeyModifier() == KeyModifier.NONE || keybind.getKeyModifier().isActive(KeyConflictContext.GUI)));
 
 				else
-					return (keybind.matches(key, scancode));
+					return (keybind.matches(key, scancode) &&
+							(keybind.getKeyModifier() == KeyModifier.NONE || keybind.getKeyModifier().isActive(KeyConflictContext.GUI)));
 			} else
 				return keybind.isDown();
 		}
@@ -76,7 +80,7 @@ public class NarratorReadoutModule extends ZetaModule {
 		private void acceptInput(boolean down, boolean full) {
 			Minecraft mc = Minecraft.getInstance();
 
-			float curr = QuarkClient.ticker.total;
+			float curr = AnimationTickHolder.getTicks();
 			if(down && (curr - last) > 10) {
 				Narrator narrator = Narrator.getNarrator();
 				String readout = getReadout(mc, full);
@@ -101,7 +105,7 @@ public class NarratorReadoutModule extends ZetaModule {
 					BlockState state = mc.level.getBlockState(pos);
 
 					Item item = state.getBlock().asItem();
-					if(item != null) {
+					if(item != Items.AIR) {
 						sb.append(I18n.get("quark.readout.looking", item.getName(new ItemStack(item)).getString()));
 
 						if(full)
