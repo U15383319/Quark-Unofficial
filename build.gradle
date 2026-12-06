@@ -343,7 +343,9 @@ tasks.register('runProductionSmoke', net.fabricmc.loom.task.prod.ClientProductio
 		enableOddities(file('build/production-smoke'), project.findProperty('smokeOddities') != 'false')
 		skipOnboarding(file('build/production-smoke'))
 	}
-	programArgs.addAll('--quickPlaySingleplayer', 'smoke')
+	programArgs.addAll('--quickPlaySingleplayer', project.findProperty('smokeWorld') ?: 'smoke')
+	if(project.hasProperty('smokeWidth') && project.hasProperty('smokeHeight'))
+		programArgs.addAll('--width', project.property('smokeWidth').toString(), '--height', project.property('smokeHeight').toString())
 	jvmArgs.add('-Dquark.smoke=true')
 	jvmArgs.add("-Dquark.smoke.commands=${project.findProperty('smokeCommands') ?: ''}")
 }

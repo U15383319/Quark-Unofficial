@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 
 import org.violetmoon.quark.base.client.config.QButton;
+import org.violetmoon.quark.base.client.config.QuarkConfigHomeScreen;
 import org.violetmoon.quark.base.network.message.RequestEmoteMessage;
 import org.violetmoon.quark.base.network.message.SortInventoryMessage;
 import org.violetmoon.quark.catnip.net.base.PacketDistributor;
@@ -197,6 +198,10 @@ public class QuarkClientSmoke implements ClientModInitializer {
 				case "close" -> mc.setScreen(null);
 				case "open-title" -> {
 					mc.setScreen(new TitleScreen());
+					wait = 5;
+				}
+				case "open-config" -> {
+					mc.setScreen(new QuarkConfigHomeScreen(null));
 					wait = 5;
 				}
 				case "use" -> {

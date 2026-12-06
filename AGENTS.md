@@ -12,7 +12,7 @@ Quark-Unofficial 仓库是 Quark 模组的 Fabric 非官方移植版，发布名
 
 # 构建
 
-- Gradle 多项目：根项目为 Quark（`src/main` + `src/generated`），子项目 `:zeta` 为内置的 Zeta（`zeta/`），作为独立模组 Zeta Woven 单独发布（不打包进 Quark）。oddities 类别是 Quark 的一部分，默认关闭（上游需要 Quark Oddities 附加模组才启用，本移植改为配置开关）。Zeta Woven 的版本号是上游版本加 `.woven.N`（`gradle.properties` 中的 `zeta_version`），Quark 依赖的范围由 `zeta_version_range` 填入 `fabric.mod.json`；改动 Zeta 后发布时要递增 N，并按需调整范围。
+- Gradle 多项目：根项目为 Quark（`src/main` + `src/generated`），子项目 `:zeta` 为内置的 Zeta（`zeta/`），作为独立模组 Zeta Woven 单独发布（不打包进 Quark）。oddities 类别是 Quark 的一部分，默认关闭（上游需要 Quark Oddities 附加模组才启用，本移植改为配置开关）。Quark Woven 与 Zeta Woven 均采用纯 4 段 SemVer 加 MC 版本构建元数据（`4.1.490.N+1.21.1` / `1.1.41.N+1.21.1`，避免 `-` 触发 Fabric Loader 预发布语义），Quark 依赖的范围由 `zeta_version_range`（如 `>=1.1.41.1 <1.1.42`）填入 `fabric.mod.json`；改动 Zeta 后发布时要递增 N，并按需调整范围。
 - Java 21 + Fabric Loom（`net.fabricmc.fabric-loom-remap`），映射为 Mojang 官方映射 + Parchment `2024.11.17`（与上游 NeoForge 构建相同）。
 - 配置系统依赖 Forge Config API Port（21.1.x，从 Modrinth Maven 获取），使 Zeta 基于 `ModConfigSpec` 的 TOML 配置与 NeoForge 版完全一致。
 - 地下生物群系（微光林地）使用内嵌的 Biolith（`biolith-fabric`，对应上游内嵌的 `biolith-neoforge`，替代 1.20.1 的 TerraBlender 联动）。
