@@ -6,7 +6,7 @@ Quark-Unofficial 仓库是 Quark 模组的 Fabric 非官方移植版，发布名
 
 - Quark：原项目位于 `https://github.com/VazkiiMods/Quark`，使用 `master` 分支（NeoForge 1.21.1，`4.1-490`，提交 `c9f818fc00de9fd077adb008d5fdf3b13736687f`）。
 - Zeta：Quark 依赖的模块化框架，原项目位于 `https://github.com/VazkiiMods/Zeta`，使用 `main` 分支（NeoForge 1.21.1，`1.1-41`，提交 `569c38ef788f27b5b26e224eb35f8e59fdc7ee13`，包含对 `#88` `DeferredFeature` 空配置 NPE 的修复）。
-- 本机上游克隆的位置等本地信息记在 `CLAUDE.local.md` 中（已被 `.gitignore` 忽略，不提交）。
+- 本机上游克隆的位置、本地提交约定等信息记在 `AGENTS.local.md` 中（已被 `.gitignore` 忽略，不提交）。
 - 未修改的 1.21.1 上游源码保存在基线提交 `bbd55d8` 中，可用 `git show bbd55d8:<路径>` 或 `git diff bbd55d8 HEAD -- src/main src/generated zeta/src/main` 对照原始 NeoForge 代码（包括已删除的 `zetaimplforge`）。
 - 1.20.1 Fabric 移植的完整实现与参考代码保存在 `1.20.1-fabric` 分支，可用 `git show 1.20.1-fabric:<路径>` 查阅。
 

@@ -26,5 +26,5 @@ bin/
 *.DS_Store
 
 # local, machine-specific notes (paths to upstream clones etc.)
-CLAUDE.local.md
+AGENTS.local.md
 *.local.md
