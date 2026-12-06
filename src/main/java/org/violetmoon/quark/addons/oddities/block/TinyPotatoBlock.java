@@ -71,7 +71,8 @@ public class TinyPotatoBlock extends ZetaBlock implements SimpleWaterloggedBlock
 		super("tiny_potato", module,
 				OldMaterials.wool().strength(0.25F));
 		registerDefaultState(defaultBlockState()
-				.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+				.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH)
+				.setValue(WATERLOGGED, false));
 
 		if(module == null) //auto registration below this line
 			return;

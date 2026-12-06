@@ -4,8 +4,8 @@ Modrinth / CurseForge 项目页用的内容，每个模组一个文件夹：
 
 | 文件夹 | 模组 | jar |
 |---|---|---|
-| `zeta-woven/` | Zeta Woven（`zeta`） | `zeta/build/libs/ZetaWoven-1.20.1-<版本>.jar` |
-| `quark-woven/` | Quark Woven（`quark`） | `build/libs/QuarkWoven-1.20.1-<版本>.jar` |
+| `zeta-woven/` | Zeta Woven（`zeta`） | `zeta/build/libs/ZetaWoven-<版本>.jar`（如 `ZetaWoven-1.0.30.3+1.20.1.jar`） |
+| `quark-woven/` | Quark Woven（`quark`） | `build/libs/QuarkWoven-<版本>.jar`（如 `QuarkWoven-4.0.463.3+1.20.1.jar`） |
 
 每个文件夹里：`logo.png`（512×512 项目图标）、`summary.txt`（一句话简介，一行，100 字符以内）、`description.md`（项目页正文，Markdown，两个平台通用；保持简短，依赖用名字写，不放其他平台的链接）。
 
@@ -50,5 +50,5 @@ Modrinth / CurseForge 项目页用的内容，每个模组一个文件夹：
 
 ## 以后发布新版本
 
-- Quark Woven 的版本是 `4.0-463.woven.N`，Zeta Woven 的是 `<上游版本>.woven.N`（`gradle.properties`），每次发布递增 N；Zeta Woven 有改动时同时改 `zeta_version_range`。
+- Quark Woven 的版本是 `4.0.463.N+1.20.1`，Zeta Woven 的是 `1.0.30.N+1.20.1`（`gradle.properties`，纯 4 段 SemVer 加 MC 构建元数据，避免 `-` 触发 Fabric Loader 预发布语义），每次发布递增第 4 段 N；Zeta Woven 有改动时同时调整 `zeta_version_range`（如 `>=1.0.30.3 <1.0.31`）。
 - 页面上写到的版本号（`description.md` 里的 Quark/Zeta 上游版本、Fabric API 最低版本）和 `fabric.mod.json` 保持一致。

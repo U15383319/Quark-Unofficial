@@ -1,3 +1,11 @@
+Quark Woven 4.0.463.3+1.20.1, Zeta Woven 1.0.30.3+1.20.1
+
+* Switched mod versions to 4-segment SemVer with Minecraft version build metadata (`4.0.463.3+1.20.1` / `1.0.30.3+1.20.1`)
+  so Fabric Loader treats them as regular releases instead of SemVer prereleases (previously `4.0-463.woven.2` /
+  `1.0-30.woven.2`), and jar filenames now include `+1.20.1` directly (`QuarkWoven-4.0.463.3+1.20.1.jar`).
+  Note: when upgrading from `4.0-463.woven.2` / `1.0-30.woven.2`, update both Quark Woven and Zeta Woven together.
+* Fixed the Tiny Potato block's default state being waterlogged when placed via `/setblock` or structures.
+
 Quark Woven 4.0-463.woven.2, Zeta Woven 1.0-30.woven.2
 
 * The Oddities content (backpacks, crates, pipes, magnets, matrix enchanting, totem of holding, tiny potato) is now part
