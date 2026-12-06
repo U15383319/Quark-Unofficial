@@ -9,6 +9,7 @@ import org.violetmoon.zeta.event.play.entity.ZEntityMobGriefing;
 import org.violetmoon.zeta.event.play.entity.ZEntityTeleport;
 import org.violetmoon.zeta.event.play.entity.living.ZAnimalTame;
 import org.violetmoon.zeta.event.play.entity.living.ZBabyEntitySpawn;
+import org.violetmoon.zeta.event.play.entity.living.ZEquipmentChange;
 import org.violetmoon.zeta.event.play.entity.living.ZLivingChangeTarget;
 import org.violetmoon.zeta.event.play.entity.living.ZLivingConversion;
 import org.violetmoon.zeta.event.play.entity.living.ZLivingDeath;
@@ -21,7 +22,12 @@ import org.violetmoon.zetaimplfabric.event.FabricZEvent;
 import org.violetmoon.zetaimplfabric.event.FabricZetaEvents;
 
 import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import com.mojang.datafixers.util.Either;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
@@ -51,12 +57,15 @@ public final class FabricZEntityEvents {
 
 			SleepingLocationCheck event = new SleepingLocationCheck(entity, sleepingPos);
 			FabricZetaEvents.firePlay(event, ZSleepingLocationCheck.class);
-			return switch(event.getResult()) {
+			return switch(event.getZResult()) {
 				case ALLOW -> InteractionResult.SUCCESS;
 				case DENY -> InteractionResult.FAIL;
 				default -> InteractionResult.PASS;
 			};
 		});
+
+		ServerEntityEvents.EQUIPMENT_CHANGE.register((entity, slot, from, to) ->
+			FabricZetaEvents.firePlay(new EquipmentChange(entity, slot, from, to), ZEquipmentChange.class));
 	}
 
 	public static void fireLivingTick(LivingEntity entity) {
@@ -170,13 +179,9 @@ public final class FabricZEntityEvents {
 		if(!FabricZetaEvents.hasPlayListeners(ZEntityMobGriefing.class))
 			return gameRuleValue;
 
-		MobGriefing event = new MobGriefing(entity);
+		MobGriefing event = new MobGriefing(entity, gameRuleValue);
 		FabricZetaEvents.firePlay(event, ZEntityMobGriefing.class);
-		return switch(event.getResult()) {
-			case ALLOW -> true;
-			case DENY -> false;
-			default -> gameRuleValue;
-		};
+		return event.canGrief();
 	}
 
 	/**
@@ -197,7 +202,7 @@ public final class FabricZEntityEvents {
 		CheckSpawn event = new CheckSpawn(mob, level, x, y, z, spawner, type);
 		FabricZetaEvents.firePlay(event, ZMobSpawnEvent.CheckSpawn.class);
 		FabricZetaEvents.firePlay(event, ZMobSpawnEvent.CheckSpawn.Lowest.class);
-		return event.getResult();
+		return event.getZResult();
 	}
 
 	/// event classes ///
@@ -232,11 +237,6 @@ public final class FabricZEntityEvents {
 		@Override
 		public Collection<ItemEntity> getDrops() {
 			return drops;
-		}
-
-		@Override
-		public int getLootingLevel() {
-			return lootingLevel;
 		}
 
 		@Override
@@ -391,14 +391,26 @@ public final class FabricZEntityEvents {
 
 	public static class MobGriefing extends FabricZEvent implements ZEntityMobGriefing {
 		private final @Nullable Entity entity;
+		private boolean canGrief;
 
-		public MobGriefing(@Nullable Entity entity) {
+		public MobGriefing(@Nullable Entity entity, boolean defaultCanGrief) {
 			this.entity = entity;
+			this.canGrief = defaultCanGrief;
 		}
 
 		@Override
 		public @Nullable Entity getEntity() {
 			return entity;
+		}
+
+		@Override
+		public void setCanGrief(boolean canGrief) {
+			this.canGrief = canGrief;
+		}
+
+		@Override
+		public boolean canGrief() {
+			return canGrief;
 		}
 	}
 
@@ -492,8 +504,8 @@ public final class FabricZEntityEvents {
 		}
 
 		@Override
-		public @Nullable BaseSpawner getSpawner() {
-			return spawner;
+		public @Nullable Either<BlockEntity, Entity> getSpawner() {
+			return null;
 		}
 
 		@Override
@@ -501,6 +513,8 @@ public final class FabricZEntityEvents {
 			return type;
 		}
 	}
+
+	public record EquipmentChange(LivingEntity getEntity, EquipmentSlot getSlot, ItemStack getFrom, ItemStack getTo) implements ZEquipmentChange { }
 
 	public static class SleepingLocationCheck extends FabricZEvent implements ZSleepingLocationCheck {
 		private final LivingEntity entity;

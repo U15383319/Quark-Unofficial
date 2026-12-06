@@ -6,8 +6,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 import org.violetmoon.zeta.client.config.screen.ZetaConfigHomeScreen;
-import org.violetmoon.zetaimplforge.mod.ZetaModClientForge;
-import org.violetmoon.zetaimplforge.mod.ZetaModClientProxy;
+import org.violetmoon.zetaimplfabric.mod.ZetaModFabricClient;
 
 import java.io.File;
 
@@ -15,7 +14,7 @@ public class ZButton extends Button {
     private boolean showBubble;
 
     public ZButton(int x, int y) {
-        super(Button.builder(Component.literal("z"), ZButton::click).size(20, 20).pos(x, y));
+        super(x, y, 20, 20, Component.literal("z"), ZButton::click, DEFAULT_NARRATION);
     }
 
     @Override
@@ -33,7 +32,7 @@ public class ZButton extends Button {
     }
 
     public static void click(Button b) {
-        Minecraft.getInstance().setScreen(new ZetaConfigHomeScreen(ZetaModClientForge.ZETA_CLIENT,Minecraft.getInstance().screen));
+        Minecraft.getInstance().setScreen(new ZetaConfigHomeScreen(ZetaModFabricClient.ZETA_CLIENT, Minecraft.getInstance().screen));
     }
 
     private record Celebration(int day, int month, int len, int tier, String name) {

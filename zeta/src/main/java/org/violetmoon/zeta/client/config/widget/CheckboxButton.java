@@ -21,7 +21,7 @@ public class CheckboxButton extends Button {
 	private final ChangeSet changes;
 
 	public CheckboxButton(ResourceLocation iconsTexture, int x, int y, ChangeSet changes, ValueDefinition<Boolean> value) {
-		super(new Button.Builder(Component.literal(""), Button::onPress).pos(x, y).size(20, 20));
+		super(x, y, 20, 20, Component.literal(""), Button::onPress, DEFAULT_NARRATION);
 		this.iconsTexture = iconsTexture;
 		this.value = value;
 		this.changes = changes;

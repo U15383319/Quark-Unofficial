@@ -6,9 +6,9 @@ import org.violetmoon.zeta.Zeta;
 import org.violetmoon.zeta.event.load.ZConfigChanged;
 import org.violetmoon.zeta.util.ZetaSide;
 
-import fuzs.forgeconfigapiport.api.config.v2.ModConfigEvents;
+import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.NeoForgeModConfigEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.minecraftforge.fml.config.ModConfig;
+import net.neoforged.fml.config.ModConfig;
 
 /**
  * Port of zetaimplforge's ConfigEventDispatcher. Same state machine; see that class (commit 3f060db) for the long story.
@@ -31,7 +31,7 @@ public class ConfigEventDispatcher {
 	public ConfigEventDispatcher(Zeta z) {
 		this.z = z;
 
-		ModConfigEvents.reloading(z.modid).register(this::modConfigReloading);
+		NeoForgeModConfigEvents.reloading(z.modid).register(this::modConfigReloading);
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> serverAboutToStart());
 	}
 

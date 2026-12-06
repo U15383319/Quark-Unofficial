@@ -76,7 +76,7 @@ public class ItemHandlerStorage implements SlottedStorage<ItemVariant> {
 		@Override
 		public long insert(ItemVariant resource, long maxAmount, TransactionContext transaction) {
 			StoragePreconditions.notBlankNotNegative(resource, maxAmount);
-			int amount = (int) Math.min(maxAmount, resource.getItem().getMaxStackSize());
+			int amount = (int) Math.min(maxAmount, resource.getItem().getDefaultMaxStackSize());
 			ItemStack toInsert = resource.toStack(amount);
 			ItemStack remainder = handler.insertItem(index, toInsert, true);
 			int inserted = amount - remainder.getCount();

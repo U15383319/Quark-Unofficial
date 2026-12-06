@@ -21,7 +21,7 @@ import org.violetmoon.zeta.event.play.loading.ZLootTableLoad;
 import org.violetmoon.zeta.event.play.loading.ZVillagerTrades;
 import org.violetmoon.zeta.event.play.loading.ZWandererTrades;
 import org.violetmoon.zeta.item.ext.IZetaItemExtensions;
-import org.violetmoon.zeta.util.ToolAction;
+import org.violetmoon.zeta.util.ItemAbility;
 import org.violetmoon.zetaimplfabric.event.FabricZEvent;
 import org.violetmoon.zetaimplfabric.event.FabricZetaEvents;
 
@@ -31,7 +31,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.fabricmc.fabric.api.loot.v2.LootTableEvents;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -86,11 +86,11 @@ public final class FabricZWorldEvents {
 			}
 		}, ZTagsUpdated.class));
 
-		// Forge LootTableLoadEvent
-		LootTableEvents.REPLACE.register((resourceManager, lootManager, id, original, source) -> {
-			LootTableLoad event = new LootTableLoad(id, original);
+		// NeoForge LootTableLoadEvent
+		LootTableEvents.REPLACE.register((key, original, source, registries) -> {
+			LootTableLoad event = new LootTableLoad(key.location(), original);
 			FabricZetaEvents.firePlay(event, ZLootTableLoad.class);
-			if(event.isCanceled())
+			if (event.isCanceled())
 				return LootTable.EMPTY;
 			return event.table != original ? event.table : null;
 		});
@@ -116,7 +116,7 @@ public final class FabricZWorldEvents {
 	 * @param proposed the state vanilla would produce, or null
 	 * @return the final state, or null if the tool does nothing
 	 */
-	public static @Nullable BlockState fireToolModification(LevelAccessor level, BlockPos pos, BlockState state, ToolAction action, @Nullable BlockState proposed) {
+	public static @Nullable BlockState fireToolModification(LevelAccessor level, BlockPos pos, BlockState state, ItemAbility action, @Nullable BlockState proposed) {
 		ToolModification event = new ToolModification(level, pos, state, action, proposed);
 		FabricZetaEvents.firePlay(event, ZBlock.BlockToolModification.class);
 		return event.finalState;
@@ -270,10 +270,10 @@ public final class FabricZWorldEvents {
 		private final LevelAccessor level;
 		private final BlockPos pos;
 		private final BlockState state;
-		private final ToolAction action;
+		private final ItemAbility action;
 		private @Nullable BlockState finalState;
 
-		public ToolModification(LevelAccessor level, BlockPos pos, BlockState state, ToolAction action, @Nullable BlockState proposed) {
+		public ToolModification(LevelAccessor level, BlockPos pos, BlockState state, ItemAbility action, @Nullable BlockState proposed) {
 			this.level = level;
 			this.pos = pos;
 			this.state = state;
@@ -297,7 +297,7 @@ public final class FabricZWorldEvents {
 		}
 
 		@Override
-		public ToolAction getToolAction() {
+		public ItemAbility getItemAbility() {
 			return action;
 		}
 
@@ -308,16 +308,28 @@ public final class FabricZWorldEvents {
 	}
 
 	public static class Bonemeal extends FabricZEvent implements ZBonemeal {
+		private final @Nullable Player player;
 		private final Level level;
 		private final BlockPos pos;
 		private final BlockState state;
 		private final ItemStack stack;
+		private boolean successful = false;
 
 		public Bonemeal(Level level, BlockPos pos, BlockState state, ItemStack stack) {
+			this(null, level, pos, state, stack);
+		}
+
+		public Bonemeal(@Nullable Player player, Level level, BlockPos pos, BlockState state, ItemStack stack) {
+			this.player = player;
 			this.level = level;
 			this.pos = pos;
 			this.state = state;
 			this.stack = stack;
+		}
+
+		@Override
+		public @Nullable Player getPlayer() {
+			return player;
 		}
 
 		@Override
@@ -338,6 +350,21 @@ public final class FabricZWorldEvents {
 		@Override
 		public ItemStack getStack() {
 			return stack;
+		}
+
+		@Override
+		public boolean isValidBonemealTarget() {
+			return state.getBlock() instanceof net.minecraft.world.level.block.BonemealableBlock;
+		}
+
+		@Override
+		public void setSuccessful(boolean success) {
+			this.successful = success;
+		}
+
+		@Override
+		public boolean isSuccessful() {
+			return successful;
 		}
 	}
 

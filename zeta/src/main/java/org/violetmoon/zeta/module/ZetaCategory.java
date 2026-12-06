@@ -19,21 +19,35 @@ public class ZetaCategory {
 	public final String name;
 	public final Supplier<ItemStack> icon;
 	public final @Nullable String requiredMod;
+	public final boolean enabledByDefault;
 	private final boolean isRequiredModLoaded;
 
-	public ZetaCategory(String name, Supplier<ItemStack> icon, @Nullable String requiredMod) {
+	public ZetaCategory(String name, Supplier<ItemStack> icon, @Nullable String requiredMod, boolean enabledByDefault) {
 		this.name = name;
 		this.icon = icon;
 		this.requiredMod = requiredMod;
+		this.enabledByDefault = enabledByDefault;
 		this.isRequiredModLoaded = requiredMod == null || ZetaMod.ZETA.isModLoaded(requiredMod);
 	}
 
+	public ZetaCategory(String name, Supplier<ItemStack> icon, @Nullable String requiredMod) {
+		this(name, icon, requiredMod, true);
+	}
+
+	public ZetaCategory(String name, Item icon, @Nullable String requiredMod, boolean enabledByDefault) {
+		this(name, () -> new ItemStack(icon), requiredMod, enabledByDefault);
+	}
+
 	public ZetaCategory(String name, Item icon, @Nullable String requiredMod) {
-		this(name, () -> new ItemStack(icon), requiredMod);
+		this(name, () -> new ItemStack(icon), requiredMod, true);
+	}
+
+	public ZetaCategory(String name, Item icon, boolean enabledByDefault) {
+		this(name, icon, null, enabledByDefault);
 	}
 
 	public ZetaCategory(String name, Item icon) {
-		this(name, icon, null);
+		this(name, icon, null, true);
 	}
 
 	public static ZetaCategory unknownCategory(String id) {

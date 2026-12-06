@@ -151,7 +151,8 @@ public class RecipeCrawlHandler {
 				ItemStack remaining;
 
 				try {
-					remaining = inStack.getCraftingRemainingItem();
+					Item remItem = inStack.getItem().getCraftingRemainingItem();
+					remaining = remItem != null ? new ItemStack(remItem) : ItemStack.EMPTY;
 				} catch(Exception e) {
 					ZetaMod.LOGGER.error("Item {} threw an exception from IForgeItemStack#getCraftingRemainingItem!! This is very broken, report to the author of that mod", inStack.getItem(), e);
 					continue;

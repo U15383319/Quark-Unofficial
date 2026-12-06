@@ -2,6 +2,7 @@ package org.violetmoon.zeta.item.handler;
 
 import org.jetbrains.annotations.NotNull;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -131,14 +132,13 @@ public class ItemStackHandler implements IItemHandlerModifiable {
 		return true;
 	}
 
-	public CompoundTag serializeNBT() {
+	public CompoundTag serializeNBT(HolderLookup.Provider provider) {
 		ListTag nbtTagList = new ListTag();
-		for(int i = 0; i < stacks.size(); i++) {
-			if(!stacks.get(i).isEmpty()) {
+		for (int i = 0; i < stacks.size(); i++) {
+			if (!stacks.get(i).isEmpty()) {
 				CompoundTag itemTag = new CompoundTag();
 				itemTag.putInt("Slot", i);
-				stacks.get(i).save(itemTag);
-				nbtTagList.add(itemTag);
+				nbtTagList.add(stacks.get(i).save(provider, itemTag));
 			}
 		}
 		CompoundTag nbt = new CompoundTag();
@@ -147,15 +147,15 @@ public class ItemStackHandler implements IItemHandlerModifiable {
 		return nbt;
 	}
 
-	public void deserializeNBT(CompoundTag nbt) {
+	public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
 		setSize(nbt.contains("Size", Tag.TAG_INT) ? nbt.getInt("Size") : stacks.size());
 		ListTag tagList = nbt.getList("Items", Tag.TAG_COMPOUND);
-		for(int i = 0; i < tagList.size(); i++) {
+		for (int i = 0; i < tagList.size(); i++) {
 			CompoundTag itemTags = tagList.getCompound(i);
 			int slot = itemTags.getInt("Slot");
 
-			if(slot >= 0 && slot < stacks.size())
-				stacks.set(slot, ItemStack.of(itemTags));
+			if (slot >= 0 && slot < stacks.size())
+				stacks.set(slot, ItemStack.parseOptional(provider, itemTags));
 		}
 		onLoad();
 	}

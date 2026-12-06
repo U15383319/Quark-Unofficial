@@ -39,14 +39,14 @@ public abstract class MouseHandlerMixin {
 		return handled;
 	}
 
-	// Forge ScreenEvent.MouseScrolled.Pre/Post
-	@WrapOperation(method = "onScroll", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;mouseScrolled(DDD)Z"))
-	private boolean zeta$screenMouseScrolled(Screen screen, double x, double y, double delta, Operation<Boolean> original) {
-		if(FabricZClientEvents.fireMouseScrollPre(screen, delta))
+	// NeoForge ScreenEvent.MouseScrolled.Pre/Post
+	@WrapOperation(method = "onScroll", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;mouseScrolled(DDDD)Z"))
+	private boolean zeta$screenMouseScrolled(Screen screen, double x, double y, double deltaX, double deltaY, Operation<Boolean> original) {
+		if(FabricZClientEvents.fireMouseScrollPre(screen, deltaX, deltaY))
 			return true;
-		boolean handled = original.call(screen, x, y, delta);
+		boolean handled = original.call(screen, x, y, deltaX, deltaY);
 		if(!handled)
-			handled = FabricZClientEvents.fireMouseScrollPost(screen, delta);
+			handled = FabricZClientEvents.fireMouseScrollPost(screen, deltaX, deltaY);
 		return handled;
 	}
 }

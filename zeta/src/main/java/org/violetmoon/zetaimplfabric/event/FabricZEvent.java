@@ -5,8 +5,7 @@ import org.violetmoon.zeta.event.bus.ZResult;
 import net.minecraft.world.InteractionResult;
 
 /**
- * Common state of Forge's Event: cancellation, result, and (for interaction events) the cancellation result.
- * Subclasses only declare the Zeta interfaces they implement; these methods satisfy Cancellable/Resultable.
+ * Common state of NeoForge's Event: cancellation, result, and (for interaction events) the cancellation result.
  */
 public abstract class FabricZEvent {
 
@@ -22,7 +21,11 @@ public abstract class FabricZEvent {
 		this.canceled = cancel;
 	}
 
-	public ZResult getResult() {
+	public boolean getResult() {
+		return result == ZResult.ALLOW;
+	}
+
+	public ZResult getZResult() {
 		return result;
 	}
 

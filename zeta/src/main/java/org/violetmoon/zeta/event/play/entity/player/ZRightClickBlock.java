@@ -1,6 +1,6 @@
 package org.violetmoon.zeta.event.play.entity.player;
 
-import net.neoforged.neoforge.common.util.TriState;
+import org.violetmoon.zeta.util.TriState;
 import org.violetmoon.zeta.event.bus.Cancellable;
 import org.violetmoon.zeta.event.bus.IZetaPlayEvent;
 import org.violetmoon.zeta.event.bus.helpers.PlayerGetter;

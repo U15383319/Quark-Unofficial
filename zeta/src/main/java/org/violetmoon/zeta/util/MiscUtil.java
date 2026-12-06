@@ -35,12 +35,11 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
-import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
+import org.violetmoon.zeta.item.handler.IItemHandler;
+import org.violetmoon.zeta.item.handler.InvWrapper;
+import org.violetmoon.zeta.item.handler.ItemHandlerHelper;
+import org.violetmoon.zeta.item.handler.ItemHandlers;
+import org.violetmoon.zeta.item.handler.SidedInvWrapper;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.LinkedHashSet;
@@ -177,14 +176,14 @@ public class MiscUtil {
 
 		if (level != null && blockPos != null && level.getBlockState(blockPos).getBlock() instanceof WorldlyContainerHolder holder) {
 			handler = new SidedInvWrapper(holder.getContainer(level.getBlockState(blockPos), level, blockPos), face);
-		} else if (tile != null && level instanceof Level level1) {
-			Optional<IItemHandler> optional = Optional.ofNullable(level1.getCapability(Capabilities.ItemHandler.BLOCK, tile.getBlockPos(), tile.getBlockState(), tile, face));
-			if (optional.isPresent()) {
-				handler = optional.orElse(new ItemStackHandler());
-			} else if (tile instanceof WorldlyContainer container) {
-				handler = new SidedInvWrapper(container, face);
-			} else if (tile instanceof Container container) {
-				handler = new InvWrapper(container);
+		} else if (tile != null) {
+			handler = ItemHandlers.get(tile, face).orElse(null);
+			if (handler == null) {
+				if (tile instanceof WorldlyContainer container) {
+					handler = new SidedInvWrapper(container, face);
+				} else if (tile instanceof Container container) {
+					handler = new InvWrapper(container);
+				}
 			}
 		}
 

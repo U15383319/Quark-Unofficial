@@ -30,14 +30,14 @@ public final class FabricZetaBiomeModifier {
 	private FabricZetaBiomeModifier() { }
 
 	public static void init() {
-		BiomeModifications.create(new ResourceLocation(ZetaMod.ZETA_ID, "biome_modifier"))
+		BiomeModifications.create(ResourceLocation.fromNamespaceAndPath(ZetaMod.ZETA_ID, "biome_modifier"))
 			.add(ModificationPhase.ADDITIONS, BiomeSelectors.all(), FabricZetaBiomeModifier::modify);
 	}
 
 	private static void modify(BiomeSelectionContext selection, BiomeModificationContext context) {
 		for(GenerationStep.Decoration step : GenerationStep.Decoration.values())
 			context.getGenerationSettings().addFeature(step, ResourceKey.create(Registries.PLACED_FEATURE,
-				new ResourceLocation(ZetaMod.ZETA_ID, "deferred_feature_" + step.name().toLowerCase(Locale.ROOT))));
+				ResourceLocation.fromNamespaceAndPath(ZetaMod.ZETA_ID, "deferred_feature_" + step.name().toLowerCase(Locale.ROOT))));
 
 		BiomeModificationContext.SpawnSettingsContext spawns = context.getSpawnSettings();
 		for(Zeta zeta : ZetaList.INSTANCE.getZetas()) {

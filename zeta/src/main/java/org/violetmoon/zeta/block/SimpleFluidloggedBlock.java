@@ -18,7 +18,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public interface SimpleFluidloggedBlock extends BucketPickup, LiquidBlockContainer {
 
@@ -60,7 +60,6 @@ public interface SimpleFluidloggedBlock extends BucketPickup, LiquidBlockContain
 		return Optional.empty(); // Irrelevant - using state variant below
 	}
 
-	@Override
 	default Optional<SoundEvent> getPickupSound(BlockState state) {
 		return fluidContained(state).getPickupSound();
 	}

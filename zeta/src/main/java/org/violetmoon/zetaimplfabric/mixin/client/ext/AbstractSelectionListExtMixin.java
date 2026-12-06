@@ -1,48 +1,26 @@
 package org.violetmoon.zetaimplfabric.mixin.client.ext;
 
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.violetmoon.zetaimplfabric.ext.client.IZetaSelectionListExtensions;
 
+import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.AbstractSelectionList;
+import net.minecraft.network.chat.Component;
 
 @Mixin(AbstractSelectionList.class)
-public abstract class AbstractSelectionListExtMixin implements IZetaSelectionListExtensions {
+public abstract class AbstractSelectionListExtMixin extends AbstractContainerWidget implements IZetaSelectionListExtensions {
 
-	@Shadow protected int x0;
-	@Shadow protected int x1;
-	@Shadow protected int y0;
-	@Shadow protected int y1;
-	@Shadow protected int width;
-	@Shadow protected int height;
-
-	@Override
-	public int getLeft() {
-		return x0;
+	protected AbstractSelectionListExtMixin(int x, int y, int width, int height, Component message) {
+		super(x, y, width, height, message);
 	}
 
 	@Override
-	public int getRight() {
-		return x1;
+	public int getLeft() {
+		return getX();
 	}
 
 	@Override
 	public int getTop() {
-		return y0;
-	}
-
-	@Override
-	public int getBottom() {
-		return y1;
-	}
-
-	@Override
-	public int getWidth() {
-		return width;
-	}
-
-	@Override
-	public int getHeight() {
-		return height;
+		return getY();
 	}
 }

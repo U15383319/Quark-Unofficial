@@ -31,7 +31,7 @@ class EmiGatherHints extends AbstractGatherHints {
 	protected void addInfo(ItemStack stack, Component text) {
 		ResourceLocation item = BuiltInRegistries.ITEM.getKey(stack.getItem());
 		// synthetic EMI recipe ids start with "/"
-		ResourceLocation id = new ResourceLocation(modId, "/info/" + item.getNamespace() + "/" + item.getPath() + "/" + count++);
+		ResourceLocation id = ResourceLocation.fromNamespaceAndPath(modId, "/info/" + item.getNamespace() + "/" + item.getPath() + "/" + count++);
 		registry.addRecipe(new EmiInfoRecipe(List.of(EmiStack.of(stack)), List.of(text), id));
 	}
 }

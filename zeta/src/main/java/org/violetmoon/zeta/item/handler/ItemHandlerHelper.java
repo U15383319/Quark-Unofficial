@@ -31,9 +31,9 @@ public final class ItemHandlerHelper {
 	}
 
 	public static boolean canItemStacksStack(@NotNull ItemStack a, @NotNull ItemStack b) {
-		if(a.isEmpty() || !ItemStack.isSameItem(a, b) || a.hasTag() != b.hasTag())
+		if (a.isEmpty() || !ItemStack.isSameItemSameComponents(a, b))
 			return false;
-		return !a.hasTag() || a.getTag().equals(b.getTag());
+		return true;
 	}
 
 	/**
@@ -42,7 +42,7 @@ public final class ItemHandlerHelper {
 	public static boolean canItemStacksStackRelaxed(@NotNull ItemStack a, @NotNull ItemStack b) {
 		if(a.isEmpty() || b.isEmpty() || a.getItem() != b.getItem() || !a.isStackable())
 			return false;
-		return ItemStack.isSameItemSameTags(a, b);
+		return ItemStack.isSameItemSameComponents(a, b);
 	}
 
 	@NotNull

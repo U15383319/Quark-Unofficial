@@ -13,7 +13,7 @@ public interface IZetaClientItemExtensions {
      * @return The BEWLR of the item, or if not implemented the default BEWLR.
      */
     default BlockEntityWithoutLevelRenderer getBEWLR() {
-        return Minecraft.getInstance().getItemRenderer().getBlockEntityRenderer();
+        return Minecraft.getInstance().getItemRenderer().blockEntityRenderer;
     }
 
     /**

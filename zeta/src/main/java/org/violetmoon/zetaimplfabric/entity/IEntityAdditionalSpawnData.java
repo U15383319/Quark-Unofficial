@@ -1,13 +1,14 @@
 package org.violetmoon.zetaimplfabric.entity;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 
 /**
- * Fabric stand-in for Forge's net.minecraftforge.entity.IEntityAdditionalSpawnData: extra data sent with the
- * entity's spawn packet. Entities return {@link ZetaSpawnData#getEntitySpawningPacket} from getAddEntityPacket.
+ * Fabric stand-in for NeoForge's net.neoforged.neoforge.entity.IEntityWithComplexSpawn: extra data sent with the
+ * entity's spawn packet. ServerEntityMixin appends a {@link ZetaSpawnData} payload right behind vanilla's
+ * ClientboundAddEntityPacket in the same bundle.
  */
 public interface IEntityAdditionalSpawnData {
-	void writeSpawnData(FriendlyByteBuf buffer);
+	void writeSpawnData(RegistryFriendlyByteBuf buffer);
 
-	void readSpawnData(FriendlyByteBuf additionalData);
+	void readSpawnData(RegistryFriendlyByteBuf additionalData);
 }

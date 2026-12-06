@@ -13,8 +13,8 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
-import net.neoforged.neoforge.common.ItemAbility;
-import net.neoforged.neoforge.common.util.TriState;
+import org.violetmoon.zeta.util.ItemAbility;
+import org.violetmoon.zeta.util.TriState;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -26,6 +26,10 @@ import java.util.Optional;
 public interface IZetaBlockExtensions {
 
 	IZetaBlockExtensions DEFAULT = new IZetaBlockExtensions() { };
+
+	static IZetaBlockExtensions get(BlockState state) {
+		return state.getBlock() instanceof IZetaBlockExtensions ext ? ext : DEFAULT;
+	}
 
 	default int getLightEmissionZeta(BlockState state, BlockGetter level, BlockPos pos) {
 		return state.getLightEmission();
@@ -102,10 +106,10 @@ public interface IZetaBlockExtensions {
 		//if (!itemStack.canPerformAction(toolAction)) //Forge extension, TODO when i make an IZetaItemExtensions
 		//	return null;
 		return switch(ability.toString()) {
-			case "axe_strip" -> AxeItem.getAxeStrippingState(state); //TODO forge extension
+			case "axe_strip" -> ((AxeItem) Items.IRON_AXE).getStripped(state).orElse(null);
 			case "axe_scrape" -> WeatheringCopper.getPrevious(state).orElse(null);
 			case "axe_wax_off" -> Optional.ofNullable(HoneycombItem.WAX_OFF_BY_BLOCK.get().get(state.getBlock())).map(block -> block.withPropertiesOf(state)).orElse(null);
-			case "shovel_flatten" -> ShovelItem.getShovelPathingState(state); //TODO forge extension
+			case "shovel_flatten" -> ShovelItem.FLATTENABLES.get(state.getBlock());
 			case "hoe_till" -> {
 				Block block = state.getBlock();
 				if (block == Blocks.ROOTED_DIRT) {

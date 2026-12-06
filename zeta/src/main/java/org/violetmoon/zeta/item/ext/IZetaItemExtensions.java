@@ -16,8 +16,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.LevelReader;
-import net.neoforged.neoforge.registries.datamaps.builtin.FurnaceFuel;
-import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
+import net.fabricmc.fabric.api.registry.FuelRegistry;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
@@ -61,7 +60,7 @@ public interface IZetaItemExtensions {
 	}
 
 	default int getEnchantmentLevelZeta(ItemStack stack, Holder<Enchantment> enchantment) {
-		ItemEnchantments itemenchantments = stack.getTagEnchantments();
+		ItemEnchantments itemenchantments = stack.getEnchantments();
 		return itemenchantments.getLevel(enchantment);
 	}
 
@@ -76,8 +75,8 @@ public interface IZetaItemExtensions {
 
 	// IItemExtension#getBurnTime is annotated as OverrideOnly for some reason, hardcode to be safe for now
 	default int getBurnTimeZeta(ItemStack stack, @Nullable RecipeType<?> recipeType) {
-		FurnaceFuel furnaceFuel = stack.getItem().builtInRegistryHolder().getData(NeoForgeDataMaps.FURNACE_FUELS);
-		return furnaceFuel == null ? 0 : furnaceFuel.burnTime();
+		Integer burnTime = FuelRegistry.INSTANCE.get(stack.getItem());
+		return burnTime == null ? 0 : burnTime;
 	}
 
 	default <T extends LivingEntity> int damageItemZeta(ItemStack stack, int amount, T entity, Consumer<Item> onBroken) {

@@ -11,9 +11,9 @@ import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.ItemCombinerMenu;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 /**
  * Forge AnvilMenu#createResult: no result when an enchanted book is applied to an item that refuses books
@@ -32,7 +32,7 @@ public abstract class AnvilMenuHookMixin extends ItemCombinerMenu {
 			return result;
 		ItemStack left = inputSlots.getItem(0);
 		ItemStack right = inputSlots.getItem(1);
-		boolean book = right.is(Items.ENCHANTED_BOOK) && !EnchantedBookItem.getEnchantments(right).isEmpty();
+		boolean book = right.is(Items.ENCHANTED_BOOK) && !EnchantmentHelper.getEnchantmentsForCrafting(right).isEmpty();
 		IZetaItemExtensions ext = book ? ZetaHooks.item(left, "isBookEnchantableZeta") : null;
 		return ext != null && !ext.isBookEnchantableZeta(left, right) ? ItemStack.EMPTY : result;
 	}

@@ -39,8 +39,10 @@ public class ConfigManager {
         this.cfm = new ConfigFlagManager(z);
         ZetaModuleManager modules = z.modules;
 
-        //all modules are enabled by default
-        enabledCategories.addAll(modules.getCategories());
+        // categories enabled by default
+        for (ZetaCategory category : modules.getCategories())
+            if (category.enabledByDefault)
+                enabledCategories.add(category);
 
         SectionDefinition.Builder rootConfigBuilder = new SectionDefinition.Builder().name("");
 
@@ -59,7 +61,7 @@ public class ConfigManager {
         rootConfigBuilder.addSubsection(categories -> {
             categories.name("categories");
             for (ZetaCategory category : modules.getInhabitedCategories())
-                categoryEnabledOptions.put(category, categories.addValue(b -> b.name(category.name).defaultValue(true)));
+                categoryEnabledOptions.put(category, categories.addValue(b -> b.name(category.name).defaultValue(category.enabledByDefault)));
         });
 
         // per-category options

@@ -1,10 +1,15 @@
 package org.violetmoon.zeta.config;
 
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 import org.violetmoon.zeta.Zeta;
 import org.violetmoon.zeta.event.bus.LoadEvent;
 import org.violetmoon.zeta.event.load.ZRegister;
 import org.violetmoon.zeta.module.ZetaModule;
+import org.violetmoon.zeta.recipe.FlagIngredient;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -18,26 +23,25 @@ public final class ConfigFlagManager {
 	private final Set<String> allFlags = new HashSet<>();
 	private final Map<String, Boolean> flags = new HashMap<>();
 
-	// public final FlagIngredient.Serializer flagIngredientSerializer = new FlagIngredient.Serializer(this);
+	public final FlagIngredient.Serializer flagIngredientSerializer;
 
 	public static final LootItemConditionType FLAG_CONDITION_TYPE = new LootItemConditionType(FlagLootCondition.CODEC);
 
 	public ConfigFlagManager(Zeta zeta) {
 		this.zeta = zeta;
+		this.flagIngredientSerializer = new FlagIngredient.Serializer(this, ResourceLocation.fromNamespaceAndPath(zeta.modid, "flag"));
 
 		zeta.loadBus.subscribe(this);
 	}
 
 	@LoadEvent
 	public void onRegister(ZRegister event) {
-		/*
-		CraftingExtensionsRegistry ext = event.getCraftingExtensionsRegistry();
-		//Note: These SHOULD be Quark-independent already, but hell if I know. Todo: Double check it.
-		ext.registerConditionSerializer(new FlagCondition.Serializer(this, ResourceLocation.fromNamespaceAndPath(zeta.modid, "flag")));
-		ext.registerConditionSerializer(new FlagCondition.Serializer(this, ResourceLocation.fromNamespaceAndPath(zeta.modid, "advancement_flag"), () -> ZetaGeneralConfig.enableModdedAdvancements));
-		Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, ResourceLocation.fromNamespaceAndPath(zeta.modid, "flag"), FLAG_CONDITION_TYPE);
-        */
-		// ext.registerIngredientSerializer(ResourceLocation.fromNamespaceAndPath(zeta.modid, "flag"), flagIngredientSerializer);
+		FlagCondition.registerModFlagConditions(zeta.modid);
+		ResourceLocation lootCondId = ResourceLocation.fromNamespaceAndPath(zeta.modid, "flag");
+		if (!BuiltInRegistries.LOOT_CONDITION_TYPE.containsKey(lootCondId)) {
+			Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, lootCondId, FLAG_CONDITION_TYPE);
+		}
+		CustomIngredientSerializer.register(flagIngredientSerializer);
 		SyncedFlagHandler.setupFlagManager(this);
 	}
 

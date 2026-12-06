@@ -15,14 +15,14 @@ import net.minecraft.world.level.Level;
 @Mixin(BoneMealItem.class)
 public abstract class BoneMealItemMixin {
 
-	// Forge BonemealEvent (ForgeEventFactory.onApplyBonemeal)
+	// NeoForge BonemealEvent
 	@Inject(method = "growCrop", at = @At("HEAD"), cancellable = true)
 	private static void zeta$bonemeal(ItemStack stack, Level level, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
 		FabricZWorldEvents.Bonemeal event = FabricZWorldEvents.fireBonemeal(level, pos, level.getBlockState(pos), stack);
-		if(event.isCanceled())
-			cir.setReturnValue(false);
-		else if(event.getResult() == ZResult.ALLOW) {
-			if(!level.isClientSide)
+		if (event.isCanceled())
+			cir.setReturnValue(event.isSuccessful());
+		else if (event.isSuccessful() || event.getZResult() == ZResult.ALLOW) {
+			if (!level.isClientSide)
 				stack.shrink(1);
 			cir.setReturnValue(true);
 		}

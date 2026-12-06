@@ -24,7 +24,7 @@ public final class ZetaTags {
 		public static final TagKey<Block> ORES_DIAMOND = tag("diamond_ores");
 
 		private static TagKey<Block> tag(String name) {
-			return TagKey.create(Registries.BLOCK, new ResourceLocation("c", name));
+			return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", name));
 		}
 	}
 
@@ -34,7 +34,7 @@ public final class ZetaTags {
 		public static final TagKey<Item> GEMS_LAPIS = tag("lapis"); // Fabric API
 
 		private static TagKey<Item> tag(String name) {
-			return TagKey.create(Registries.ITEM, new ResourceLocation("c", name));
+			return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", name));
 		}
 	}
 
@@ -46,7 +46,7 @@ public final class ZetaTags {
 		public static final TagKey<Biome> IS_VOID = tag("void"); // Fabric API
 
 		private static TagKey<Biome> tag(String name) {
-			return TagKey.create(Registries.BIOME, new ResourceLocation("c", name));
+			return TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("c", name));
 		}
 	}
 }

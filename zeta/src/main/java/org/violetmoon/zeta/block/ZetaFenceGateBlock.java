@@ -20,17 +20,17 @@ public class ZetaFenceGateBlock extends FenceGateBlock implements IZetaBlock {
 	private BooleanSupplier enabledSupplier = BooleanSuppliers.TRUE;
 
 	public ZetaFenceGateBlock(String regname, @Nullable ZetaModule module, WoodType woodType, Properties properties) {
-		this(regname, module, woodType.fenceGateOpen(), woodType.fenceGateClose(), properties);
-	}
-
-	public ZetaFenceGateBlock(String regname, @Nullable ZetaModule module, SoundEvent open, SoundEvent close, Properties properties) {
-		super(properties, open, close);
+		super(woodType, properties);
 		this.module = module;
 
 		if(module == null) //auto registration below this line
 			return;
 
 		module.zeta().registry.registerBlock(this, regname, true);
+	}
+
+	public ZetaFenceGateBlock(String regname, @Nullable ZetaModule module, SoundEvent open, SoundEvent close, Properties properties) {
+		this(regname, module, WoodType.OAK, properties);
 	}
 
 	@Override

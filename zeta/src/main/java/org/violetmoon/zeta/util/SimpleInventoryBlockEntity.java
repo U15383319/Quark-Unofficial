@@ -22,10 +22,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.violetmoon.zeta.block.be.ZetaBlockEntity;
+import org.violetmoon.zeta.item.handler.IItemHandler;
+import org.violetmoon.zeta.item.handler.IItemHandlerProvider;
+import org.violetmoon.zeta.item.handler.SidedInvWrapper;
 
 // formerly from AutoRegLib
-public abstract class SimpleInventoryBlockEntity extends ZetaBlockEntity implements WorldlyContainer {
+public abstract class SimpleInventoryBlockEntity extends ZetaBlockEntity implements WorldlyContainer, IItemHandlerProvider {
 
 	protected NonNullList<ItemStack> inventorySlots = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
 
@@ -114,16 +118,10 @@ public abstract class SimpleInventoryBlockEntity extends ZetaBlockEntity impleme
 		return getLevel().getBlockEntity(getBlockPos()) == this && entityplayer.distanceToSqr(worldPosition.getX() + 0.5D, worldPosition.getY() + 0.5D, worldPosition.getZ() + 0.5D) <= 64;
 	}
 
-	/* TODO: Need to use ICapabilityProvider in registration (?)
-	@SuppressWarnings("unchecked")
 	@Override
-	public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> capability, Direction facing) {
-		if(capability == ForgeCapabilities.ITEM_HANDLER)
-			return (LazyOptional<T>)) LazyOptional.of(() -> new SidedInvWrapper(this, facing));
-
-		return LazyOptional.empty();
+	public @Nullable IItemHandler getItemHandler(@Nullable Direction facing) {
+		return new SidedInvWrapper(this, facing);
 	}
-	 */
 
 	@Override
 	public boolean canPlaceItem(int i, @NotNull ItemStack itemstack) {

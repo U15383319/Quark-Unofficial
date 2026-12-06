@@ -72,7 +72,6 @@ public class FabricZetaClient extends ZetaClient {
 		ARMOR_MODELS.put(item, modelGetter);
 	}
 
-	@Override
 	public @Nullable RegistryAccess hackilyGetCurrentClientLevelRegistryAccess() {
 		Minecraft mc = Minecraft.getInstance();
 		if(!mc.isSameThread()) {

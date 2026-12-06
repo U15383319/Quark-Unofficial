@@ -50,7 +50,7 @@ public interface IZetaBlockStateExtensions {
 		return IZetaBlockExtensions.get(zeta$self()).isScaffoldingZeta(zeta$self(), entity.level(), entity.blockPosition(), entity);
 	}
 
-	default @Nullable float[] getBeaconColorMultiplier(LevelReader level, BlockPos pos, BlockPos beaconPos) {
+	default @Nullable Integer getBeaconColorMultiplier(LevelReader level, BlockPos pos, BlockPos beaconPos) {
 		return IZetaBlockExtensions.get(zeta$self()).getBeaconColorMultiplierZeta(zeta$self(), level, pos, beaconPos);
 	}
 

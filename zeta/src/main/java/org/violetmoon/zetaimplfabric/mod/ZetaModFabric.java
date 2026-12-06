@@ -11,6 +11,7 @@ import org.violetmoon.zeta.world.EntitySpawnHandler;
 import org.violetmoon.zeta.world.WorldGenHandler;
 import org.violetmoon.zetaimplfabric.FabricZeta;
 import org.violetmoon.zetaimplfabric.entity.IZetaEntityExtensions;
+import org.violetmoon.zetaimplfabric.entity.ZetaSpawnData;
 import org.violetmoon.zetaimplfabric.event.play.FabricZEntityEvents;
 import org.violetmoon.zetaimplfabric.event.play.FabricZPlayerEvents;
 import org.violetmoon.zetaimplfabric.event.play.FabricZWorldEvents;
@@ -45,6 +46,7 @@ public class ZetaModFabric implements ModInitializer {
 		initialized = true;
 
 		ServerTracker.init();
+		ZetaSpawnData.init();
 		FabricZPlayerEvents.init();
 		FabricZEntityEvents.init();
 		FabricZWorldEvents.init();

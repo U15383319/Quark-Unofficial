@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.violetmoon.zeta.event.bus.Cancellable;
 import org.violetmoon.zeta.event.bus.IZetaPlayEvent;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public interface ZBonemeal extends IZetaPlayEvent, Cancellable {
 

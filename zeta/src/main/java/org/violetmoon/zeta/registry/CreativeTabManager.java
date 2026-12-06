@@ -3,17 +3,18 @@ package org.violetmoon.zeta.registry;
 import com.google.common.collect.LinkedHashMultimap;
 import com.google.common.collect.Multimap;
 import com.mojang.datafixers.util.Pair;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroupEntries;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import org.violetmoon.zeta.mod.ZetaMod;
 import org.violetmoon.zeta.module.IDisableable;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -80,9 +81,19 @@ public class CreativeTabManager {
         return additions.computeIfAbsent(tab, tabRk -> new CreativeTabAdditions());
     }
 
-    public static void buildContents(BuildCreativeModeTabContentsEvent event) {
+    private static boolean containsStack(List<ItemStack> stacks, ItemStack target) {
+        for (ItemStack s : stacks) {
+            if (ItemStack.isSameItemSameComponents(s, target))
+                return true;
+        }
+        return false;
+    }
+
+    public static void buildContents(CreativeModeTab tab, FabricItemGroupEntries event) {
         synchronized(MUTEX) {
-            ResourceKey<CreativeModeTab> tabKey = event.getTabKey();
+            ResourceKey<CreativeModeTab> tabKey = BuiltInRegistries.CREATIVE_MODE_TAB.getResourceKey(tab).orElse(null);
+            if (tabKey == null)
+                return;
 
             if (additions.containsKey(tabKey)) {
                 CreativeTabAdditions tabAdditions = additions.get(tabKey);
@@ -90,20 +101,6 @@ public class CreativeTabManager {
                 for (ItemLike item : tabAdditions.appendToEnd) {
                     acceptItem(event, item);
                 }
-
-                /*for (Map.Entry<ItemLike, List<ItemLike>> entry : tabAdditions.appendInFront.entrySet()) {
-                    ItemLike parent = entry.getKey();
-                    for (ItemLike item : entry.getValue()) {
-                        acceptItemAtParent(event, item, parent, false);
-                    }
-                }
-
-                for (Map.Entry<ItemLike, List<ItemLike>> entry : tabAdditions.appendBehind.entrySet()) {
-                    ItemLike parent = entry.getKey();
-                    for (ItemLike item : entry.getValue()) {
-                        acceptItemAtParent(event, item, parent, true);
-                    }
-                }*/
 
                 AtomicInteger firstTryIdiots = new AtomicInteger(0);
                 AtomicInteger inOnSecond = new AtomicInteger(0);
@@ -123,11 +120,12 @@ public class CreativeTabManager {
                 Multimap<ItemLike, Pair<Boolean, ItemLike>> round2 = LinkedHashMultimap.create();
 
                 additionsAtAllItems.forEach((parent, childPair) -> {
+                    List<ItemStack> display = event.getDisplayStacks();
                     if (!isItemEnabled(parent)) {
                         acceptItem(event, childPair.getSecond());
-                    } else if (!event.getParentEntries().contains(parent.asItem().getDefaultInstance())) {
+                    } else if (!containsStack(display, parent.asItem().getDefaultInstance())) {
                         round2.put(parent, childPair);
-                    } else if (event.getParentEntries().contains(childPair.getSecond().asItem().getDefaultInstance())) {
+                    } else if (containsStack(display, childPair.getSecond().asItem().getDefaultInstance())) {
                         ZetaMod.LOGGER.debug("DOUBLE JEOPARDY FOR " + childPair.getSecond().asItem().getDefaultInstance().getDisplayName().getString());
                         doubleJeopardy.getAndIncrement();
                     } else {
@@ -137,10 +135,11 @@ public class CreativeTabManager {
                 });
 
                 round2.forEach((parent, childPair) -> {
-                    if (event.getParentEntries().contains(childPair.getSecond().asItem().getDefaultInstance())) {
+                    List<ItemStack> display = event.getDisplayStacks();
+                    if (containsStack(display, childPair.getSecond().asItem().getDefaultInstance())) {
                         ZetaMod.LOGGER.debug("HOLY SHIT DAILY DOUBLE?!?! FOR " + childPair.getSecond().asItem().getDefaultInstance().getDisplayName().getString());
                         dailyDouble.getAndIncrement();
-                    } else if (event.getParentEntries().contains(parent.asItem().getDefaultInstance())) {
+                    } else if (containsStack(display, parent.asItem().getDefaultInstance())) {
                         acceptItemAtParent(event, childPair.getSecond(), parent, childPair.getFirst());
                         inOnSecond.getAndIncrement();
                     } else {
@@ -158,36 +157,33 @@ public class CreativeTabManager {
         return !(item instanceof IDisableable<?> id) || id.isEnabled();
     }
 
-    private static void acceptItem(BuildCreativeModeTabContentsEvent event, ItemLike item) {
+    private static void acceptItem(FabricItemGroupEntries event, ItemLike item) {
         if (!isItemEnabled(item)) return;
 
-        if(item instanceof CreativeTabManager.AppendsUniquely au)
+        if (item instanceof CreativeTabManager.AppendsUniquely au)
             event.acceptAll(au.appendItemsToCreativeTab(getRegistryAccessFromEventEvilly(event)));
         else
             event.accept(item, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
     }
 
-    private static void acceptItemAtParent(BuildCreativeModeTabContentsEvent event, ItemLike item, ItemLike parent, boolean behind) {
+    private static void acceptItemAtParent(FabricItemGroupEntries event, ItemLike item, ItemLike parent, boolean behind) {
         if (!isItemEnabled(item)) return;
 
         ItemStack parentStack = parent.asItem().getDefaultInstance();
 
-
-
-        if (item instanceof AppendsUniquely au)
-            for (ItemStack uniques : au.appendItemsToCreativeTab(getRegistryAccessFromEventEvilly(event))) {
-                if (behind) {
-                    event.insertBefore(parentStack, uniques, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-                } else {
-                    event.insertAfter(parentStack, uniques, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-                }
+        if (item instanceof AppendsUniquely au) {
+            List<ItemStack> uniques = au.appendItemsToCreativeTab(getRegistryAccessFromEventEvilly(event));
+            if (behind) {
+                event.addBefore(parentStack, uniques, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            } else {
+                event.addAfter(parentStack, uniques, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             }
-        else {
+        } else {
             ItemStack itemStack = item.asItem().getDefaultInstance();
             if (behind) {
-                event.insertBefore(parentStack, itemStack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+                event.addBefore(parentStack, List.of(itemStack), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             } else {
-                event.insertAfter(parentStack, itemStack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+                event.addAfter(parentStack, List.of(itemStack), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             }
         }
     }
@@ -212,9 +208,9 @@ public class CreativeTabManager {
     // Honestly, grabbing RegistryAccess from the event guaranteed would be nice, but you can't be 100% certain. After all, HolderLookup.Provider DOES have children other than RegistryAccess
     // Specific line is here: https://github.com/cc-tweaked/CC-Tweaked/blob/mc-1.21.x/projects/common/src/main/java/dan200/computercraft/shared/CommonHooks.java#L97
     // Yes thats why the RegistryAccess is called cecilia
-    private static RegistryAccess getRegistryAccessFromEventEvilly(BuildCreativeModeTabContentsEvent event) {
+    private static RegistryAccess getRegistryAccessFromEventEvilly(FabricItemGroupEntries event) {
         RegistryAccess cecilia;
-        if (event.getParameters().holders() instanceof RegistryAccess registryAccess) {
+        if (event.getContext().holders() instanceof RegistryAccess registryAccess) {
             cecilia = registryAccess;
         } else {
             cecilia = ZetaMod.ZETA.hackilyGetCurrentLevelRegistryAccess();

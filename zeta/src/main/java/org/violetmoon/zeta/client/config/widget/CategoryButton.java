@@ -14,7 +14,7 @@ public class CategoryButton extends Button {
 	private final Component text;
 
 	public CategoryButton(int x, int y, int w, int h, Component text, ItemStack icon, OnPress onClick) {
-		super(new Button.Builder(Component.literal(""), onClick).pos(x, y).size(w, h));
+		super(x, y, w, h, Component.literal(""), onClick, DEFAULT_NARRATION);
 		this.icon = icon;
 		this.text = text;
 	}

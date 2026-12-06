@@ -62,8 +62,11 @@ public final class ZetaPlantable {
 	 * Forge: IForgeBlock#canSustainPlant with its default (vanilla) behavior; Zeta blocks answer themselves.
 	 */
 	public static boolean canSustainPlant(BlockState ground, BlockGetter level, BlockPos pos, Direction facing, Block plant) {
-		if(ground.getBlock() instanceof IZetaBlockExtensions ext)
-			return ext.canSustainPlantZeta(ground, level, pos, facing, getPlantType(plant));
+		if (ground.getBlock() instanceof IZetaBlockExtensions ext) {
+			TriState tri = ext.canSustainPlantZeta(ground, level, pos, facing, plant.defaultBlockState());
+			if (!tri.isDefault())
+				return tri.isTrue();
+		}
 
 		if(plant == Blocks.CACTUS)
 			return ground.is(Blocks.CACTUS) || ground.is(BlockTags.SAND);

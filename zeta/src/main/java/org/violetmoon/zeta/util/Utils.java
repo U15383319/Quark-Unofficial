@@ -1,33 +1,29 @@
 package org.violetmoon.zeta.util;
 
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.loading.FMLLoader;
-import net.neoforged.fml.loading.FMLPaths;
+import net.fabricmc.loader.api.FabricLoader;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
 
-//TODO: either move all this stuff in Zeta o move all Zeta related stuff here (like isModLoaded, client ticker and stuff)
-// Either remove or move zeta helper stuff here.Forge specific behavior can be done with Platform delegates
 public class Utils {
     public static Path configDir() {
-        return FMLPaths.CONFIGDIR.get();
+        return FabricLoader.getInstance().getConfigDir();
     }
 
     public static Path modsDir() {
-        return FMLPaths.MODSDIR.get();
+        return FabricLoader.getInstance().getGameDir().resolve("mods");
     }
 
     public static boolean isDevEnv() {
-        return !FMLLoader.isProduction();
+        return FabricLoader.getInstance().isDevelopmentEnvironment();
     }
 
     // modloader services
-    public boolean isModLoaded(String modid){
-        return ModList.get().isLoaded(modid);
+    public boolean isModLoaded(String modid) {
+        return FabricLoader.getInstance().isModLoaded(modid);
     }
 
-    public @Nullable String getModDisplayName(String modid){
-        return ModList.get().getModContainerById(modid).map(container -> container.getModInfo().getDisplayName()).orElse(null);
+    public @Nullable String getModDisplayName(String modid) {
+        return FabricLoader.getInstance().getModContainer(modid).map(container -> container.getMetadata().getName()).orElse(null);
     }
 }

@@ -18,7 +18,7 @@ import org.violetmoon.zeta.client.event.play.ZRenderContainerScreen;
 import org.violetmoon.zeta.client.event.play.ZRenderGuiOverlay;
 import org.violetmoon.zeta.client.event.play.ZRenderLiving;
 import org.violetmoon.zeta.client.event.play.ZRenderPlayer;
-import org.violetmoon.zeta.client.event.play.ZRenderTick;
+import org.violetmoon.zeta.client.event.play.ZRenderFrame;
 import org.violetmoon.zeta.client.event.play.ZRenderTooltip;
 import org.violetmoon.zeta.client.event.play.ZScreen;
 import org.violetmoon.zeta.client.event.play.ZScreenshot;
@@ -39,12 +39,14 @@ import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.Camera;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockColor;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.color.item.ItemColors;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
@@ -59,6 +61,7 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
@@ -113,8 +116,8 @@ public final class FabricZClientEvents {
 			return !event.isCanceled();
 		});
 
-		// Forge ItemTooltipEvent (end of ItemStack#getTooltipLines)
-		ItemTooltipCallback.EVENT.register((stack, flag, lines) -> FabricZetaEvents.firePlay(new ItemTooltip(stack, flag, lines, Minecraft.getInstance().player), ZItemTooltip.class));
+		// NeoForge ItemTooltipEvent (end of ItemStack#getTooltipLines)
+		ItemTooltipCallback.EVENT.register((stack, tooltipContext, flag, lines) -> FabricZetaEvents.firePlay(new ItemTooltip(stack, flag, lines, Minecraft.getInstance().player), ZItemTooltip.class));
 	}
 
 	/// helpers called from mixins ///
@@ -124,10 +127,10 @@ public final class FabricZClientEvents {
 	}
 
 	public static void fireRenderTick(float partialTicks, boolean start) {
-		if(start)
-			FabricZetaEvents.firePlay((ZRenderTick.Start) () -> partialTicks, ZRenderTick.Start.class);
+		if (start)
+			FabricZetaEvents.firePlay((ZRenderFrame.Start) () -> partialTicks, ZRenderFrame.Start.class);
 		else
-			FabricZetaEvents.firePlay((ZRenderTick.End) () -> partialTicks, ZRenderTick.End.class);
+			FabricZetaEvents.firePlay((ZRenderFrame.End) () -> partialTicks, ZRenderFrame.End.class);
 	}
 
 	public static void fireKeyInput(int key, int scanCode, int action) {
@@ -185,10 +188,11 @@ public final class FabricZClientEvents {
 			FabricZetaEvents.firePlay(event, ZRenderContainerScreen.Background.class);
 	}
 
-	public static void fireOverlay(GuiGraphics guiGraphics, float partialTick, int leftHeight, Class<? extends ZRenderGuiOverlay> type) {
-		if(!FabricZetaEvents.hasPlayListeners(type))
+	public static void fireOverlay(GuiGraphics guiGraphics, DeltaTracker partialTick, int leftHeight, ResourceLocation layerName, boolean pre) {
+		Class<? extends ZRenderGuiOverlay> type = pre ? ZRenderGuiOverlay.Pre.class : ZRenderGuiOverlay.Post.class;
+		if (!FabricZetaEvents.hasPlayListeners(type))
 			return;
-		FabricZetaEvents.firePlayAs(new GuiOverlay(guiGraphics, partialTick, leftHeight), type);
+		FabricZetaEvents.firePlayAs(new GuiOverlay(guiGraphics, partialTick, leftHeight, layerName), type);
 	}
 
 	public static void fireRenderLiving(Entity entity, PoseStack pose, boolean pre) {
@@ -231,14 +235,14 @@ public final class FabricZClientEvents {
 		return event.isCanceled();
 	}
 
-	public static boolean fireMouseScrollPre(Screen screen, double delta) {
-		ScreenMouseScroll event = new ScreenMouseScroll(screen, delta);
+	public static boolean fireMouseScrollPre(Screen screen, double deltaX, double deltaY) {
+		ScreenMouseScroll event = new ScreenMouseScroll(screen, deltaX, deltaY);
 		FabricZetaEvents.firePlay(event, ZScreen.MouseScrolled.Pre.class);
 		return event.isCanceled();
 	}
 
-	public static boolean fireMouseScrollPost(Screen screen, double delta) {
-		ScreenMouseScroll event = new ScreenMouseScroll(screen, delta);
+	public static boolean fireMouseScrollPost(Screen screen, double deltaX, double deltaY) {
+		ScreenMouseScroll event = new ScreenMouseScroll(screen, deltaX, deltaY);
 		FabricZetaEvents.firePlay(event, ZScreen.MouseScrolled.Post.class);
 		return event.isCanceled();
 	}
@@ -319,10 +323,10 @@ public final class FabricZClientEvents {
 		}, ZAddModelLayers.class);
 	}
 
-	public static void fireModifyBakingResult(Map<ResourceLocation, BakedModel> models, ModelBakery bakery) {
+	public static void fireModifyBakingResult(Map<ModelResourceLocation, BakedModel> models, ModelBakery bakery) {
 		FabricZetaEvents.fireLoadAll(new ZModel.ModifyBakingResult() {
 			@Override
-			public Map<ResourceLocation, BakedModel> getModels() {
+			public Map<ModelResourceLocation, BakedModel> getModels() {
 				return models;
 			}
 
@@ -408,11 +412,13 @@ public final class FabricZClientEvents {
 
 	public static class ScreenMouseScroll extends FabricZEvent implements ZScreen.MouseScrolled.Pre, ZScreen.MouseScrolled.Post {
 		private final Screen screen;
-		private final double delta;
+		private final double deltaX;
+		private final double deltaY;
 
-		public ScreenMouseScroll(Screen screen, double delta) {
+		public ScreenMouseScroll(Screen screen, double deltaX, double deltaY) {
 			this.screen = screen;
-			this.delta = delta;
+			this.deltaX = deltaX;
+			this.deltaY = deltaY;
 		}
 
 		@Override
@@ -421,8 +427,13 @@ public final class FabricZClientEvents {
 		}
 
 		@Override
-		public double getScrollDelta() {
-			return delta;
+		public double getScrollDeltaX() {
+			return deltaX;
+		}
+
+		@Override
+		public double getScrollDeltaY() {
+			return deltaY;
 		}
 	}
 
@@ -548,22 +559,18 @@ public final class FabricZClientEvents {
 	/**
 	 * One class for every overlay; the type it is fired as decides which listeners run.
 	 */
-	public static class GuiOverlay implements ZRenderGuiOverlay.Hotbar.Pre, ZRenderGuiOverlay.Hotbar.Post,
-		ZRenderGuiOverlay.Crosshair.Pre, ZRenderGuiOverlay.Crosshair.Post,
-		ZRenderGuiOverlay.PlayerHealth.Pre, ZRenderGuiOverlay.PlayerHealth.Post,
-		ZRenderGuiOverlay.ArmorLevel.Pre, ZRenderGuiOverlay.ArmorLevel.Post,
-		ZRenderGuiOverlay.DebugText.Pre, ZRenderGuiOverlay.DebugText.Post,
-		ZRenderGuiOverlay.PotionIcons.Pre, ZRenderGuiOverlay.PotionIcons.Post,
-		ZRenderGuiOverlay.ChatPanel.Pre, ZRenderGuiOverlay.ChatPanel.Post {
+	public static class GuiOverlay implements ZRenderGuiOverlay.Pre, ZRenderGuiOverlay.Post {
 
 		private final GuiGraphics guiGraphics;
-		private final float partialTick;
+		private final DeltaTracker partialTick;
 		private final int leftHeight;
+		private final ResourceLocation layerName;
 
-		public GuiOverlay(GuiGraphics guiGraphics, float partialTick, int leftHeight) {
+		public GuiOverlay(GuiGraphics guiGraphics, DeltaTracker partialTick, int leftHeight, ResourceLocation layerName) {
 			this.guiGraphics = guiGraphics;
 			this.partialTick = partialTick;
 			this.leftHeight = leftHeight;
+			this.layerName = layerName;
 		}
 
 		@Override
@@ -577,8 +584,18 @@ public final class FabricZClientEvents {
 		}
 
 		@Override
-		public float getPartialTick() {
+		public DeltaTracker getPartialTick() {
 			return partialTick;
+		}
+
+		@Override
+		public ResourceLocation getLayerName() {
+			return layerName;
+		}
+
+		@Override
+		public LayeredDraw.Layer getLayer() {
+			return (gg, dt) -> { };
 		}
 
 		@Override

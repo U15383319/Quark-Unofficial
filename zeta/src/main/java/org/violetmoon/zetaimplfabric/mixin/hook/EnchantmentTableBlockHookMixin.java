@@ -12,13 +12,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EnchantmentTableBlock;
+import net.minecraft.world.level.block.EnchantingTableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Forge: a bookshelf position counts when the block has an enchanting power (IForgeBlock#getEnchantPowerBonus).
  */
-@Mixin(EnchantmentTableBlock.class)
+@Mixin(EnchantingTableBlock.class)
 public class EnchantmentTableBlockHookMixin {
 
 	@WrapOperation(method = "isValidBookShelf", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/tags/TagKey;)Z", ordinal = 0))

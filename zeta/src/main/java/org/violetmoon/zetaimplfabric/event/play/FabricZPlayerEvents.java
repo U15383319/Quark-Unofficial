@@ -1,9 +1,9 @@
 package org.violetmoon.zetaimplfabric.event.play;
 
 import org.jetbrains.annotations.Nullable;
-import org.violetmoon.zeta.event.bus.ZResult;
+import org.violetmoon.zeta.util.TriState;
 import org.violetmoon.zeta.event.play.entity.ZEntityInteract;
-import org.violetmoon.zeta.event.play.entity.ZEntityItemPickup;
+import org.violetmoon.zeta.event.play.entity.ZItemEntityPickup;
 import org.violetmoon.zeta.event.play.entity.player.ZPlayer;
 import org.violetmoon.zeta.event.play.entity.player.ZPlayerDestroyItem;
 import org.violetmoon.zeta.event.play.entity.player.ZPlayerInteract;
@@ -129,7 +129,7 @@ public final class FabricZPlayerEvents {
 	}
 
 	public static void fireItemPickup(Player player, ItemEntity item) {
-		FabricZetaEvents.firePlay(new ZEntityItemPickup() {
+		FabricZetaEvents.firePlay(new ZItemEntityPickup() {
 			@Override
 			public ItemEntity getItem() {
 				return item;
@@ -139,7 +139,7 @@ public final class FabricZPlayerEvents {
 			public Player getEntity() {
 				return player;
 			}
-		}, ZEntityItemPickup.class);
+		}, ZItemEntityPickup.class);
 	}
 
 	/// event classes ///
@@ -191,8 +191,8 @@ public final class FabricZPlayerEvents {
 		}
 
 		@Override
-		public ZResult getUseBlock() {
-			return ZResult.DEFAULT;
+		public TriState getUseBlock() {
+			return TriState.DEFAULT;
 		}
 	}
 

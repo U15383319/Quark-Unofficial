@@ -5,92 +5,94 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.violetmoon.zeta.client.event.play.ZRenderGuiOverlay;
+import org.violetmoon.zeta.client.VanillaGuiLayers;
 import org.violetmoon.zetaimplfabric.client.event.FabricZClientEvents;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.ChatComponent;
-import net.minecraft.client.gui.components.DebugScreenOverlay;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Forge renders the HUD as separate overlays (ForgeGui) with Pre/Post events around each. These wrap the matching
- * vanilla Gui calls; ArmorLevel is the armor row inside renderPlayerHealth.
+ * NeoForge renders HUD layers with RenderGuiLayerEvent.Pre / Post.
+ * These wrap the matching vanilla 1.21.1 Gui layer methods.
  */
 @Mixin(Gui.class)
 public abstract class GuiMixin {
 
-	@Unique private float zeta$partialTick;
+	@Unique private DeltaTracker zeta$deltaTracker = DeltaTracker.ZERO;
 
 	@Inject(method = "render", at = @At("HEAD"))
-	private void zeta$capturePartialTick(GuiGraphics guiGraphics, float partialTick, CallbackInfo ci) {
-		zeta$partialTick = partialTick;
+	private void zeta$captureDeltaTracker(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+		zeta$deltaTracker = deltaTracker;
 	}
 
-	@WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderHotbar(FLnet/minecraft/client/gui/GuiGraphics;)V"))
-	private void zeta$hotbar(Gui gui, float partialTick, GuiGraphics guiGraphics, Operation<Void> original) {
-		FabricZClientEvents.fireOverlay(guiGraphics, partialTick, 39, ZRenderGuiOverlay.Hotbar.Pre.class);
-		original.call(gui, partialTick, guiGraphics);
-		FabricZClientEvents.fireOverlay(guiGraphics, partialTick, 39, ZRenderGuiOverlay.Hotbar.Post.class);
+	@Inject(method = "renderItemHotbar", at = @At("HEAD"))
+	private void zeta$hotbarPre(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+		FabricZClientEvents.fireOverlay(guiGraphics, deltaTracker, 39, VanillaGuiLayers.HOTBAR, true);
 	}
 
-	@WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderCrosshair(Lnet/minecraft/client/gui/GuiGraphics;)V"))
-	private void zeta$crosshair(Gui gui, GuiGraphics guiGraphics, Operation<Void> original) {
-		FabricZClientEvents.fireOverlay(guiGraphics, zeta$partialTick, 39, ZRenderGuiOverlay.Crosshair.Pre.class);
-		original.call(gui, guiGraphics);
-		FabricZClientEvents.fireOverlay(guiGraphics, zeta$partialTick, 39, ZRenderGuiOverlay.Crosshair.Post.class);
+	@Inject(method = "renderItemHotbar", at = @At("RETURN"))
+	private void zeta$hotbarPost(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+		FabricZClientEvents.fireOverlay(guiGraphics, deltaTracker, 39, VanillaGuiLayers.HOTBAR, false);
 	}
 
-	@WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderPlayerHealth(Lnet/minecraft/client/gui/GuiGraphics;)V"))
-	private void zeta$playerHealth(Gui gui, GuiGraphics guiGraphics, Operation<Void> original) {
-		FabricZClientEvents.fireOverlay(guiGraphics, zeta$partialTick, 39, ZRenderGuiOverlay.PlayerHealth.Pre.class);
-		original.call(gui, guiGraphics);
-		FabricZClientEvents.fireOverlay(guiGraphics, zeta$partialTick, 39, ZRenderGuiOverlay.PlayerHealth.Post.class);
+	@Inject(method = "renderCrosshair", at = @At("HEAD"))
+	private void zeta$crosshairPre(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+		FabricZClientEvents.fireOverlay(guiGraphics, deltaTracker, 39, VanillaGuiLayers.CROSSHAIR, true);
 	}
 
-	@Inject(method = "renderPlayerHealth", at = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/util/profiling/ProfilerFiller;push(Ljava/lang/String;)V", args = "ldc=armor", shift = At.Shift.AFTER))
-	private void zeta$armorPre(GuiGraphics guiGraphics, CallbackInfo ci) {
-		FabricZClientEvents.fireOverlay(guiGraphics, zeta$partialTick, zeta$armorLeftHeight(), ZRenderGuiOverlay.ArmorLevel.Pre.class);
+	@Inject(method = "renderCrosshair", at = @At("RETURN"))
+	private void zeta$crosshairPost(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+		FabricZClientEvents.fireOverlay(guiGraphics, deltaTracker, 39, VanillaGuiLayers.CROSSHAIR, false);
 	}
 
-	@Inject(method = "renderPlayerHealth", at = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V", args = "ldc=health"))
-	private void zeta$armorPost(GuiGraphics guiGraphics, CallbackInfo ci) {
-		FabricZClientEvents.fireOverlay(guiGraphics, zeta$partialTick, zeta$armorLeftHeight(), ZRenderGuiOverlay.ArmorLevel.Post.class);
+	@Inject(method = "renderPlayerHealth", at = @At("HEAD"))
+	private void zeta$playerHealthPre(GuiGraphics guiGraphics, CallbackInfo ci) {
+		FabricZClientEvents.fireOverlay(guiGraphics, zeta$deltaTracker, 39, VanillaGuiLayers.PLAYER_HEALTH, true);
 	}
 
-	@WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderEffects(Lnet/minecraft/client/gui/GuiGraphics;)V"))
-	private void zeta$potionIcons(Gui gui, GuiGraphics guiGraphics, Operation<Void> original) {
-		FabricZClientEvents.fireOverlay(guiGraphics, zeta$partialTick, 39, ZRenderGuiOverlay.PotionIcons.Pre.class);
-		original.call(gui, guiGraphics);
-		FabricZClientEvents.fireOverlay(guiGraphics, zeta$partialTick, 39, ZRenderGuiOverlay.PotionIcons.Post.class);
+	@Inject(method = "renderPlayerHealth", at = @At("RETURN"))
+	private void zeta$playerHealthPost(GuiGraphics guiGraphics, CallbackInfo ci) {
+		FabricZClientEvents.fireOverlay(guiGraphics, zeta$deltaTracker, 39, VanillaGuiLayers.PLAYER_HEALTH, false);
 	}
 
-	@WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/DebugScreenOverlay;render(Lnet/minecraft/client/gui/GuiGraphics;)V"))
-	private void zeta$debugText(DebugScreenOverlay overlay, GuiGraphics guiGraphics, Operation<Void> original) {
-		FabricZClientEvents.fireOverlay(guiGraphics, zeta$partialTick, 39, ZRenderGuiOverlay.DebugText.Pre.class);
-		original.call(overlay, guiGraphics);
-		FabricZClientEvents.fireOverlay(guiGraphics, zeta$partialTick, 39, ZRenderGuiOverlay.DebugText.Post.class);
+	@Inject(method = "renderArmor", at = @At("HEAD"))
+	private static void zeta$armorPre(GuiGraphics guiGraphics, Player player, int y, int heartRows, int height, int x, CallbackInfo ci) {
+		FabricZClientEvents.fireOverlay(guiGraphics, Minecraft.getInstance().getTimer(), zeta$armorLeftHeight(), VanillaGuiLayers.ARMOR_LEVEL, true);
 	}
 
-	@WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;render(Lnet/minecraft/client/gui/GuiGraphics;III)V"))
-	private void zeta$chat(ChatComponent chat, GuiGraphics guiGraphics, int tickCount, int mouseX, int mouseY, Operation<Void> original) {
-		FabricZClientEvents.fireOverlay(guiGraphics, zeta$partialTick, 39, ZRenderGuiOverlay.ChatPanel.Pre.class);
-		original.call(chat, guiGraphics, tickCount, mouseX, mouseY);
-		FabricZClientEvents.fireOverlay(guiGraphics, zeta$partialTick, 39, ZRenderGuiOverlay.ChatPanel.Post.class);
+	@Inject(method = "renderArmor", at = @At("RETURN"))
+	private static void zeta$armorPost(GuiGraphics guiGraphics, Player player, int y, int heartRows, int height, int x, CallbackInfo ci) {
+		FabricZClientEvents.fireOverlay(guiGraphics, Minecraft.getInstance().getTimer(), zeta$armorLeftHeight(), VanillaGuiLayers.ARMOR_LEVEL, false);
 	}
 
-	/**
-	 * Forge's ForgeGui#leftHeight when the armor overlay renders: 39 plus the height of the health rows.
-	 */
-	private int zeta$armorLeftHeight() {
-		if(!(Minecraft.getInstance().getCameraEntity() instanceof Player player))
+	@Inject(method = "renderEffects", at = @At("HEAD"))
+	private void zeta$potionIconsPre(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+		FabricZClientEvents.fireOverlay(guiGraphics, deltaTracker, 39, VanillaGuiLayers.EFFECTS, true);
+	}
+
+	@Inject(method = "renderEffects", at = @At("RETURN"))
+	private void zeta$potionIconsPost(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+		FabricZClientEvents.fireOverlay(guiGraphics, deltaTracker, 39, VanillaGuiLayers.EFFECTS, false);
+	}
+
+	@Inject(method = "renderChat", at = @At("HEAD"))
+	private void zeta$chatPre(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+		FabricZClientEvents.fireOverlay(guiGraphics, deltaTracker, 39, VanillaGuiLayers.CHAT, true);
+	}
+
+	@Inject(method = "renderChat", at = @At("RETURN"))
+	private void zeta$chatPost(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+		FabricZClientEvents.fireOverlay(guiGraphics, deltaTracker, 39, VanillaGuiLayers.CHAT, false);
+	}
+
+	@Unique
+	private static int zeta$armorLeftHeight() {
+		if (!(Minecraft.getInstance().getCameraEntity() instanceof Player player))
 			return 39;
 		float maxHealth = Math.max((float) player.getAttributeValue(Attributes.MAX_HEALTH), Mth.ceil(player.getHealth()));
 		int absorb = Mth.ceil(player.getAbsorptionAmount());

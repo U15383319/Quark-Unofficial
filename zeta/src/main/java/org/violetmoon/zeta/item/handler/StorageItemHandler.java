@@ -86,7 +86,7 @@ public class StorageItemHandler implements IItemHandler {
 		ItemVariant variant = view.getResource();
 		long extracted;
 		try(Transaction tx = TransferUtil.openTransaction()) {
-			extracted = view.extract(variant, Math.min(amount, variant.getItem().getMaxStackSize()), tx);
+			extracted = view.extract(variant, Math.min(amount, variant.getItem().getDefaultMaxStackSize()), tx);
 			if(!simulate)
 				tx.commit();
 		}

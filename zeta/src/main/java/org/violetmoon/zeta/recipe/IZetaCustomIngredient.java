@@ -1,21 +1,29 @@
 package org.violetmoon.zeta.recipe;
 
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.common.crafting.ICustomIngredient;
-import net.neoforged.neoforge.common.crafting.IngredientType;
 import org.violetmoon.zeta.Zeta;
 
+import java.util.List;
 import java.util.stream.Stream;
 
-// Copy of Neoforge ICustomIngredient
-public interface IZetaCustomIngredient extends ICustomIngredient { // TODO: Abstract later, use NF-provided CustomIngredient for now
-	boolean test(ItemStack var1);
+public interface IZetaCustomIngredient extends CustomIngredient {
+	@Override
+	boolean test(ItemStack stack);
 
 	Stream<ItemStack> getItems();
 
 	boolean isSimple();
 
-	IngredientType<?> getType();
+	@Override
+	default List<ItemStack> getMatchingStacks() {
+		return getItems().toList();
+	}
+
+	@Override
+	default boolean requiresTesting() {
+		return !isSimple();
+	}
 
 	Zeta getZeta();
 }
