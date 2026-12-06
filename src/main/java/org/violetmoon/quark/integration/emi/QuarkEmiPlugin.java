@@ -130,7 +130,9 @@ public class QuarkEmiPlugin implements EmiPlugin {
 	}
 
 	private static void registerAncientTomes(EmiRegistry registry) {
-		for(Holder<Enchantment> enchant : AncientTomesModule.validEnchants) {
+		Level level = Minecraft.getInstance().level;
+		var validEnchants = AncientTomesModule.getValidEnchants(level != null ? level.registryAccess() : null);
+		for(Holder<Enchantment> enchant : validEnchants) {
 			ResourceLocation key = enchant.unwrapKey().map(ResourceKey::location).orElse(Quark.asResource("unknown"));
 			int max = enchant.value().getMaxLevel();
 			registry.addRecipe(new QuarkEmiAnvilRecipe(synthetic("ancient_tome", key.getNamespace(), key.getPath()),

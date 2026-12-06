@@ -9,8 +9,19 @@ import java.util.Optional;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.base.components.QuarkDataComponents;
 import org.violetmoon.quark.content.experimental.module.GameNerfsModule;
+import org.violetmoon.quark.content.mobs.entity.Crab;
+import org.violetmoon.quark.content.mobs.entity.Foxhound;
+import org.violetmoon.quark.content.mobs.entity.Stoneling;
+import org.violetmoon.quark.content.mobs.entity.Toretoise;
+import org.violetmoon.quark.content.mobs.module.CrabsModule;
+import org.violetmoon.quark.content.mobs.module.FoxhoundModule;
+import org.violetmoon.quark.content.mobs.module.ShibaModule;
+import org.violetmoon.quark.content.mobs.module.StonelingsModule;
+import org.violetmoon.quark.content.mobs.module.ToretoiseModule;
+import org.violetmoon.quark.content.mobs.module.WraithModule;
 import org.violetmoon.quark.content.tools.base.RuneColor;
 import org.violetmoon.quark.content.tools.item.AncientTomeItem;
+import org.violetmoon.quark.content.tools.module.AncientTomesModule;
 import org.violetmoon.quark.content.tools.module.ColorRunesModule;
 import org.violetmoon.quark.content.tools.recipe.SmithingRuneRecipe;
 import org.violetmoon.zeta.block.SimpleFluidloggedBlock;
@@ -35,7 +46,10 @@ import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ClickAction;
@@ -53,6 +67,8 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -251,5 +267,125 @@ public class Quark121Tests implements FabricGameTest {
 		Optional<SoundEvent> lavaSound = fluidlogged.getPickupSound(lavaState);
 		helper.assertTrue(lavaSound.isPresent() && lavaSound.get() == SoundEvents.BUCKET_FILL_LAVA, "expected BUCKET_FILL_LAVA for lavalogged grate, got " + lavaSound);
 		helper.succeed();
+	}
+
+	// AncientTomesModule: creative tab population + stronghold library loot table injection + EnchantTome loot function
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void ancientTomeCreativeAndStrongholdLoot(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		helper.assertTrue(!AncientTomesModule.validEnchants.isEmpty(), "AncientTomesModule.validEnchants should be populated by ZAddReloadListener");
+
+		AncientTomeItem tomeItem = (AncientTomeItem) AncientTomesModule.ancient_tome;
+		List<ItemStack> creativeItems = tomeItem.appendItemsToCreativeTab(level.registryAccess());
+		helper.assertTrue(creativeItems.size() >= 20, "expected >= 20 ancient tomes in creative tab, got " + creativeItems.size());
+		for (ItemStack stack : creativeItems) {
+			helper.assertTrue(AncientTomesModule.getTomeEnchantment(stack) != null, "creative tab ancient tome missing TOME_ENCHANTMENTS: " + stack);
+		}
+
+		// Roll stronghold_library chest loot table to confirm ZLootTableLoad injected quark:ancient_tome with EnchantTome
+		LootTable table = level.getServer().reloadableRegistries().getLootTable(BuiltInLootTables.STRONGHOLD_LIBRARY);
+		LootParams params = new LootParams.Builder(level)
+			.withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(helper.absolutePos(BlockPos.ZERO)))
+			.create(LootContextParamSets.CHEST);
+
+		int tomeDrops = 0;
+		for (int i = 0; i < 60; i++) {
+			for (ItemStack drop : table.getRandomItems(params)) {
+				if (drop.is(AncientTomesModule.ancient_tome)) {
+					helper.assertTrue(AncientTomesModule.getTomeEnchantment(drop) != null, "stronghold_library ancient tome had no enchantment: " + drop);
+					tomeDrops++;
+				}
+			}
+		}
+		helper.assertTrue(tomeDrops > 0, "expected quark:ancient_tome drops from minecraft:chests/stronghold_library across 60 rolls, got 0");
+		helper.succeed();
+	}
+
+	// FabricZetaBiomeModifier + Mob spawn configs/predicates: verify all core Quark mobs are added to their biomes
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void mobBiomeSpawnsAndPredicates(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		var biomes = level.registryAccess().registryOrThrow(Registries.BIOME);
+
+		helper.assertTrue(ToretoiseModule.spawnConfig.isEnabled(), "ToretoiseModule.spawnConfig not enabled");
+		helper.assertTrue(StonelingsModule.spawnConfig.isEnabled(), "StonelingsModule.spawnConfig not enabled");
+		helper.assertTrue(CrabsModule.spawnConfig.isEnabled(), "CrabsModule.spawnConfig not enabled");
+		helper.assertTrue(ShibaModule.spawnConfig.isEnabled(), "ShibaModule.spawnConfig not enabled");
+		helper.assertTrue(FoxhoundModule.spawnConfig.isEnabled(), "FoxhoundModule.spawnConfig not enabled");
+		helper.assertTrue(WraithModule.spawnConfig.isEnabled(), "WraithModule.spawnConfig not enabled");
+
+		Biome plains = biomes.getOrThrow(Biomes.PLAINS);
+		Biome dripstone = biomes.getOrThrow(Biomes.DRIPSTONE_CAVES);
+		Biome beach = biomes.getOrThrow(Biomes.BEACH);
+		Biome stonyPeaks = biomes.getOrThrow(Biomes.STONY_PEAKS);
+		Biome netherWastes = biomes.getOrThrow(Biomes.NETHER_WASTES);
+		Biome soulSandValley = biomes.getOrThrow(Biomes.SOUL_SAND_VALLEY);
+
+		helper.assertTrue(hasSpawn(plains, MobCategory.MONSTER, ToretoiseModule.toretoiseType), "toretoise missing from plains MONSTER spawns");
+		helper.assertTrue(hasSpawn(dripstone, MobCategory.MONSTER, ToretoiseModule.toretoiseType), "toretoise missing from dripstone_caves MONSTER spawns");
+		helper.assertTrue(!hasSpawn(netherWastes, MobCategory.MONSTER, ToretoiseModule.toretoiseType), "toretoise should not be in nether_wastes spawns");
+		helper.assertTrue(hasSpawn(dripstone, MobCategory.MONSTER, StonelingsModule.stonelingType), "stoneling missing from dripstone_caves MONSTER spawns");
+		helper.assertTrue(hasSpawn(beach, MobCategory.CREATURE, CrabsModule.crabType), "crab missing from beach CREATURE spawns");
+		helper.assertTrue(hasSpawn(stonyPeaks, MobCategory.CREATURE, ShibaModule.shibaType), "shiba missing from stony_peaks CREATURE spawns");
+		helper.assertTrue(hasSpawn(netherWastes, MobCategory.MONSTER, FoxhoundModule.foxhoundType), "foxhound missing from nether_wastes MONSTER spawns");
+		helper.assertTrue(netherWastes.getMobSettings().getMobSpawnCost(FoxhoundModule.foxhoundType) == null, "foxhound in nether_wastes should not have soul_sand_valley spawn cost");
+		helper.assertTrue(hasSpawn(soulSandValley, MobCategory.MONSTER, FoxhoundModule.foxhoundType), "foxhound missing from soul_sand_valley MONSTER spawns");
+		helper.assertTrue(soulSandValley.getMobSettings().getMobSpawnCost(FoxhoundModule.foxhoundType) != null, "foxhound in soul_sand_valley should have spawn cost");
+		helper.assertTrue(hasSpawn(soulSandValley, MobCategory.MONSTER, WraithModule.wraithType), "wraith missing from soul_sand_valley MONSTER spawns");
+		helper.assertTrue(soulSandValley.getMobSettings().getMobSpawnCost(WraithModule.wraithType) != null, "wraith in soul_sand_valley should have spawn cost");
+
+		// Verify Toretoise and Stoneling spawnPredicate & checkSpawnRules on deepslate at Y <= 0 in darkness
+		BlockPos caveFloor = helper.absolutePos(new BlockPos(2, 1, 2));
+		// Build a dark deepslate enclosure at a safe Y <= 0 directly in the flat gametest world (flat world starts at Y=-60)
+		for (int dx = 0; dx <= 4; dx++) {
+			for (int dz = 0; dz <= 4; dz++) {
+				for (int dy = 0; dy <= 3; dy++) {
+					BlockPos p = helper.absolutePos(new BlockPos(dx, dy, dz));
+					boolean border = dx == 0 || dx == 4 || dz == 0 || dz == 4 || dy == 0 || dy == 3;
+					level.setBlock(p, border ? Blocks.DEEPSLATE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 3);
+				}
+			}
+		}
+		BlockPos spawnPos = helper.absolutePos(new BlockPos(2, 1, 2));
+		helper.assertTrue(spawnPos.getY() <= ToretoiseModule.maxYLevel, "gametest spawnPos should be at Y <= 0, got " + spawnPos.getY());
+
+		// Verify Crab & Foxhound spawnPredicate on sand / netherrack
+		BlockPos sandPos = helper.absolutePos(new BlockPos(6, 1, 2));
+		level.setBlock(sandPos.below(), Blocks.SAND.defaultBlockState(), 3);
+		level.setBlock(sandPos, Blocks.AIR.defaultBlockState(), 3);
+		helper.assertTrue(Crab.spawnPredicate(CrabsModule.crabType, level, MobSpawnType.NATURAL, sandPos, level.random),
+			"Crab.spawnPredicate failed on sand under sky light");
+
+		BlockPos netherrackPos = helper.absolutePos(new BlockPos(8, 1, 2));
+		level.setBlock(netherrackPos.below(), Blocks.NETHERRACK.defaultBlockState(), 3);
+		level.setBlock(netherrackPos, Blocks.AIR.defaultBlockState(), 3);
+		helper.assertTrue(Foxhound.spawnPredicate(FoxhoundModule.foxhoundType, level, MobSpawnType.NATURAL, netherrackPos, level.random),
+			"Foxhound.spawnPredicate failed on netherrack");
+
+		// Wait a few ticks for the light engine to darken the deepslate enclosure
+		helper.runAfterDelay(5, () -> {
+			String diag = "diff=" + level.getDifficulty()
+				+ ", light=" + level.getMaxLocalRawBrightness(spawnPos)
+				+ ", below=" + level.getBlockState(spawnPos.below())
+				+ ", validSpawn=" + level.getBlockState(spawnPos.below()).isValidSpawn(level, spawnPos.below(), ToretoiseModule.toretoiseType);
+			helper.assertTrue(SpawnPlacements.checkSpawnRules(ToretoiseModule.toretoiseType, level, MobSpawnType.NATURAL, spawnPos, level.random),
+				"Toretoise SpawnPlacements.checkSpawnRules failed (" + diag + ")");
+			helper.assertTrue(SpawnPlacements.checkSpawnRules(StonelingsModule.stonelingType, level, MobSpawnType.NATURAL, spawnPos, level.random),
+				"Stoneling SpawnPlacements.checkSpawnRules failed (" + diag + ")");
+
+			Toretoise toretoise = ToretoiseModule.toretoiseType.create(level);
+			toretoise.setPos(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
+			helper.assertTrue(toretoise.checkSpawnRules(level, MobSpawnType.NATURAL), "Toretoise.checkSpawnRules failed on deepslate in overworld");
+
+			Stoneling stoneling = StonelingsModule.stonelingType.create(level);
+			stoneling.setPos(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
+			helper.assertTrue(stoneling.checkSpawnRules(level, MobSpawnType.NATURAL), "Stoneling.checkSpawnRules failed on deepslate in overworld");
+
+			helper.succeed();
+		});
+	}
+
+	private static boolean hasSpawn(Biome biome, MobCategory category, EntityType<?> type) {
+		return biome.getMobSettings().getMobs(category).unwrap().stream().anyMatch(d -> d.type == type);
 	}
 }

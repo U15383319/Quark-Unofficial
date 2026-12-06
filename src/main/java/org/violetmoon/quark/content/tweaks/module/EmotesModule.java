@@ -37,6 +37,7 @@ import org.violetmoon.quark.content.tweaks.client.screen.NotButton;
 import org.violetmoon.zeta.client.event.load.ZClientSetup;
 import org.violetmoon.zeta.client.event.load.ZKeyMapping;
 import org.violetmoon.zeta.client.event.play.ZInput;
+import org.violetmoon.zeta.client.event.play.ZRenderFrame;
 import org.violetmoon.zeta.client.event.play.ZRenderGuiOverlay;
 import org.violetmoon.zeta.client.event.play.ZRenderLiving;
 import org.violetmoon.zeta.client.event.play.ZScreen;
@@ -330,10 +331,10 @@ public class EmotesModule extends ZetaModule {
 			}
 		}
 
-		/*@PlayEvent
-		public void renderTick(ZRenderTick event) {
+		@PlayEvent
+		public void renderTick(ZRenderFrame.End event) {
 			EmoteHandler.onRenderTick(Minecraft.getInstance());
-		}*/
+		}
 
 		@PlayEvent
 		public void preRenderLiving(ZRenderLiving.PreHighest event) {

@@ -18,6 +18,7 @@ import mezz.jei.api.registration.IRecipeTransferRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -29,6 +30,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.NotNull;
@@ -182,7 +184,9 @@ public class QuarkJeiPlugin implements IModPlugin {
 
     private void registerAncientTomeAnvilRecipes(@NotNull IRecipeRegistration registration, @NotNull IVanillaRecipeFactory factory) {
         List<IJeiAnvilRecipe> recipes = new ArrayList<>();
-        for (Holder<Enchantment> enchant : AncientTomesModule.validEnchants) {
+        Level level = Minecraft.getInstance().level;
+        var validEnchants = AncientTomesModule.getValidEnchants(level != null ? level.registryAccess() : null);
+        for (Holder<Enchantment> enchant : validEnchants) {
             EnchantmentInstance data = new EnchantmentInstance(enchant, enchant.value().getMaxLevel());
             recipes.add(factory.createAnvilRecipe(EnchantedBookItem.createForEnchantment(data),
                     Collections.singletonList(AncientTomeItem.getEnchantedItemStack(enchant)),

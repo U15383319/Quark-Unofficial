@@ -56,10 +56,15 @@ public class EnchantTome extends LootItemConditionalFunction {
 	@Override
 	@NotNull
 	public ItemStack run(@NotNull ItemStack stack, LootContext context) {
+		List<Holder<Enchantment>> valid = AncientTomesModule.validEnchants.isEmpty()
+				? AncientTomesModule.getValidEnchants(context.getLevel().registryAccess())
+				: AncientTomesModule.validEnchants;
 		if(options.isEmpty()){
 			//AncientTomesModule::onLootTableLoad will use this route,
 			//or it will default to this if you don't specify "options" in a loot table
-			Holder<Enchantment> enchantment = AncientTomesModule.validEnchants.get(context.getRandom().nextInt(AncientTomesModule.validEnchants.size()));
+			if(valid.isEmpty())
+				return stack;
+			Holder<Enchantment> enchantment = valid.get(context.getRandom().nextInt(valid.size()));
 			return AncientTomeItem.getEnchantedItemStack(enchantment);
 		}
 		else{
@@ -67,7 +72,8 @@ public class EnchantTome extends LootItemConditionalFunction {
 			for(Holder<Enchantment> enchantment : options.get()){
 				if(onlyValid){
 					//if true, the function should check the config to make sure the enchantment is valid
-					if(AncientTomesModule.validEnchants.contains(enchantment)) {
+					boolean isValid = valid.stream().anyMatch(h -> h.equals(enchantment) || h.unwrapKey().equals(enchantment.unwrapKey()));
+					if(isValid) {
 						if (!(AncientTomesModule.sanityCheck && enchantment.value().getMaxLevel() == 1)) {
 							possibleEnchantments.add(enchantment);
 						}
@@ -77,8 +83,10 @@ public class EnchantTome extends LootItemConditionalFunction {
 					possibleEnchantments.add(enchantment);
 				}
 			}
+			if(possibleEnchantments.isEmpty())
+				return stack;
 			Holder<Enchantment> enchantment = possibleEnchantments.get(context.getRandom().nextInt(possibleEnchantments.size()));
 			return AncientTomeItem.getEnchantedItemStack(enchantment);
 		}
-    }
+	}
 }

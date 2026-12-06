@@ -58,8 +58,11 @@ public class CatnipPacketRegistry {
 			} else if (serverbound) {
 				CatnipPacketRegistry.PacketType<ServerboundPacketPayload> casted = (CatnipPacketRegistry.PacketType<ServerboundPacketPayload>) type;
 				PayloadTypeRegistry.playC2S().register(casted.type(), casted.codec());
+				// Fabric API's ServerPlayNetworkAddon already dispatches receivers on the server main thread via server.execute().
+				// Wrapping in a second ctx.server().execute() re-enqueues packets to the back of MinecraftServer's reentrant
+				// queue, breaking packet order relative to vanilla packets (e.g. DoubleDoorMessage vs ServerboundUseItemOnPacket).
 				ServerPlayNetworking.registerGlobalReceiver(casted.type(), (payload, ctx) ->
-					ctx.server().execute(() -> payload.handle(ctx.player()))
+					payload.handle(ctx.player())
 				);
 			}
 		}

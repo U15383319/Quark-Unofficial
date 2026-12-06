@@ -45,12 +45,13 @@ public final class FabricZetaBiomeModifier {
 				if(!c.secondary)
 					spawns.removeSpawnsOfEntityType(c.entityType);
 
-				if(c.config.isEnabled() && c.config.biomes.canSpawn(selection.getBiomeRegistryEntry()))
+				if(c.config.isEnabled() && c.config.biomes.canSpawn(selection.getBiomeRegistryEntry())) {
 					spawns.addSpawn(c.classification, c.getEntry());
 
-				// Forge MobSpawnSettingsBuilder#addMobCharge(type, charge, energyBudget)
-				if(c.config instanceof CostSensitiveEntitySpawnConfig csc)
-					spawns.setSpawnCost(c.entityType, csc.spawnCost, csc.maxCost);
+					// Forge MobSpawnSettingsBuilder#addMobCharge(type, charge, energyBudget)
+					if(c.config instanceof CostSensitiveEntitySpawnConfig csc)
+						spawns.setSpawnCost(c.entityType, csc.spawnCost, csc.maxCost);
+				}
 			}
 		}
 	}

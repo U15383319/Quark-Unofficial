@@ -10,8 +10,9 @@ public final class CatnipClientNetworking {
 	private CatnipClientNetworking() {}
 
 	public static void registerReceiver(CatnipPacketRegistry.PacketType<ClientboundPacketPayload> packetType) {
+		// ClientPlayNetworkAddon already dispatches receivers on the client main thread; do not re-enqueue.
 		ClientPlayNetworking.registerGlobalReceiver(packetType.type(), (payload, ctx) ->
-			ctx.client().execute(() -> payload.handle(ctx.player()))
+			payload.handle(ctx.player())
 		);
 	}
 

@@ -62,15 +62,9 @@ public class AncientTomeItem extends ZetaItem implements CreativeTabManager.Appe
 	@Override
 	public List<ItemStack> appendItemsToCreativeTab(RegistryAccess access) {
 		List<ItemStack> items = new ArrayList<>();
-
-        access.registry(Registries.ENCHANTMENT).get().asHolderIdMap().forEach(ench -> {
-            if (!AncientTomesModule.sanityCheck || ench.value().getMaxLevel() != 1) {
-                if (!AncientTomesModule.isInitialized() && AncientTomesModule.validEnchants.contains(ench)) {
-                    items.add(getEnchantedItemStack(ench));
-                }
-            }
-        });
-
-        return items;
-    }
+		for (Holder<Enchantment> ench : AncientTomesModule.getValidEnchants(access)) {
+			items.add(getEnchantedItemStack(ench));
+		}
+		return items;
+	}
 }

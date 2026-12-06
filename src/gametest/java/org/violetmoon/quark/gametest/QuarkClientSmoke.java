@@ -16,6 +16,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.tutorial.TutorialSteps;
@@ -69,6 +70,7 @@ public class QuarkClientSmoke implements ClientModInitializer {
 	private int failed = 0;
 	private int expectTicks = 0;
 	private boolean firstStep = true;
+	private boolean keepHudVisible = false;
 
 	@Override
 	public void onInitializeClient() {
@@ -104,8 +106,9 @@ public class QuarkClientSmoke implements ClientModInitializer {
 		if(mc.player == null || mc.level == null || mc.getConnection() == null)
 			return;
 		joined = true;
-		// screenshots without HUD, chat or the tutorial toast
-		mc.options.hideGui = true;
+		// screenshots without HUD, chat or the tutorial toast (unless explicitly shown for UI tests)
+		if(!keepHudVisible)
+			mc.options.hideGui = true;
 		// the window may lose focus during a test run; don't let the game pause then
 		mc.options.pauseOnLostFocus = false;
 		mc.getTutorial().setStep(TutorialSteps.NONE);
@@ -204,6 +207,16 @@ public class QuarkClientSmoke implements ClientModInitializer {
 					mc.setScreen(new QuarkConfigHomeScreen(null));
 					wait = 5;
 				}
+				case "open-chat" -> {
+					keepHudVisible = true;
+					mc.options.hideGui = false;
+					mc.setScreen(new ChatScreen(""));
+					wait = 5;
+				}
+				case "show-hud" -> {
+					keepHudVisible = true;
+					mc.options.hideGui = false;
+				}
 				case "use" -> {
 					BlockPos pos = new BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
 					var result = mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
@@ -253,6 +266,20 @@ public class QuarkClientSmoke implements ClientModInitializer {
 				String[] kv = a[5].split("=");
 				return state.getProperties().stream().anyMatch(p -> p.getName().equals(kv[0]) && state.getValue(p).toString().equals(kv[1]));
 			};
+			case "expect-server-block" -> () -> {
+				MinecraftServer server = mc.getSingleplayerServer();
+				if(server == null)
+					return false;
+				BlockPos pos = new BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
+				BlockState state = server.overworld().getBlockState(pos);
+				if(!BuiltInRegistries.BLOCK.getKey(state.getBlock()).equals(ResourceLocation.parse(a[4])))
+					return false;
+				if(a.length < 6)
+					return true;
+				String[] kv = a[5].split("=");
+				return state.getProperties().stream().anyMatch(p -> p.getName().equals(kv[0]) && state.getValue(p).toString().equals(kv[1]));
+			};
+			case "expect-chat-emotes" -> () -> mc.screen instanceof ChatScreen && !mc.screen.renderables.isEmpty();
 			case "expect-entity" -> () -> !entities(mc, a).isEmpty();
 			case "expect-emote" -> () -> EmoteHandler.getPlayerEmote(mc.player) != null;
 			case "expect-title-qbutton" -> () -> mc.screen instanceof TitleScreen && mc.screen.children().stream().anyMatch(w -> w instanceof QButton);
@@ -274,6 +301,11 @@ public class QuarkClientSmoke implements ClientModInitializer {
 		return switch(a[0]) {
 			case "expect-inv" -> mc.player.getInventory().getItem(Integer.parseInt(a[1])).toString();
 			case "expect-block" -> mc.level.getBlockState(new BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]))).toString();
+			case "expect-server-block" -> {
+				MinecraftServer server = mc.getSingleplayerServer();
+				yield server == null ? "no integrated server" : server.overworld().getBlockState(new BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]))).toString();
+			}
+			case "expect-chat-emotes" -> "screen=" + mc.screen + ", renderables=" + (mc.screen == null ? -1 : mc.screen.renderables.size());
 			case "expect-entity" -> entities(mc, a).size() + " matching";
 			case "expect-emote" -> "no emote";
 			case "expect-title-qbutton" -> "screen=" + mc.screen + ", qButton missing";

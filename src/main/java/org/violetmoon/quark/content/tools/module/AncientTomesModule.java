@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponentPredicate;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -205,6 +206,30 @@ public class AncientTomesModule extends ZetaModule {
 
 	public static boolean isInitialized() {
 		return initialized;
+	}
+
+	public static List<Holder<Enchantment>> getValidEnchants(@Nullable RegistryAccess access) {
+		if (access == null)
+			return validEnchants;
+
+		Optional<Registry<Enchantment>> opt = access.registry(Registries.ENCHANTMENT);
+		if (opt.isEmpty())
+			return validEnchants;
+
+		Registry<Enchantment> enchRegistry = opt.get();
+		List<Holder<Enchantment>> resolved = new ArrayList<>();
+		for (String enchantmentName : enchantNames) {
+			ResourceLocation loc = ResourceLocation.tryParse(enchantmentName);
+			if (loc == null)
+				continue;
+			ResourceKey<Enchantment> resourceKey = ResourceKey.create(Registries.ENCHANTMENT, loc);
+			Optional<Holder.Reference<Enchantment>> holder = enchRegistry.getHolder(resourceKey);
+			if (holder.isEmpty())
+				continue;
+			if (!sanityCheck || holder.get().value().getMaxLevel() != 1)
+				resolved.add(holder.get());
+		}
+		return resolved;
 	}
 
 	@PlayEvent
