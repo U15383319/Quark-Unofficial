@@ -20,10 +20,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.SpecialPlantable;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import org.violetmoon.quark.addons.oddities.module.MagnetsModule;
 import org.violetmoon.quark.api.IMagnetMoveAction;
 import org.violetmoon.quark.mixin.mixins.accessor.AccessorBlockBehavior;
@@ -66,7 +64,7 @@ public class DefaultMoveActions {
 				level.levelEvent(2001, pPos, Block.getId(blockstate));
 			}
 
-			FakePlayer player = FakePlayerFactory.get(level, FAKE_PLAYER_PROFILE);
+			FakePlayer player = FakePlayer.get(level, FAKE_PLAYER_PROFILE);
 			ItemStack tool = Items.IRON_PICKAXE.getDefaultInstance();
 			tool.enchant(level.registryAccess().registry(Registries.ENCHANTMENT).get().getHolderOrThrow(Enchantments.SILK_TOUCH), 1);
 			player.setItemInHand(InteractionHand.MAIN_HAND, tool);
@@ -109,7 +107,7 @@ public class DefaultMoveActions {
 							if(world.isEmptyBlock(groundPos))
 								groundPos = groundPos.below();
 							Block seedType = blockItem.getBlock();
-							if(blockItem instanceof SpecialPlantable || seedType instanceof BushBlock) {
+							if(seedType instanceof BushBlock || seedType instanceof SugarCaneBlock || seedType instanceof CactusBlock || seedType instanceof BambooStalkBlock) {
                                 BlockPos seedPos = groundPos.above();
                                 if(state.canSurvive(world, seedPos)) {
                                     BlockState seedState = seedType.defaultBlockState();

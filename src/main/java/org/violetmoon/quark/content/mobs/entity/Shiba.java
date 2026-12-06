@@ -1,6 +1,7 @@
 package org.violetmoon.quark.content.mobs.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -41,7 +42,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.NotNull;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.base.handler.QuarkSounds;
@@ -51,6 +51,7 @@ import org.violetmoon.quark.content.mobs.ai.FetchArrowGoal;
 import org.violetmoon.quark.content.mobs.module.ShibaModule;
 import org.violetmoon.quark.content.tweaks.ai.NuzzleGoal;
 import org.violetmoon.quark.content.tweaks.ai.WantLoveGoal;
+import org.violetmoon.zeta.util.ItemAbilities;
 
 import java.util.List;
 import java.util.UUID;
@@ -189,7 +190,7 @@ public class Shiba extends TamableAnimal {
 	@Override
 	public boolean isFood(ItemStack stack) {
 		Item item = stack.getItem();
-		return item.getFoodProperties(stack, this) != null && stack.is(ItemTags.MEAT);
+		return stack.get(DataComponents.FOOD) != null && stack.is(ItemTags.MEAT);
 	}
 
 	@Override
@@ -314,7 +315,7 @@ public class Shiba extends TamableAnimal {
 						heldItemStack.shrink(1);
 					}
 
-					this.heal((float) item.getFoodProperties(heldItemStack, this).nutrition());
+					this.heal((float) heldItemStack.get(DataComponents.FOOD).nutrition());
 					return InteractionResult.CONSUME;
 				}
 
@@ -347,7 +348,7 @@ public class Shiba extends TamableAnimal {
                     return InteractionResult.SUCCESS;
                 }
 
-                if (heldItemStack.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.SHEARS_REMOVE_ARMOR)
+                if (ItemAbilities.canPerformAction(heldItemStack, ItemAbilities.SHEARS_REMOVE_ARMOR)
                         && this.isOwnedBy(player) && this.hasArmor()
                         && (!EnchantmentHelper.has(this.getBodyArmorItem(), EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE) || player.isCreative())) {
                     heldItemStack.hurtAndBreak(1, player, getSlotForHand(hand));
@@ -388,7 +389,7 @@ public class Shiba extends TamableAnimal {
 					heldItemStack.shrink(1);
 				}
 
-				if(this.random.nextInt(3) == 0 && !EventHooks.onAnimalTame(this, player)) {
+				if(this.random.nextInt(3) == 0) {
 					WantLoveGoal.setPetTime(this);
 
 					this.tame(player);
@@ -499,7 +500,7 @@ public class Shiba extends TamableAnimal {
     }
 
     @Override
-    protected void hurtArmor(DamageSource damageSource, float damageAmount) {
+    public void hurtArmor(DamageSource damageSource, float damageAmount) {
         this.doHurtEquipment(damageSource, damageAmount, EquipmentSlot.BODY);
     }
 }

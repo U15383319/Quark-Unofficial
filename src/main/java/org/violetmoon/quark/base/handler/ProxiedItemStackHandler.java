@@ -1,8 +1,8 @@
 package org.violetmoon.quark.base.handler;
 
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import org.violetmoon.zeta.item.handler.IItemHandler;
+import org.violetmoon.zeta.item.handler.IItemHandlerModifiable;
 import org.jetbrains.annotations.NotNull;
 
 /**

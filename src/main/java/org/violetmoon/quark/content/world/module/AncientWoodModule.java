@@ -126,7 +126,7 @@ public class AncientWoodModule extends ZetaModule {
 			weight = ancientCityLootWeight;
 
 		if(event.getName().equals(BuiltInLootTables.SNIFFER_DIGGING.location())) {
-            LootPool main = event.getTable().getPool("main");
+            LootPool main = event.getTable().pools.isEmpty() ? null : event.getTable().pools.get(0);
             if (main != null) {
                 ArrayList<LootPoolEntryContainer> entries = new ArrayList<>(((AccessorLootPool) main).zeta$getLootPoolEntries());
                 entries.add(LootItem.lootTableItem(ancient_sapling).build());

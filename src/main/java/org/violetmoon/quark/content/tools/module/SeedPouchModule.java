@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -32,9 +33,9 @@ public class SeedPouchModule extends ZetaModule {
 	@Hint
 	public static Item seed_pouch;
 
-	public static final TagKey<Item> seedPouchHoldableTag = ItemTags.create(Quark.asResource("seed_pouch_holdable"));
-	public static final TagKey<Item> seedPouchFertilizersTag = ItemTags.create(Quark.asResource("seed_pouch_fertilizers"));
-	public static final TagKey<Item> seedPouchVerticalPlacementTag = ItemTags.create(Quark.asResource("seed_pouch_vertical_placement"));
+	public static final TagKey<Item> seedPouchHoldableTag = TagKey.create(Registries.ITEM, Quark.asResource("seed_pouch_holdable"));
+	public static final TagKey<Item> seedPouchFertilizersTag = TagKey.create(Registries.ITEM, Quark.asResource("seed_pouch_fertilizers"));
+	public static final TagKey<Item> seedPouchVerticalPlacementTag = TagKey.create(Registries.ITEM, Quark.asResource("seed_pouch_vertical_placement"));
 
 	@Config
 	public static int maxItems = 640;

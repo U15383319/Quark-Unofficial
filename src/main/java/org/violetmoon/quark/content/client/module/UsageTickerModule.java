@@ -18,9 +18,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import net.neoforged.neoforge.common.NeoForge;
+import org.violetmoon.zeta.client.VanillaGuiLayers;
 import org.violetmoon.quark.api.IUsageTickerOverride;
+import org.violetmoon.quark.api.event.QuarkApiEvents;
 import org.violetmoon.quark.api.event.UsageTickerEvent;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.zeta.client.event.play.ZClientTick;
@@ -216,9 +216,8 @@ public class UsageTickerModule extends ZetaModule {
 						returnStack = ItemStack.EMPTY;
 				}
 
-				//TODO ZETA: readd this
 				UsageTickerEvent.GetStack event = new UsageTickerEvent.GetStack(slot, returnStack, stack, count, renderPass, player);
-				NeoForge.EVENT_BUS.post(event);
+				QuarkApiEvents.USAGE_TICKER_GET_STACK.invoker().accept(event);
 				return event.isCanceled() ? ItemStack.EMPTY : event.getResultStack();
 			}
 
@@ -243,9 +242,8 @@ public class UsageTickerModule extends ZetaModule {
 					val = Math.max(total, displayStack.getCount());
 				}
 
-				//TODO ZETA: readd this
 				UsageTickerEvent.GetCount event = new UsageTickerEvent.GetCount(slot, displayStack, original, val, renderPass, player);
-				NeoForge.EVENT_BUS.post(event);
+				QuarkApiEvents.USAGE_TICKER_GET_COUNT.invoker().accept(event);
 				return event.isCanceled() ? 0 : event.getResultCount();
 			}
 

@@ -3,6 +3,8 @@ package org.violetmoon.quark.content.mobs.module;
 import com.google.common.collect.ImmutableSet;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
@@ -25,7 +27,6 @@ import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.registries.DeferredRegister;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.base.handler.QuarkSounds;
 import org.violetmoon.quark.content.mobs.client.render.entity.CrabRenderer;
@@ -93,17 +94,20 @@ public class CrabsModule extends ZetaModule {
 	public static Item crab_bucket;
 
 
-	// MobEffects and Potions need a static holder - DeferredRegistry is MANDATORY for Neoforge
-	public static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, Quark.MOD_ID);
-	public static final DeferredRegister<Potion> POTIONS = DeferredRegister.create(Registries.POTION, Quark.MOD_ID);
-	public static final Holder<MobEffect> RESILIENCE = EFFECTS.register("resilience", () -> new ZetaEffect(MobEffectCategory.BENEFICIAL, 0x5b1a04)
-					.addAttributeModifier(Attributes.KNOCKBACK_RESISTANCE, Quark.asResource("resilience_knockback_resistance"), 0.5, AttributeModifier.Operation.ADD_VALUE));
+	public static Holder<MobEffect> RESILIENCE;
 	public static Holder<Potion> RESILIENCE_NORMAL;
 	public static Holder<Potion> RESILIENCE_LONG;
 	public static Holder<Potion> RESILIENCE_STRONG;
 
 	@LoadEvent
 	public final void register(ZRegister event) {
+		RESILIENCE = Registry.registerForHolder(
+				BuiltInRegistries.MOB_EFFECT,
+				Quark.asResource("resilience"),
+				new ZetaEffect(MobEffectCategory.BENEFICIAL, 0x5b1a04)
+						.addAttributeModifier(Attributes.KNOCKBACK_RESISTANCE, Quark.asResource("resilience_knockback_resistance"), 0.5, AttributeModifier.Operation.ADD_VALUE)
+		);
+		resilience = RESILIENCE.value();
         CreativeTabManager.startChain(CreativeModeTabs.FOOD_AND_DRINKS, false, false, Items.PUFFERFISH);
         crab_leg = new ZetaItem("crab_leg", this, new Item.Properties()
 				.food(new FoodProperties.Builder()
@@ -133,13 +137,13 @@ public class CrabsModule extends ZetaModule {
         Quark.ZETA.entitySpawn.registerSpawn(crabType, MobCategory.CREATURE, SpawnPlacementTypes.ON_GROUND, Types.MOTION_BLOCKING_NO_LEAVES, Crab::spawnPredicate, spawnConfig);
 		Quark.ZETA.entitySpawn.addEgg(this, crabType, 0x893c22, 0x916548, spawnConfig);
 
-		event.getAdvancementModifierRegistry().addModifier(new FuriousCocktailModifier(this, () -> enableBrewing, Set.of(Holder.direct(resilience)))
+		event.getAdvancementModifierRegistry().addModifier(new FuriousCocktailModifier(this, () -> enableBrewing, Set.of(RESILIENCE))
 				.setCondition(() -> resilienceRequiredForAllEffects));
 		event.getAdvancementModifierRegistry().addModifier(new TwoByTwoModifier(this, ImmutableSet.of(crabType)));
 		event.getAdvancementModifierRegistry().addModifier(new BalancedDietModifier(this, ImmutableSet.of(crab_leg, cookedCrabLeg)));
-        RESILIENCE_NORMAL = POTIONS.register("resilience", () -> new ZetaPotion(this, "quark.resilience", new MobEffectInstance(RESILIENCE, 3600)).setCondition(() -> enableBrewing));
-        RESILIENCE_LONG = POTIONS.register("long_resilience", () -> new ZetaPotion(this, "quark.resilience", new MobEffectInstance(RESILIENCE, 9600)).setCondition(() -> enableBrewing));
-        RESILIENCE_STRONG = POTIONS.register("strong_resilience", () -> new ZetaPotion(this, "quark.resilience", new MobEffectInstance(RESILIENCE, 1800, 1)).setCondition(() -> enableBrewing));
+		RESILIENCE_NORMAL = Registry.registerForHolder(BuiltInRegistries.POTION, Quark.asResource("resilience"), new ZetaPotion(this, "quark.resilience", new MobEffectInstance(RESILIENCE, 3600)).setCondition(() -> enableBrewing));
+		RESILIENCE_LONG = Registry.registerForHolder(BuiltInRegistries.POTION, Quark.asResource("long_resilience"), new ZetaPotion(this, "quark.resilience", new MobEffectInstance(RESILIENCE, 9600)).setCondition(() -> enableBrewing));
+		RESILIENCE_STRONG = Registry.registerForHolder(BuiltInRegistries.POTION, Quark.asResource("strong_resilience"), new ZetaPotion(this, "quark.resilience", new MobEffectInstance(RESILIENCE, 1800, 1)).setCondition(() -> enableBrewing));
 
     }
 	

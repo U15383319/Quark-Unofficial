@@ -24,12 +24,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import org.jetbrains.annotations.NotNull;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.base.components.QuarkDataComponents;
@@ -55,21 +52,12 @@ public class EnchantedBookTooltips {
 		testItems = null;
 	}
 
-	//hack workaround until a better shape is found. will leave like this since rewrite is coming anyways
-	@EventBusSubscriber(value = Dist.CLIENT)
-	public static class LevelLifecycle {
-
-		@SubscribeEvent
-		public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
-			additionalStacks = null;
-		}
-
-		@SubscribeEvent
-		public static void onTagsUpdated(TagsUpdatedEvent event) {
-			//server thread fires this too in singleplayer
-			if(event.getUpdateCause() == TagsUpdatedEvent.UpdateCause.CLIENT_PACKET_RECEIVED)
+	public static void registerClientEvents() {
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> additionalStacks = null);
+		CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> {
+			if (client)
 				additionalStacks = null;
-		}
+		});
 	}
 
 	public static void makeTooltip(ZGatherTooltipComponents event) {
@@ -118,8 +106,8 @@ public class EnchantedBookTooltips {
 			if(item instanceof IDisableable<?> disableable && !disableable.isEnabled())
 				continue;
 
-			if(!stack.isEmpty() && stack.supportsEnchantment(e)) {
-				if((!stack.isPrimaryItemFor(e) || !stack.isEnchantable() || Quark.ZETA.itemExtensions.get(stack).getEnchantmentValueZeta(stack) <= 0))
+			if(!stack.isEmpty() && e.value().canEnchant(stack)) {
+				if((!e.value().isPrimaryItem(stack) || !stack.isEnchantable() || Quark.ZETA.itemExtensions.get(stack).getEnchantmentValueZeta(stack) <= 0))
 					continue;
 				list.add(stack);
 			}
@@ -192,7 +180,7 @@ public class EnchantedBookTooltips {
 
 			ItemStack stack = item.value().getDefaultInstance();
 			enchantments.listElements()
-					.filter(e -> stack.supportsEnchantment(e) && stack.isPrimaryItemFor(e))
+					.filter(e -> e.value().canEnchant(stack) && e.value().isPrimaryItem(stack))
 					.forEach(
 							ench -> additionalStacks.put(ench.key(), stack));
 

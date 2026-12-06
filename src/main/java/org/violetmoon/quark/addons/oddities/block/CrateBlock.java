@@ -30,6 +30,7 @@ import org.violetmoon.quark.addons.oddities.block.be.CrateBlockEntity;
 import org.violetmoon.quark.addons.oddities.module.CrateModule;
 import org.violetmoon.zeta.block.ZetaBlock;
 import org.violetmoon.zeta.module.ZetaModule;
+import org.violetmoon.zetaimplfabric.menu.ZetaMenus;
 
 public class CrateBlock extends ZetaBlock implements EntityBlock {
 
@@ -74,7 +75,7 @@ public class CrateBlock extends ZetaBlock implements EntityBlock {
 			BlockEntity be = worldIn.getBlockEntity(pos);
 			if(be instanceof CrateBlockEntity crate) {
 				if(player instanceof ServerPlayer serverPlayer)
-					serverPlayer.openMenu(crate, pos);
+					ZetaMenus.openScreen(serverPlayer, crate, pos);
 
 				PiglinAi.angerNearbyPiglins(player, true);
 			}

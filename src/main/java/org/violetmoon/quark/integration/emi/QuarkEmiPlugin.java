@@ -9,6 +9,7 @@ import org.violetmoon.quark.addons.oddities.client.screen.CrateScreen;
 import org.violetmoon.quark.addons.oddities.module.BackpackModule;
 import org.violetmoon.quark.addons.oddities.module.MatrixEnchantingModule;
 import org.violetmoon.quark.addons.oddities.util.Influence;
+import org.violetmoon.quark.addons.oddities.util.InfluenceLocations;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.content.building.module.VariantFurnacesModule;
 import org.violetmoon.quark.content.tools.item.AncientTomeItem;
@@ -29,18 +30,24 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.Bounds;
 import dev.emi.emi.api.widget.WidgetHolder;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
@@ -52,7 +59,7 @@ import net.minecraft.world.level.block.Blocks;
  */
 public class QuarkEmiPlugin implements EmiPlugin {
 
-	public static final ResourceLocation INFLUENCE_ID = new ResourceLocation(Quark.MOD_ID, "influence");
+	public static final ResourceLocation INFLUENCE_ID = Quark.asResource("influence");
 
 	@Override
 	public void register(EmiRegistry registry) {
@@ -79,7 +86,7 @@ public class QuarkEmiPlugin implements EmiPlugin {
 			}
 
 		if(Quark.ZETA.modules.isEnabled(BackpackModule.class))
-			registry.addRecipeHandler(BackpackModule.menyType, new BackpackEmiRecipeHandler());
+			registry.addRecipeHandler(BackpackModule.menuType, new BackpackEmiRecipeHandler());
 
 		registry.addExclusionArea(CrateScreen.class, (screen, out) -> screen.getExtraAreas()
 				.forEach(area -> out.accept(new Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight()))));
@@ -90,6 +97,10 @@ public class QuarkEmiPlugin implements EmiPlugin {
 	}
 
 	private static void registerInfluences(EmiRegistry registry) {
+		Level level = Minecraft.getInstance().level;
+		if(level == null)
+			return;
+
 		EmiStack table = EmiStack.of(MatrixEnchantingModule.automaticallyConvert ? Blocks.ENCHANTING_TABLE : MatrixEnchantingModule.matrixEnchanter);
 		EmiRecipeCategory category = new EmiRecipeCategory(INFLUENCE_ID, EmiStack.of(MatrixEnchantingModule.matrixEnchanter)) {
 			@Override
@@ -102,15 +113,16 @@ public class QuarkEmiPlugin implements EmiPlugin {
 
 		for(DyeColor color : DyeColor.values()) {
 			Block candle = MatrixEnchantingTableBlockEntity.CANDLES.get(color.getId());
-			addInfluence(registry, category, candle, MatrixEnchantingModule.candleInfluences.get(color));
+			addInfluence(registry, category, level, candle, MatrixEnchantingModule.candleInfluences.get(color));
 		}
 		for(var entry : MatrixEnchantingModule.customInfluences.entrySet())
-			addInfluence(registry, category, entry.getKey().getBlock(), entry.getValue().influence());
+			addInfluence(registry, category, level, entry.getKey().getBlock(), entry.getValue().influence());
 	}
 
-	private static void addInfluence(EmiRegistry registry, EmiRecipeCategory category, Block block, Influence influence) {
-		if(influence == null)
+	private static void addInfluence(EmiRegistry registry, EmiRecipeCategory category, Level level, Block block, InfluenceLocations locations) {
+		if(locations == null)
 			return;
+		Influence influence = locations.toInfluence(level);
 		ResourceLocation key = BuiltInRegistries.BLOCK.getKey(block);
 		InfluenceEmiRecipe recipe = new InfluenceEmiRecipe(category, synthetic("influence", key.getNamespace(), key.getPath()), block, influence);
 		if(recipe.hasAny())
@@ -118,9 +130,9 @@ public class QuarkEmiPlugin implements EmiPlugin {
 	}
 
 	private static void registerAncientTomes(EmiRegistry registry) {
-		for(Enchantment enchant : AncientTomesModule.validEnchants) {
-			ResourceLocation key = BuiltInRegistries.ENCHANTMENT.getKey(enchant);
-			int max = enchant.getMaxLevel();
+		for(Holder<Enchantment> enchant : AncientTomesModule.validEnchants) {
+			ResourceLocation key = enchant.unwrapKey().map(ResourceKey::location).orElse(Quark.asResource("unknown"));
+			int max = enchant.value().getMaxLevel();
 			registry.addRecipe(new QuarkEmiAnvilRecipe(synthetic("ancient_tome", key.getNamespace(), key.getPath()),
 					EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchant, max)),
 					AncientTomeItem.getEnchantedItemStack(enchant),
@@ -132,7 +144,7 @@ public class QuarkEmiPlugin implements EmiPlugin {
 	private static void registerPickarangRepairs(EmiRegistry registry, Item pickarang, Item material) {
 		ResourceLocation key = BuiltInRegistries.ITEM.getKey(pickarang);
 		ItemStack nearlyBroken = new ItemStack(pickarang);
-		nearlyBroken.setDamageValue(nearlyBroken.getMaxDamage());
+		nearlyBroken.setDamageValue(nearlyBroken.getMaxDamage() - 1);
 		ItemStack veryDamaged = nearlyBroken.copy();
 		veryDamaged.setDamageValue(veryDamaged.getMaxDamage() * 3 / 4);
 		ItemStack damaged = nearlyBroken.copy();
@@ -151,7 +163,9 @@ public class QuarkEmiPlugin implements EmiPlugin {
 			ResourceLocation key = BuiltInRegistries.ITEM.getKey(item);
 			ItemStack left = new ItemStack(item);
 			ItemStack out = left.copy();
-			int max = Quark.ZETA.itemExtensions.get(left).getMaxDamageZeta(left);
+			int max = left.getOrDefault(DataComponents.MAX_DAMAGE, 0);
+			if(max <= 0)
+				continue;
 			left.setDamageValue(max - 1);
 			out.setDamageValue(max - max / 4);
 			for(Item repair : DiamondRepairModule.repairChanges.get(item)) {
@@ -192,13 +206,13 @@ public class QuarkEmiPlugin implements EmiPlugin {
 		var level = Minecraft.getInstance().level;
 		if(level == null)
 			return;
-		for(var recipe : registry.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
-			if(!(recipe instanceof ElytraDuplicationRecipe elytra))
+		for(RecipeHolder<CraftingRecipe> holder : registry.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
+			if(!(holder.value() instanceof ElytraDuplicationRecipe elytra))
 				continue;
 			List<EmiIngredient> inputs = new ArrayList<>();
 			for(Ingredient ingredient : elytra.getIngredients())
 				inputs.add(EmiIngredient.of(ingredient));
-			ResourceLocation id = elytra.getId();
+			ResourceLocation id = holder.id();
 			registry.addRecipe(new EmiCraftingRecipe(inputs, EmiStack.of(elytra.getResultItem(level.registryAccess())),
 					synthetic("elytra_duplication", id.getNamespace(), id.getPath()), true) {
 				@Override
@@ -217,6 +231,6 @@ public class QuarkEmiPlugin implements EmiPlugin {
 
 	// EMI ids of recipes that aren't data pack recipes start with "/"
 	private static ResourceLocation synthetic(String... path) {
-		return new ResourceLocation(Quark.MOD_ID, "/" + String.join("/", path));
+		return Quark.asResource("/" + String.join("/", path));
 	}
 }

@@ -38,7 +38,7 @@ public class FuelTooltips {
 				}
 				if(count == 0){
 					//for fuel times added with item class getBurnTime overrides
-					count = stack.getItem().getBurnTime(stack, RecipeType.SMELTING);
+					count = Quark.ZETA.itemExtensions.get(stack).getBurnTimeZeta(stack, RecipeType.SMELTING);
 				}
 
 

@@ -27,12 +27,14 @@ import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.*;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import org.violetmoon.zeta.item.handler.IItemHandler;
+import org.violetmoon.zeta.item.handler.IItemStackHandlerProvider;
+import org.violetmoon.zeta.item.handler.ItemHandlers;
+import org.violetmoon.zeta.item.handler.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.violetmoon.quark.addons.oddities.inventory.BackpackContainer;
+import org.violetmoon.quark.addons.oddities.inventory.BackpackItemHandler;
 import org.violetmoon.quark.addons.oddities.inventory.BackpackMenu;
 import org.violetmoon.quark.addons.oddities.module.BackpackModule;
 import org.violetmoon.quark.base.Quark;
@@ -47,7 +49,7 @@ import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
-public class BackpackItem extends ArmorItem implements IZetaItem, IZetaItemExtensions, MenuProvider {
+public class BackpackItem extends ArmorItem implements IZetaItem, IZetaItemExtensions, IItemStackHandlerProvider, MenuProvider {
 
 	private static final ResourceLocation WORN_TEXTURE = Quark.asResource("textures/misc/backpack_worn.png");
 	private static final ResourceLocation WORN_OVERLAY_TEXTURE = Quark.asResource("textures/misc/backpack_worn_overlay.png");
@@ -145,7 +147,12 @@ public class BackpackItem extends ArmorItem implements IZetaItem, IZetaItemExten
 	}
 
 	@Override
-	public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+	public IItemHandler getItemHandler(ItemStack stack) {
+		return new BackpackItemHandler(stack);
+	}
+
+	@Override
+	public ResourceLocation getArmorTextureZeta(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
 		return layer != null && layer.texture(innerModel).getPath().contains("overlay") ? WORN_OVERLAY_TEXTURE : WORN_TEXTURE;
 	}
 
@@ -212,7 +219,7 @@ public class BackpackItem extends ArmorItem implements IZetaItem, IZetaItemExten
 	public boolean onEntityItemUpdateZeta(ItemStack stack, ItemEntity entityItem) {
 		if (BackpackModule.superOpMode || entityItem.level().isClientSide) return false;
 
-		Optional<IItemHandler> handlerOpt = Optional.ofNullable(stack.getCapability(Capabilities.ItemHandler.ITEM, null));
+		Optional<IItemHandler> handlerOpt = ItemHandlers.get(stack);
 
 		if (handlerOpt.isEmpty()) return false;
 

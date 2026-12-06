@@ -12,7 +12,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.client.gui.widget.ExtendedSlider;
+import org.violetmoon.zeta.client.widget.ZetaSlider;
 import org.jetbrains.annotations.NotNull;
 import org.violetmoon.quark.base.config.type.ConvulsionMatrixConfig;
 import org.violetmoon.zeta.client.ZetaClient;
@@ -68,7 +68,7 @@ public class ConvulsionMatrixClientDefinition implements ClientDefinitionExt<Sec
 	}
 
 	class ConvulsionMatrixInputScreen extends AbstractSectionInputScreen {
-		ExtendedSlider[] sliders = new ExtendedSlider[9];
+		ZetaSlider[] sliders = new ZetaSlider[9];
 
 		public ConvulsionMatrixInputScreen(ZetaClient zc, Screen parent, ChangeSet changes, SectionDefinition def) {
 			super(zc, parent, changes, def);
@@ -120,8 +120,8 @@ public class ConvulsionMatrixClientDefinition implements ClientDefinitionExt<Sec
 
 		private static final Component EMPTY = Component.empty();
 
-		private ExtendedSlider makeSliderPlease(int x, int y, int width, int height, ValueDefinition<List<Double>> binding, int bindingIndex) {
-			return new ExtendedSlider(x, y, width, height, EMPTY, EMPTY, 0d, 2d, 0d, 0, 1, false) {
+		private ZetaSlider makeSliderPlease(int x, int y, int width, int height, ValueDefinition<List<Double>> binding, int bindingIndex) {
+			return new ZetaSlider(x, y, width, height, EMPTY, EMPTY, 0d, 2d, 0d, 0, 1, false) {
 				@Override
 				public void setValue(double value) {
 					super.setValue(value);
@@ -168,7 +168,7 @@ public class ConvulsionMatrixClientDefinition implements ClientDefinitionExt<Sec
 			//copied from the original
 			int sliders = 0;
 			for (Renderable renderable : renderables) {
-				if (renderable instanceof ExtendedSlider slider) {
+				if (renderable instanceof ZetaSlider slider) {
 					switch (sliders) {
 						case 0 -> {
 							guiGraphics.drawString(font, "R =", slider.getX() - 20, slider.getY() + 5, 0xFF0000);
@@ -247,7 +247,7 @@ public class ConvulsionMatrixClientDefinition implements ClientDefinitionExt<Sec
 			return values;
 		}
 
-		private double snap(ExtendedSlider slider) {
+		private double snap(ZetaSlider slider) {
 			double val = slider.getValue();
 			val = snap(val, 0.5, slider);
 			val = snap(val, 1.0, slider);
@@ -255,7 +255,7 @@ public class ConvulsionMatrixClientDefinition implements ClientDefinitionExt<Sec
 			return val;
 		}
 
-		private double snap(double val, double correct, ExtendedSlider slider) {
+		private double snap(double val, double correct, ZetaSlider slider) {
 			if(Math.abs(val - correct) < 0.02) {
 				slider.setValue(correct);
 				return correct;

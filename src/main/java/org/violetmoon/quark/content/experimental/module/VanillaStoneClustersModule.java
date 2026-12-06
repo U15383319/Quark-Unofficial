@@ -6,7 +6,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.GenerationStep.Decoration;
-import net.neoforged.neoforge.common.Tags;
+import org.violetmoon.zeta.util.ZetaTags;
 import org.violetmoon.quark.base.util.QuarkWorldGenWeights;
 import org.violetmoon.quark.content.world.config.BigStoneClusterConfig;
 import org.violetmoon.quark.content.world.gen.BigStoneClusterGenerator;
@@ -42,7 +42,7 @@ public class VanillaStoneClustersModule extends ZetaModule {
 	@Config
 	public static BigStoneClusterConfig granite = bob(BiomeTags.IS_MOUNTAIN).build();
 	@Config
-	public static BigStoneClusterConfig diorite = bob(Tags.Biomes.IS_SAVANNA, Tags.Biomes.IS_JUNGLE, Tags.Biomes.IS_MUSHROOM).build();
+	public static BigStoneClusterConfig diorite = bob(ZetaTags.Biomes.IS_SAVANNA, ZetaTags.Biomes.IS_JUNGLE, ZetaTags.Biomes.IS_MUSHROOM).build();
 	@Config
 	public static BigStoneClusterConfig andesite = bob(BiomeTags.IS_FOREST).build();
 

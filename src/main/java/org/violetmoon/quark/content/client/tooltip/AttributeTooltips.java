@@ -61,10 +61,14 @@ public class AttributeTooltips {
 
 	@Nullable
 	private static AttributeIconEntry getIconForAttribute(Holder<Attribute> attribute) {
-		ResourceLocation loc = attribute.getKey().location();
+		ResourceLocation loc = attribute.unwrapKey().map(k -> k.location()).orElse(null);
 		if(loc != null)
 			return attributes.get(loc);
 		return null;
+	}
+
+	private static ItemAttributeModifiers getModifiers(ItemStack stack) {
+		return stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
 	}
 
 	private static MutableComponent format(ItemAttributeModifiers.Entry entry, double baseVal) {
@@ -94,7 +98,7 @@ public class AttributeTooltips {
 	public static void makeTooltip(ZGatherTooltipComponents event) {
 		ItemStack stack = event.getItemStack();
 
-		if (!Screen.hasShiftDown() && stack.getAttributeModifiers() != null && !stack.getAttributeModifiers().modifiers().isEmpty()) {
+		if (!Screen.hasShiftDown() && !getModifiers(stack).modifiers().isEmpty()) {
 			if (Minecraft.getInstance().player == null) return;
             if (!event.getTooltipElements().isEmpty()) {
                 List<Either<FormattedText, TooltipComponent>> tooltipRaw = event.getTooltipElements();
@@ -151,7 +155,7 @@ public class AttributeTooltips {
 	 * @return A simplified set of attribute modifiers. Don't wanna return the actual stack (It would probably cause some issues if it actually combined em)
 	 */
 	public static ItemAttributeModifiers simplifyStackAttributes(ItemStack stack) {
-		ItemAttributeModifiers modifiers = stack.getAttributeModifiers();
+		ItemAttributeModifiers modifiers = getModifiers(stack);
 		List<ItemAttributeModifiers.Entry> simplifiedList = new ArrayList<>();
 
 		for (ItemAttributeModifiers.Entry entry : modifiers.modifiers()) {
@@ -237,7 +241,7 @@ public class AttributeTooltips {
 
 				Minecraft mc = net.minecraft.client.Minecraft.getInstance();
 				Player player = mc.player; // Player will always be available, if it isnt then uhhhh
-				ItemAttributeModifiers modifiers = stack.getAttributeModifiers(); // The attributes of the item.
+				ItemAttributeModifiers modifiers = getModifiers(stack); // The attributes of the item.
 
 				// Sorting has some errors, huh.
 				/*modifiers.modifiers().sort((entry, entry2) -> {
@@ -269,7 +273,7 @@ public class AttributeTooltips {
 
 					if (!comparedItem.isEmpty() && !comparedItem.equals(stack) &&
 							comparedItem.has(DataComponents.ATTRIBUTE_MODIFIERS) &&
-							!comparedItem.getAttributeModifiers().modifiers().isEmpty()) {
+							!getModifiers(comparedItem).modifiers().isEmpty()) {
 						ItemAttributeModifiers differenceInModifiers = compareAttributesOfStacks(comparedItem, stack);
 
 						for (ItemAttributeModifiers.Entry entry : simplifyStackAttributes(stack).modifiers()) {
@@ -310,7 +314,7 @@ public class AttributeTooltips {
 		@Override
 		public int getHeight() {
 			int y = 0;
-			ItemAttributeModifiers modifiers = stack.getAttributeModifiers();
+			ItemAttributeModifiers modifiers = getModifiers(stack);
 			if (modifiers.showInTooltip()) {
 				List<EquipmentSlotGroup> groups = new ArrayList<>();
 				for (ItemAttributeModifiers.Entry entry : modifiers.modifiers()) {
@@ -324,7 +328,7 @@ public class AttributeTooltips {
 		@Override
 		public int getWidth(@NotNull Font font) {
 			int width = 8;
-			ItemAttributeModifiers modifiers = stack.getAttributeModifiers();
+			ItemAttributeModifiers modifiers = getModifiers(stack);
 			Minecraft mc = Minecraft.getInstance();
 
 			if (modifiers.showInTooltip()) {

@@ -5,6 +5,7 @@ import com.google.common.collect.Multimap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -17,6 +18,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectUtil;
@@ -49,8 +51,6 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.violetmoon.quark.base.Quark;
@@ -257,7 +257,7 @@ public abstract class AbstractPickarang<T extends AbstractPickarang<T>> extends 
 		}
 		ItemStack pickarang = getStack();
 
-		ItemAttributeModifiers modifiers = pickarang.getAttributeModifiers();
+		ItemAttributeModifiers modifiers = pickarang.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
 		Multimap<Holder<Attribute>, AttributeModifier> attributeModifiers = ArrayListMultimap.create();
 
 		for (ItemAttributeModifiers.Entry entry : modifiers.modifiers()) {
@@ -339,7 +339,7 @@ public abstract class AbstractPickarang<T extends AbstractPickarang<T>> extends 
 		if(f == -1.0F) {
 			return 0.0F;
 		} else {
-			float i = EventHooks.doPlayerHarvestCheck(player, state, level, pos) ? 30 : 100;
+			float i = player.hasCorrectToolForDrops(state) ? 30 : 100;
 			float digSpeed = getPlayerDigSpeed(player, state, pos);
 			return (digSpeed / (f * i));
 		}
@@ -363,10 +363,9 @@ public abstract class AbstractPickarang<T extends AbstractPickarang<T>> extends 
 
 			f *= f1;
 		}
-		if(this.isEyeInFluidType(NeoForgeMod.WATER_TYPE.value())) {
+		if(this.isEyeInFluid(FluidTags.WATER)) {
 			f /= 5.0F;
 		}
-		f = EventHooks.getBreakSpeed(player, state, f, pos);
 		return f;
 	}
 

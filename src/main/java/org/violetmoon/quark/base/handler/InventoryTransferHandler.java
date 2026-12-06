@@ -8,10 +8,10 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.SlotItemHandler;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import org.violetmoon.zeta.item.handler.IItemHandler;
+import org.violetmoon.zeta.item.handler.InvWrapper;
+import org.violetmoon.zeta.item.handler.ItemHandlerHelper;
+import org.violetmoon.zeta.item.handler.SlotItemHandler;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 import org.violetmoon.quark.api.IQuarkButtonAllowed;
@@ -300,7 +300,7 @@ public class InventoryTransferHandler {
 		private Slot getSlot(int slotId) {
 			Container inv = getInv();
 			for(Slot slot : container.slots)
-				if(slot.container == inv && slot.getSlotIndex() == slotId)
+				if(slot.container == inv && slot.getContainerSlot() == slotId)
 					return slot;
 
 			return null;

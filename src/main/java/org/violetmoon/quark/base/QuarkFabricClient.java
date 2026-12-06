@@ -1,5 +1,8 @@
 package org.violetmoon.quark.base;
 
+import org.violetmoon.quark.addons.oddities.client.particle.MagnetParticleRenderType;
+import org.violetmoon.quark.catnip.animation.AnimationTickHolder;
+import org.violetmoon.quark.content.client.tooltip.EnchantedBookTooltips;
 import org.violetmoon.zetaimplfabric.client.FabricZetaClient;
 import org.violetmoon.zetaimplfabric.mod.ZetaModFabricClient;
 
@@ -14,6 +17,9 @@ public class QuarkFabricClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		ZetaModFabricClient.ensureInitialized();
 
+		AnimationTickHolder.registerClientEvents();
+		MagnetParticleRenderType.registerClient();
+		EnchantedBookTooltips.registerClientEvents();
 		((FabricZetaClient) QuarkClient.ZETA_CLIENT).finishClientSetup();
 	}
 }

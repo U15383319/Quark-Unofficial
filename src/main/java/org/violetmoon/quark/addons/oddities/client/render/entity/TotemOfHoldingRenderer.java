@@ -22,7 +22,7 @@ import org.violetmoon.quark.base.Quark;
 
 public class TotemOfHoldingRenderer extends EntityRenderer<TotemOfHoldingEntity> {
 
-	private static final ModelResourceLocation LOCATION_MODEL = ModelResourceLocation.standalone(Quark.asResource("extra/totem_of_holding"));
+	private static final ResourceLocation LOCATION_MODEL = Quark.asResource("extra/totem_of_holding");
 
 	public TotemOfHoldingRenderer(EntityRendererProvider.Context context) {
 		super(context);

@@ -8,7 +8,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.ItemAbilities;
+import org.violetmoon.zeta.util.ItemAbilities;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.content.building.block.WoodPostBlock;
 import org.violetmoon.zeta.event.bus.LoadEvent;

@@ -20,9 +20,10 @@ import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackSelectionConfig;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.RepositorySource;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import net.neoforged.neoforge.network.PacketDistributor;
+import org.violetmoon.zeta.client.VanillaGuiLayers;
+import org.violetmoon.quark.catnip.net.base.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 import org.violetmoon.quark.base.QuarkClient;
 import org.violetmoon.quark.base.handler.ContributorRewardHandler;
@@ -122,7 +123,9 @@ public class EmotesModule extends ZetaModule {
 			if(!emotesDir.exists())
 				emotesDir.mkdirs();
 
-			mc.getResourcePackRepository().addPackFinder(packConsumer -> {
+			var repo = mc.getResourcePackRepository();
+			var mutableSources = new java.util.LinkedHashSet<>(repo.sources);
+			mutableSources.add((RepositorySource) packConsumer -> {
 				Client.resourcePack = new CustomEmoteIconResourcePack();
 
 				Pack.ResourcesSupplier resourcesSupplier = new Pack.ResourcesSupplier() {
@@ -141,6 +144,7 @@ public class EmotesModule extends ZetaModule {
 				Pack t = Pack.readMetaAndCreate(pli, resourcesSupplier, PackType.CLIENT_RESOURCES, new PackSelectionConfig(true, Pack.Position.TOP, true));
 				packConsumer.accept(Objects.requireNonNull(t, "Couldn't create emotes pack"));
 			});
+			repo.sources = mutableSources;
 		}
 
 		@LoadEvent

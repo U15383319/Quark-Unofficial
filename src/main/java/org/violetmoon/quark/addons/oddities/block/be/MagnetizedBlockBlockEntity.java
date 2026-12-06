@@ -315,7 +315,7 @@ public class MagnetizedBlockBlockEntity extends BlockEntity {
 
 	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-		return writeNBTData(serializeAttachments(provider), false);
+		return writeNBTData(new CompoundTag(), false);
 	}
 
 	@Override

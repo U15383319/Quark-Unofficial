@@ -1,5 +1,6 @@
 package org.violetmoon.quark.content.management.inventory;
 
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
@@ -39,8 +40,10 @@ public class HeldShulkerBoxContainer implements Container, MenuProvider {
         }
 
         if (stack.has(DataComponents.CONTAINER) && gotBe != null) {
-            for (int i = 0; i < stack.get(DataComponents.CONTAINER).getSlots(); i++) {
-                gotBe.setItem(i, stack.get(DataComponents.CONTAINER).getStackInSlot(i));
+            NonNullList<ItemStack> items = NonNullList.withSize(gotBe.getContainerSize(), ItemStack.EMPTY);
+            stack.get(DataComponents.CONTAINER).copyInto(items);
+            for (int i = 0; i < items.size(); i++) {
+                gotBe.setItem(i, items.get(i));
             }
         }
 

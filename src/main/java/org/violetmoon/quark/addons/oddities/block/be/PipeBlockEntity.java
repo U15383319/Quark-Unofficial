@@ -27,7 +27,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEvent.Context;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
- import net.neoforged.neoforge.capabilities.Capabilities;
+ import org.violetmoon.zeta.item.handler.ItemHandlers;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 import org.violetmoon.quark.addons.oddities.block.pipe.BasePipeBlock;
@@ -439,7 +439,7 @@ public class PipeBlockEntity extends SimpleInventoryBlockEntity {
 		if(tile != null) {
 			if (tile instanceof PipeBlockEntity)
 				return ConnectionType.PIPE;
-			else if (tile instanceof Container || tile.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, tile.getBlockPos(), face.getOpposite()) != null)
+			else if (tile instanceof Container || ItemHandlers.get(tile, face.getOpposite()).isPresent())
 				return canHaveOffset(state, pos, world, face) ? ConnectionType.TERMINAL_OFFSET : ConnectionType.TERMINAL;
 		}
 

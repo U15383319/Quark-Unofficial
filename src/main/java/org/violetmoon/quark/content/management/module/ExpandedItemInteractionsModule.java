@@ -34,12 +34,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.network.PacketDistributor;
+import org.violetmoon.zeta.item.handler.IItemHandler;
+import org.violetmoon.zeta.item.handler.ItemHandlerHelper;
+import org.violetmoon.zeta.item.handler.ItemHandlers;
+import org.violetmoon.zeta.item.handler.ItemStackHandler;
+import org.violetmoon.zetaimplfabric.menu.ZetaMenus;
+import org.violetmoon.quark.catnip.net.base.PacketDistributor;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.base.config.QuarkGeneralConfig;
 import org.violetmoon.quark.base.handler.SimilarBlockTypeHandler;
@@ -103,7 +103,7 @@ public class ExpandedItemInteractionsModule extends ZetaModule {
 
 	@LoadEvent
 	public final void register(ZRegister event) {
-		heldShulkerBoxMenuType = IMenuTypeExtension.create(HeldShulkerBoxMenu::new);
+		heldShulkerBoxMenuType = ZetaMenus.create(HeldShulkerBoxMenu::new);
 		Quark.ZETA.registry.register(heldShulkerBoxMenuType, "held_shulker_box", Registries.MENU);
 	}
 
@@ -231,7 +231,7 @@ public class ExpandedItemInteractionsModule extends ZetaModule {
 
                 if (slot.mayPickup(player)) {
                     if (slot.mayPlace(currArmor) || (currArmor.isEmpty())) {
-                        if (currArmor.isEmpty() || (!(EnchantmentHelper.getTagEnchantmentLevel(player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.BINDING_CURSE), currArmor) > 0)
+                        if (currArmor.isEmpty() || (!(EnchantmentHelper.getItemEnchantmentLevel(player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.BINDING_CURSE), currArmor) > 0)
 								&& currArmor != stack)) {
                             if (!simulate) {
                                 player.setItemSlot(equipSlot, stack.copy());
@@ -289,10 +289,10 @@ public class ExpandedItemInteractionsModule extends ZetaModule {
 			return false;
 
 		if(isStackedOnMe && canOpenShulkerBox(shulkerStack, incoming, slot, player)) {
-			int lockedSlot = slot.getSlotIndex();
+			int lockedSlot = slot.getContainerSlot();
 			if(player instanceof ServerPlayer splayer) {
 				HeldShulkerBoxContainer container = new HeldShulkerBoxContainer(splayer, lockedSlot);
-				player.openMenu(container, packet -> packet.writeInt(lockedSlot));
+				ZetaMenus.openScreen(splayer, container, packet -> packet.writeInt(lockedSlot));
 			} else
 				player.playSound(SoundEvents.SHULKER_BOX_OPEN, 1F, 1F);
 
@@ -348,12 +348,12 @@ public class ExpandedItemInteractionsModule extends ZetaModule {
 		BlockEntity tile = getShulkerBoxEntity(shulkerBox, player.level().registryAccess());
 
 		if (tile != null) {
-			Optional<IItemHandler> handlerHolder = Optional.ofNullable(shulkerBox.getCapability(Capabilities.ItemHandler.ITEM));
+			Optional<IItemHandler> handlerHolder = ItemHandlers.get(tile);
 			if(handlerHolder.isPresent() && handlerHolder.orElse(new ItemStackHandler()) instanceof IItemHandler handler) {
 				if(SimilarBlockTypeHandler.isShulkerBox(stack) && allowDump) {
 					BlockEntity otherShulker = getShulkerBoxEntity(stack, player.level().registryAccess());
 					if(otherShulker != null) {
-						Optional<IItemHandler> otherHolder = Optional.ofNullable(stack.getCapability(Capabilities.ItemHandler.ITEM));
+						Optional<IItemHandler> otherHolder = ItemHandlers.get(otherShulker);
 						if(otherHolder.isPresent() && otherHolder.orElse(new ItemStackHandler()) instanceof IItemHandler otherHandler) {
 							boolean any = false;
 							for(int i = 0; i < otherHandler.getSlots(); i++) {
@@ -461,9 +461,9 @@ public class ExpandedItemInteractionsModule extends ZetaModule {
 										invertClicks ? "quark.misc.merge_shulker_box.invert"  : "quark.misc.merge_shulker_box"
 										:
 										invertClicks ? "quark.misc.insert_shulker_box.invert" : "quark.misc.insert_shulker_box"
-						).withStyle(ChatFormatting.YELLOW)), x, y, underStack);
+						).withStyle(ChatFormatting.YELLOW)), x, y);
 					} else if(enableShulkerBoxInteraction && SimilarBlockTypeHandler.isShulkerBox(underStack)) {
-						guiGraphics.renderComponentTooltip(mc.font, Screen.getTooltipFromItem(mc, underStack), x, y, underStack);
+						guiGraphics.renderComponentTooltip(mc.font, Screen.getTooltipFromItem(mc, underStack), x, y);
 					}
 
 				}

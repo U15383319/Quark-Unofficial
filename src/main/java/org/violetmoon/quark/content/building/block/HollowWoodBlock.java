@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.ItemAbility;
+import org.violetmoon.zeta.util.ItemAbility;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.violetmoon.quark.base.Quark;
@@ -81,7 +81,7 @@ public class HollowWoodBlock extends HollowFrameBlock {
 	}
 
 	@Override
-	public @Nullable BlockState getToolModifiedState(BlockState state, UseOnContext context, ItemAbility itemAbility, boolean simulate) {
+	public @Nullable BlockState getToolModifiedStateZeta(BlockState state, UseOnContext context, ItemAbility itemAbility, boolean simulate) {
 		if("axe_strip".equals(String.valueOf(itemAbility))) {
 			Vec3 exactPos = context.getClickLocation();
 			BlockPos centerPos = context.getClickedPos();
@@ -98,7 +98,7 @@ public class HollowWoodBlock extends HollowFrameBlock {
 	}
 
 	@Override
-	public boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+	public boolean isFlammableZeta(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
 		return flammable;
 	}
 }

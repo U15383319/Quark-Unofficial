@@ -8,8 +8,6 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.base.client.handler.ModelHandler;
 import org.violetmoon.quark.content.mobs.client.render.entity.ForgottenRenderer;
@@ -83,15 +81,8 @@ public class ForgottenModule extends ZetaModule {
 				forgotten.absMoveTo(epos.x, epos.y, epos.z, entity.getYRot(), entity.getXRot());
 				forgotten.prepareEquipment(event.getLevel().registryAccess(), event.getLevel().getCurrentDifficultyAt(entity.getOnPos()));
 
-				BlockPos pos = BlockPos.containing(event.getX(), event.getY(), event.getZ());
-
-				FinalizeSpawnEvent newEvent = new FinalizeSpawnEvent(forgotten, world, event.getX(), event.getY(), event.getZ(), world.getCurrentDifficultyAt(pos), event.getSpawnType(), null, event.getSpawner());
-				NeoForge.EVENT_BUS.post(newEvent);
-
-				if(!newEvent.isCanceled()) {
-					world.addFreshEntity(forgotten);
-					event.setResult(ZResult.DENY);
-				}
+				world.addFreshEntity(forgotten);
+				event.setResult(ZResult.DENY);
 			}
 		}
 	}

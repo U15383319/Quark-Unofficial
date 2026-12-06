@@ -4,6 +4,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -12,10 +13,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.content.tools.block.CloudBlock;
 import org.violetmoon.quark.content.tools.block.be.CloudBlockEntity;
@@ -79,26 +77,18 @@ public class BottledCloudModule extends ZetaModule {
 	@ZetaLoadModule(clientReplacement = true)
 	public static class Client extends BottledCloudModule {
 
-		public static final ModelResourceLocation MODEL = ModelResourceLocation.standalone(Quark.asResource("extra/cloud"));
+		public static final ResourceLocation MODEL_ID = Quark.asResource("extra/cloud");
+		public static final ModelResourceLocation MODEL = new ModelResourceLocation(MODEL_ID, "standalone");
 
 		@LoadEvent
 		public final void clientSetup(ZClientSetup event) {
 			event.enqueueWork(() -> BlockEntityRenderers.register(blockEntityType, CloudRenderer::new));
+			ParticleFactoryRegistry.getInstance().register(cloudParticle, CloudParticle.Provider::new);
 		}
 
 		@LoadEvent
 		public void registerAdditionalModels(ZAddModels event) {
 			event.register(MODEL);
-		}
-
-		//soo zeta has no events for these
-		@EventBusSubscriber(modid = Quark.MOD_ID, value = Dist.CLIENT)
-		public static class ParticleRegistration {
-
-			@SubscribeEvent
-			public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
-				event.registerSpriteSet(cloudParticle, CloudParticle.Provider::new);
-			}
 		}
 
 	}

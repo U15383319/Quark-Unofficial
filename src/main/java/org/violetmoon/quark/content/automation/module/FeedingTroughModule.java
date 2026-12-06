@@ -24,19 +24,17 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import org.jetbrains.annotations.Nullable;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.content.automation.block.FeedingTroughBlock;
 import org.violetmoon.quark.content.automation.block.be.FeedingTroughBlockEntity;
 import org.violetmoon.quark.content.automation.client.screen.TroughScreen;
 import org.violetmoon.quark.mixin.mixins.accessor.AccessorTemptingSensor;
+import org.violetmoon.quark.mixin.mixins.client.accessor.AccessorMenuScreens;
+import org.violetmoon.zeta.client.event.load.ZClientSetup;
+import org.violetmoon.zetaimplfabric.menu.ZetaMenus;
 import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.event.bus.LoadEvent;
 import org.violetmoon.zeta.event.bus.PlayEvent;
@@ -181,7 +179,7 @@ public class FeedingTroughModule extends ZetaModule {
         PoiType feedingTroughPoi = new PoiType(ImmutableSet.copyOf(feeding_trough.getStateDefinition().getPossibleStates()), 1, 32);
         event.getRegistry().register(feedingTroughPoi, FEEDING_TROUGH_POI_KEY.location(), Registries.POINT_OF_INTEREST_TYPE);
 
-        menuType = IMenuTypeExtension.create((windowId, inv, data) -> new DispenserMenu(windowId, inv));
+        menuType = ZetaMenus.create((windowId, inv, data) -> new DispenserMenu(windowId, inv));
         event.getRegistry().register(menuType, "feeding_trough", Registries.MENU);
     }
 
@@ -292,7 +290,7 @@ public class FeedingTroughModule extends ZetaModule {
         Optional<FakePlayer> any = FREE_FAKE_PLAYERS.stream().findAny();
         if(any.isEmpty()){
             GameProfile dummyProfile = new GameProfile(UUID.randomUUID(), "[FeedingTrough-"+ ++fakePlayersCount+"]");
-            var p = FakePlayerFactory.get(serverLevel, dummyProfile);
+            var p = FakePlayer.get(serverLevel, dummyProfile);
             FREE_FAKE_PLAYERS.add(p);
             return p;
         }
@@ -301,24 +299,12 @@ public class FeedingTroughModule extends ZetaModule {
         }
     }
 
-    // TODO: Replace with Zeta event
-    @EventBusSubscriber
-    public static final class Client {
-
-        @SubscribeEvent
-        public static void clientSetup(RegisterMenuScreensEvent event) {
-            event.register(menuType, TroughScreen::new);
-        }
-    }
-
-    /*
     @ZetaLoadModule(clientReplacement = true)
-    public static final class Client extends FeedingTroughModule{
+    public static final class Client extends FeedingTroughModule {
 
         @LoadEvent
         public void clientSetup(ZClientSetup event) {
-            event.enqueueWork(() -> MenuScreens.register(menuType, TroughScreen::new));
+            event.enqueueWork(() -> AccessorMenuScreens.invokeRegister(menuType, TroughScreen::new));
         }
     }
-     */
 }

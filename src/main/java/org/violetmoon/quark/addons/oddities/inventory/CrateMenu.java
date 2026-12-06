@@ -10,7 +10,7 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import org.violetmoon.quark.catnip.net.base.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.violetmoon.quark.addons.oddities.block.be.CrateBlockEntity;
 import org.violetmoon.quark.addons.oddities.module.CrateModule;
@@ -238,7 +238,7 @@ public class CrateMenu extends AbstractContainerMenu {
 
 		@Override
 		public boolean isActive() {
-			int index = getSlotIndex();
+			int index = getContainerSlot();
 			return index >= scroll && index < scroll + displayedSlots;
 		}
 

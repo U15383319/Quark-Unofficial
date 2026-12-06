@@ -1,11 +1,9 @@
 package org.violetmoon.quark.base;
 
-import org.violetmoon.quark.integration.lootr.client.ClientLootrIntegration;
 import org.violetmoon.quark.integration.lootr.client.IClientLootrIntegration;
-import org.violetmoon.quark.integration.obe.QuarkOBEIntegration;
 import org.violetmoon.zeta.client.ZetaClient;
 import org.violetmoon.zeta.util.ZetaSide;
-import org.violetmoon.zetaimplforge.client.ForgeZetaClient;
+import org.violetmoon.zetaimplfabric.client.FabricZetaClient;
 
 public class QuarkClient {
 
@@ -14,19 +12,16 @@ public class QuarkClient {
 			throw new IllegalAccessError("SOMEONE LOADED QuarkClient ON THE SERVER!!!! DON'T DO THAT!!!!!!");
 		}
 
-		if(Quark.ZETA.isModLoaded("obe")) {
-			QuarkOBEIntegration.init();
-		}
+		// TODO Stage 7: OBE integration
 	}
 
-	public static final ZetaClient ZETA_CLIENT = new ForgeZetaClient(Quark.ZETA);
+	public static final ZetaClient ZETA_CLIENT = new FabricZetaClient(Quark.ZETA);
 
 	public static final String MISC_GROUP = "quark.gui.keygroup.misc";
 	public static final String INV_GROUP = "quark.gui.keygroup.inv";
 	public static final String EMOTE_GROUP = "quark.gui.keygroup.emote";
 
-	public static final IClientLootrIntegration LOOTR_INTEGRATION = Quark.ZETA.modIntegration("lootr",
-			() -> ClientLootrIntegration::new,
-			() -> IClientLootrIntegration.Dummy::new);
+	// TODO Stage 7: Lootr client integration
+	public static final IClientLootrIntegration LOOTR_INTEGRATION = new IClientLootrIntegration.Dummy();
 
 }

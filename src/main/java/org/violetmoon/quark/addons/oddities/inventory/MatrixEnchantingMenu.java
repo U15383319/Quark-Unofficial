@@ -13,7 +13,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.Tags;
+import org.violetmoon.zeta.util.ZetaTags;
 import org.jetbrains.annotations.NotNull;
 import org.violetmoon.quark.addons.oddities.block.be.MatrixEnchantingTableBlockEntity;
 import org.violetmoon.quark.addons.oddities.module.MatrixEnchantingModule;
@@ -71,7 +71,7 @@ public class MatrixEnchantingMenu extends AbstractContainerMenu {
 	}
 
 	private boolean isLapis(ItemStack stack) {
-		return stack.is(Tags.Items.ENCHANTING_FUELS);
+		return stack.is(ZetaTags.Items.ENCHANTING_FUELS);
 	}
 
 	private void finish(Player player, ItemStack stack) {

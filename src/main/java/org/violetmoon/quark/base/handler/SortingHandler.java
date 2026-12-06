@@ -20,7 +20,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import org.violetmoon.zeta.item.handler.SlotItemHandler;
 import org.apache.commons.lang3.ArrayUtils;
 import org.violetmoon.quark.addons.oddities.inventory.BackpackMenu;
 import org.violetmoon.quark.addons.oddities.inventory.slot.CachedItemHandlerSlot;
@@ -431,7 +431,7 @@ public final class SortingHandler {
 		if(!stack.isEnchanted())
 			return 0;
 
-		ItemEnchantments enchantments = stack.getTagEnchantments();
+		ItemEnchantments enchantments = stack.getEnchantments();
 		int total = 0;
 
 		for (Holder<Enchantment> enchantment : enchantments.keySet()) {
@@ -562,11 +562,11 @@ public final class SortingHandler {
 	}
 
 	static boolean hasCustomSorting(ItemStack stack) {
-		return stack.getCapability(QuarkCapabilities.CUSTOM_SORTING_CAPABILITY) != null;
+		return QuarkCapabilities.getCustomSorting(stack) != null;
 	}
 
 	static ICustomSorting getCustomSorting(ItemStack stack) {
-		return stack.getCapability(QuarkCapabilities.CUSTOM_SORTING_CAPABILITY);
+		return QuarkCapabilities.getCustomSorting(stack);
 	}
 
 	private enum ItemType {

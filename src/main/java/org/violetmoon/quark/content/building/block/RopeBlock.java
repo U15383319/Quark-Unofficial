@@ -34,8 +34,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.fluids.FluidActionResult;
-import net.neoforged.neoforge.fluids.FluidUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.violetmoon.quark.content.automation.module.PistonsMoveTileEntitiesModule;
@@ -135,15 +133,23 @@ public class RopeBlock extends ZetaBlock implements IZetaBlockItemProvider, Simp
 					worldIn.playSound(null, pos, soundType.getPlaceSound(), SoundSource.BLOCKS, 0.5F, 1F);
 					return ItemInteractionResult.sidedSuccess(worldIn.isClientSide);
 				}
-			} else if(FluidUtil.getFluidHandler(stack).isPresent()) { //TODO: Forge extension
-				FluidActionResult interact = FluidUtil.tryPickUpFluid(stack, player, worldIn, getBottomPos(worldIn, pos), Direction.UP);
-				if(interact.success) {
-					stack.shrink(1);
-					if(!player.addItem(interact.result))
-						player.drop(interact.result, false);
+			} else if(stack.getItem() == Items.BUCKET) {
+				BlockPos bottomPos = getBottomPos(worldIn, pos);
+				BlockState stateAt = worldIn.getBlockState(bottomPos);
+				if(stateAt.getBlock() instanceof BucketPickup pickup) {
+					ItemStack filled = pickup.pickupBlock(player, worldIn, bottomPos, stateAt);
+					if(!filled.isEmpty()) {
+						pickup.getPickupSound().ifPresent(sound -> player.playSound(sound, 1.0F, 1.0F));
+						if(!player.getAbilities().instabuild) {
+							stack.shrink(1);
+							if(!player.addItem(filled))
+								player.drop(filled, false);
+						}
+						return ItemInteractionResult.sidedSuccess(worldIn.isClientSide);
+					}
 				}
-				
-				return interact.success ? ItemInteractionResult.sidedSuccess(worldIn.isClientSide) : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+
+				return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 			} else if(stack.getItem() == Items.GLASS_BOTTLE) {
 				BlockPos bottomPos = getBottomPos(worldIn, pos);
 				BlockState stateAt = worldIn.getBlockState(bottomPos);

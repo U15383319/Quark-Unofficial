@@ -336,7 +336,7 @@ public class AncientTomesModule extends ZetaModule {
 			Holder<Enchantment> efficiency = event.getPlayer().level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY);
 
 			if(state.is(Blocks.DEEPSLATE)
-					&& EnchantmentHelper.getTagEnchantmentLevel(efficiency, stack) >= 6
+					&& EnchantmentHelper.getItemEnchantmentLevel(efficiency, stack) >= 6
 					&& event.getOriginalSpeed() >= 45F
 					&& (!deepslateTweakNeedsHaste2 || playerHasHaste2(player))) {
 

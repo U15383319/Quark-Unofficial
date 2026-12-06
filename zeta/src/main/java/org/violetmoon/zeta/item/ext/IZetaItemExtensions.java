@@ -4,7 +4,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -89,5 +91,9 @@ public interface IZetaItemExtensions {
 
 	default boolean canElytraFlyZeta(ItemStack stack, LivingEntity entity) {
 		return stack.getItem() instanceof ElytraItem && ElytraItem.isFlyEnabled(stack);
+	}
+
+	default @Nullable ResourceLocation getArmorTextureZeta(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+		return null;
 	}
 }

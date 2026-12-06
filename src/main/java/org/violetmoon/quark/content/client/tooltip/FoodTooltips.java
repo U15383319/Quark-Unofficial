@@ -104,7 +104,7 @@ public class FoodTooltips {
 			Minecraft mc = Minecraft.getInstance();
 
 			if(stack.has(DataComponents.FOOD)) {
-				FoodProperties food = stack.getItem().getFoodProperties(stack, mc.player);
+				FoodProperties food = stack.get(DataComponents.FOOD);
 				if(food != null) {
 					RenderSystem.setShader(GameRenderer::getPositionTexShader);
 					RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);

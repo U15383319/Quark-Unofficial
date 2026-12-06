@@ -251,9 +251,17 @@ sourceSets.main.java {
 	exclude 'org/violetmoon/quark/integration/claim/FlanIntegration.java'
 	exclude 'org/violetmoon/quark/integration/jade/**'
 	exclude 'org/violetmoon/quark/integration/obe/**'
-	exclude 'org/violetmoon/quark/integration/lootr/**'
+	exclude 'org/violetmoon/quark/integration/lootr/Lootr*.java'
+	exclude 'org/violetmoon/quark/integration/lootr/Quark*.java'
+	exclude 'org/violetmoon/quark/integration/lootr/client/ClientLootrIntegration.java'
+	exclude 'org/violetmoon/quark/integration/lootr/client/Lootr*.java'
 	exclude 'org/violetmoon/quark/integration/mixin/lootr/**'
 	// Curios doesn't exist on Fabric; Trinkets/Accessories compat will be updated in the integrations phase
 	exclude 'org/violetmoon/quark/content/tweaks/compat/*CuriosCompat.java'
 	exclude 'org/violetmoon/quark/content/tweaks/compat/*TrinketsCompat.java'
+}
+
+// TODO Stage 6: re-enable once src/gametest is updated from 1.20.1 to 1.21.1
+sourceSets.gametest.java {
+	exclude '**'
 }

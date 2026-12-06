@@ -21,7 +21,7 @@ import java.util.Map;
 public class ServerAdvancementManagerMixin {
 
 	@Inject(method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
-	at = @At(value = "INVOKE", target = "Lcom/google/common/collect/ImmutableMap$Builder;buildOrThrow()Lcom/google/common/collect/ImmutableMap;"))
+	at = @At(value = "INVOKE", target = "Lcom/google/common/collect/ImmutableMap$Builder;buildOrThrow()Lcom/google/common/collect/ImmutableMap;", remap = false))
 	private void removeRecipeAdvancements(Map<ResourceLocation, JsonElement> object, ResourceManager resourceManager, ProfilerFiller profiler, CallbackInfo ci, @Local LocalRef<ImmutableMap.Builder<ResourceLocation, AdvancementHolder>> builder) {
 		builder.set(AutomaticRecipeUnlockModule.removeRecipeAdvancements(builder.get()));
 	}

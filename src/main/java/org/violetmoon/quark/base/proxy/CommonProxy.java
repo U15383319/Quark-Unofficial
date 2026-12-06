@@ -23,7 +23,7 @@ import org.violetmoon.quark.content.building.recipe.MixedExclusionRecipe;
 import org.violetmoon.zeta.event.bus.LoadEvent;
 import org.violetmoon.zeta.event.load.ZRegister;
 import org.violetmoon.zeta.module.ZetaCategory;
-import org.violetmoon.zetaimplforge.module.ModFileScanDataModuleFinder;
+import org.violetmoon.zetaimplfabric.module.ClassScanModuleFinder;
 
 import java.time.LocalDateTime;
 import java.time.Month;
@@ -62,9 +62,9 @@ public class CommonProxy {
 						new ZetaCategory("mobs", Items.PIG_SPAWN_EGG),
 						new ZetaCategory("client", Items.ENDER_EYE),
 						new ZetaCategory("experimental", Items.TNT),
-						new ZetaCategory("oddities", Items.CHORUS_FRUIT, Quark.ODDITIES_ID)
+						new ZetaCategory("oddities", Items.CHORUS_FRUIT, false)
 				),
-				new ModFileScanDataModuleFinder(Quark.MOD_ID), //forge only
+				new ClassScanModuleFinder(Quark.MOD_ID, "org.violetmoon.quark"),
 				QuarkGeneralConfig.INSTANCE
 		);
 

@@ -10,7 +10,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.LevelEvent;
 
-import net.neoforged.neoforge.event.EventHooks;
 import org.violetmoon.zeta.event.bus.PlayEvent;
 import org.violetmoon.zeta.event.play.entity.living.ZLivingConversion;
 import org.violetmoon.zeta.module.ZetaLoadModule;
@@ -35,7 +34,7 @@ public class ZombieVillagersOnNormalModule extends ZetaModule {
 				zombievillager.setTradeOffers(villager.getOffers().copy());
 				zombievillager.setVillagerXp(villager.getVillagerXp());
 
-				EventHooks.onLivingConvert(villager, zombievillager);
+				// Note: Zeta's MobMixin already fires ZLivingConversion.Post inside convertTo()
 				level.levelEvent(null, LevelEvent.SOUND_ZOMBIE_INFECTED, villager.blockPosition(), 0);
 
 				event.setCanceled(true);

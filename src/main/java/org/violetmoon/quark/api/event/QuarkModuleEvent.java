@@ -1,9 +1,6 @@
 package org.violetmoon.quark.api.event;
 
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.ICancellableEvent;
-
-public class QuarkModuleEvent extends Event implements ICancellableEvent {
+public class QuarkModuleEvent extends QuarkEvent {
 
 	public final String eventName;
 

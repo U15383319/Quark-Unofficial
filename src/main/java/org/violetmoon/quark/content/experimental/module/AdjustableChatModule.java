@@ -1,7 +1,7 @@
 package org.violetmoon.quark.content.experimental.module;
 
 import net.minecraft.client.Minecraft;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import org.violetmoon.zeta.client.VanillaGuiLayers;
 import org.violetmoon.zeta.client.event.play.ZRenderGuiOverlay;
 import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.event.bus.PlayEvent;

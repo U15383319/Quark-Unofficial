@@ -23,7 +23,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
-import net.neoforged.neoforge.common.util.DeferredSoundType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.violetmoon.quark.content.automation.block.be.FeedingTroughBlockEntity;
@@ -36,7 +35,7 @@ import org.violetmoon.zeta.module.ZetaModule;
  */
 public class FeedingTroughBlock extends ZetaBlock implements EntityBlock {
 
-	private static final SoundType WOOD_WITH_PLANT_STEP = new DeferredSoundType(1.0F, 1.0F, () -> SoundEvents.WOOD_BREAK, () -> SoundEvents.GRASS_STEP, () -> SoundEvents.WOOD_PLACE, () -> SoundEvents.WOOD_HIT, () -> SoundEvents.WOOD_FALL);
+	private static final SoundType WOOD_WITH_PLANT_STEP = new SoundType(1.0F, 1.0F, SoundEvents.WOOD_BREAK, SoundEvents.GRASS_STEP, SoundEvents.WOOD_PLACE, SoundEvents.WOOD_HIT, SoundEvents.WOOD_FALL);
 
 	public static final BooleanProperty FULL = BooleanProperty.create("full");
 
@@ -82,9 +81,9 @@ public class FeedingTroughBlock extends ZetaBlock implements EntityBlock {
 	}
 
 	@Override
-	public SoundType getSoundType(BlockState state, LevelReader level, BlockPos pos, @Nullable Entity entity) {
+	public SoundType getSoundTypeZeta(BlockState state, LevelReader level, BlockPos pos, @Nullable Entity entity) {
 		if(state.getValue(FULL)) return WOOD_WITH_PLANT_STEP;
-		return super.getSoundType(state, level, pos, entity);
+		return super.getSoundTypeZeta(state, level, pos, entity);
 	}
 
 	@Override

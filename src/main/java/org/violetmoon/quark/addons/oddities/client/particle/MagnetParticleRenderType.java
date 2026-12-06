@@ -6,17 +6,16 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
-import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.opengl.GL13;
 import org.violetmoon.quark.addons.oddities.module.MagnetsModule;
@@ -26,8 +25,7 @@ import java.util.function.Supplier;
 
 import static com.mojang.blaze3d.vertex.DefaultVertexFormat.PARTICLE;
 
-// Im putting here some stuff idk where else to put
-@EventBusSubscriber(modid = "quark", value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+@Environment(EnvType.CLIENT)
 public class MagnetParticleRenderType {
 
     //I think this just makes it so stuff with low alpha isn't cutoff
@@ -54,23 +52,13 @@ public class MagnetParticleRenderType {
         }
     };
 
-    // On fabric don't add this if its too much. just leave on forge. Shader just makes particles a tiny bit nicer as it doesnt cut off alpha
-    @SubscribeEvent
-    public static void registerShader(RegisterShadersEvent event) {
-        try {
-            ShaderInstance translucentParticleShader = new ShaderInstance(event.getResourceProvider(),
-                    Quark.asResource("particle_no_alpha_cutoff"), DefaultVertexFormat.POSITION_TEX);
-
-            event.registerShader(translucentParticleShader, s -> PARTICLE_SHADER = () -> s);
-
-        } catch (Exception e) {
-            Quark.LOG.error("Failed to parse shader: " + e);
-        }
-    }
-
-    @SubscribeEvent
-    public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
-        event.registerSpriteSet(MagnetsModule.attractorParticle, MagnetParticle.Provider::new);
-        event.registerSpriteSet(MagnetsModule.repulsorParticle, MagnetParticle.Provider::new);
+    public static void registerClient() {
+        CoreShaderRegistrationCallback.EVENT.register(ctx ->
+            ctx.register(Quark.asResource("particle_no_alpha_cutoff"), DefaultVertexFormat.POSITION_TEX, s -> PARTICLE_SHADER = () -> s)
+        );
+        if (MagnetsModule.attractorParticle != null)
+            ParticleFactoryRegistry.getInstance().register(MagnetsModule.attractorParticle, MagnetParticle.Provider::new);
+        if (MagnetsModule.repulsorParticle != null)
+            ParticleFactoryRegistry.getInstance().register(MagnetsModule.repulsorParticle, MagnetParticle.Provider::new);
     }
 }

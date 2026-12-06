@@ -4,7 +4,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.violetmoon.zeta.client.HumanoidArmorModelGetter;
+import org.violetmoon.zeta.item.ext.IZetaItemExtensions;
 import org.violetmoon.zetaimplfabric.client.FabricZetaClient;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -12,8 +14,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -34,6 +38,18 @@ public abstract class HumanoidArmorLayerMixin<T extends LivingEntity, A extends 
 		if (replacement != model)
 			copyModelProperties(model, (HumanoidModel<T>) replacement);
 		return (A) replacement;
+	}
+
+	@Redirect(method = "renderArmorPiece",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ArmorMaterial$Layer;texture(Z)Lnet/minecraft/resources/ResourceLocation;"))
+	private ResourceLocation zeta$armorTexture(ArmorMaterial.Layer layer, boolean innerModel, PoseStack pose, MultiBufferSource buffer, T entity, EquipmentSlot slot) {
+		ItemStack stack = entity.getItemBySlot(slot);
+		if (stack.getItem() instanceof IZetaItemExtensions ext) {
+			ResourceLocation custom = ext.getArmorTextureZeta(stack, entity, slot, layer, innerModel);
+			if (custom != null)
+				return custom;
+		}
+		return layer.texture(innerModel);
 	}
 
 	@Unique

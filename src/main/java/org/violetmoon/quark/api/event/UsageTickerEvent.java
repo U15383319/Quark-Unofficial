@@ -3,10 +3,8 @@ package org.violetmoon.quark.api.event;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.ICancellableEvent;
 
-public class UsageTickerEvent extends Event implements ICancellableEvent {
+public class UsageTickerEvent extends QuarkEvent {
 
 	public final EquipmentSlot slot;
 	public final ItemStack currentStack;

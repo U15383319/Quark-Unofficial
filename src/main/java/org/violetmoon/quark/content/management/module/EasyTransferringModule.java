@@ -2,7 +2,7 @@ package org.violetmoon.quark.content.management.module;
 
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
+import org.violetmoon.quark.catnip.net.base.PacketDistributor;
 import org.violetmoon.quark.base.client.handler.InventoryButtonHandler;
 import org.violetmoon.quark.base.client.handler.InventoryButtonHandler.ButtonTargetType;
 import org.violetmoon.quark.base.network.message.InventoryTransferMessage;

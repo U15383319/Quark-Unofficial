@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.material.MapColor;
-import net.neoforged.neoforge.common.ItemAbilities;
+import org.violetmoon.zeta.util.ItemAbilities;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.base.client.render.QuarkBoatRenderer;
 import org.violetmoon.quark.base.item.boat.QuarkBoat;
@@ -229,7 +229,8 @@ public class WoodSetHandler {
 
 			event.enqueueWork(() -> {
 				for(WoodSet set : woodSets) {
-					Sheets.addWoodType(set.type);
+					Sheets.SIGN_MATERIALS.put(set.type, Sheets.createSignMaterial(set.type));
+					Sheets.HANGING_SIGN_MATERIALS.put(set.type, Sheets.createHangingSignMaterial(set.type));
 				}
 			});
 		}

@@ -23,7 +23,7 @@ import org.violetmoon.quark.content.tools.module.ColorRunesModule;
 import org.violetmoon.quark.content.tools.module.PickarangModule;
 import org.violetmoon.zeta.module.IDisableable;
 
-import javax.annotation.Nonnull;
+import org.jetbrains.annotations.NotNull;
 import java.util.stream.Stream;
 
 /**
@@ -96,30 +96,30 @@ public final class SmithingRuneRecipe extends SmithingTrimRecipe { // Extends to
 		return ItemStack.EMPTY;
 	}
 
-	@Nonnull
+	@NotNull
 	@Override
-	public ItemStack getResultItem(@Nonnull HolderLookup.Provider provider) {
+	public ItemStack getResultItem(@NotNull HolderLookup.Provider provider) {
 		ItemStack displayStack = makeEnchantedDisplayItem(new ItemStack(Items.IRON_CHESTPLATE));
 		ColorRunesModule.withRune(displayStack, runeColor);
 		return displayStack;
 	}
 
 	@Override
-	public boolean isTemplateIngredient(@Nonnull ItemStack stack) {
+	public boolean isTemplateIngredient(@NotNull ItemStack stack) {
 		return this.template.test(stack);
 	}
 
 	@Override
-	public boolean isBaseIngredient(@Nonnull ItemStack stack) {
+	public boolean isBaseIngredient(@NotNull ItemStack stack) {
 		return ColorRunesModule.canHaveRune(stack);
 	}
 
 	@Override
-	public boolean isAdditionIngredient(@Nonnull ItemStack stack) {
+	public boolean isAdditionIngredient(@NotNull ItemStack stack) {
 		return this.addition.isEmpty() ? stack.isEmpty() : this.addition.test(stack);
 	}
 
-	@Nonnull
+	@NotNull
 	@Override
 	public RecipeSerializer<?> getSerializer() {
 		return SERIALIZER;

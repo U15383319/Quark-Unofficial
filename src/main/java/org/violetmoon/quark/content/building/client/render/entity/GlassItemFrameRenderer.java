@@ -33,8 +33,6 @@ import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.Vec3;
 
-import net.neoforged.neoforge.client.event.RenderItemInFrameEvent;
-import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.NotNull;
 
 import org.violetmoon.quark.base.Quark;
@@ -52,7 +50,7 @@ import java.util.List;
 
 public class GlassItemFrameRenderer extends EntityRenderer<GlassItemFrame> {
 
-	private static final ModelResourceLocation LOCATION_MODEL = new ModelResourceLocation(Quark.asResource("extra/glass_item_frame"), "standalone");
+	private static final ResourceLocation LOCATION_MODEL = Quark.asResource("extra/glass_item_frame");
 
 	private static final List<Direction> SIGN_DIRECTIONS = List.of(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST);
 
@@ -181,37 +179,35 @@ public class GlassItemFrameRenderer extends EntityRenderer<GlassItemFrame> {
 			int rotation = mapdata != null ? itemFrame.getRotation() % 4 * 2 : itemFrame.getRotation();
 			matrix.mulPose(Axis.ZP.rotationDegrees((float) rotation * 360.0F / 8.0F));
 
-			if(!NeoForge.EVENT_BUS.post(new RenderItemInFrameEvent(itemFrame, defaultRenderer, matrix, buff, light)).isCanceled()) {
-				if(mapdata != null) {
-					matrix.mulPose(Axis.ZP.rotationDegrees(180.0F));
-					matrix.scale(0.0078125F, 0.0078125F, 0.0078125F);
-					matrix.translate(-64.0F, -64.0F, 62.5F); // <- Use 62.5 instead of 64 to prevent z-fighting
+			if(mapdata != null) {
+				matrix.mulPose(Axis.ZP.rotationDegrees(180.0F));
+				matrix.scale(0.0078125F, 0.0078125F, 0.0078125F);
+				matrix.translate(-64.0F, -64.0F, 62.5F); // <- Use 62.5 instead of 64 to prevent z-fighting
 
-					MapId mapID = stack.get(DataComponents.MAP_ID);
-					this.mc.gameRenderer.getMapRenderer().render(matrix, buff, mapID, mapdata, true, light);
+				MapId mapID = stack.get(DataComponents.MAP_ID);
+				this.mc.gameRenderer.getMapRenderer().render(matrix, buff, mapID, mapdata, true, light);
+			} else {
+				float s = (float) GlassItemFrameModule.itemRenderScale;
+				if(stack.getItem() instanceof BannerItem bannerItem) {
+					banner.fromItem(stack, bannerItem.getColor());
+					BannerPatternLayers patterns = banner.getPatterns();
+
+					matrix.pushPose();
+					matrix.translate(0.0001F, -0.5001F, 0.55F);
+					matrix.scale(0.799999F, 0.399999F, 0.5F);
+					BannerRenderer.renderPatterns(matrix, buff, light, OverlayTexture.NO_OVERLAY, bannerModel, ModelBakery.BANNER_BASE, true, bannerItem.getColor(), patterns);
+					matrix.popPose();
 				} else {
-					float s = (float) GlassItemFrameModule.itemRenderScale;
-					if(stack.getItem() instanceof BannerItem bannerItem) {
-						banner.fromItem(stack, bannerItem.getColor());
-						BannerPatternLayers patterns = banner.getPatterns();
-
-						matrix.pushPose();
-						matrix.translate(0.0001F, -0.5001F, 0.55F);
-						matrix.scale(0.799999F, 0.399999F, 0.5F);
-						BannerRenderer.renderPatterns(matrix, buff, light, OverlayTexture.NO_OVERLAY, bannerModel, ModelBakery.BANNER_BASE, true, bannerItem.getColor(), patterns);
-						matrix.popPose();
+					if(stack.getItem() instanceof ShieldItem) {
+						s *= 2.66666667F;
+						matrix.translate(-0.25F, 0F, 0.5F);
+						matrix.scale(s, s, s);
 					} else {
-						if(stack.getItem() instanceof ShieldItem) {
-							s *= 2.66666667F;
-							matrix.translate(-0.25F, 0F, 0.5F);
-							matrix.scale(s, s, s);
-						} else {
-							matrix.translate(0F, 0F, 0.475F);
-							matrix.scale(s, s, s);
-						}
-						matrix.scale(0.5F, 0.5F, 0.5F);
-						this.itemRenderer.renderStatic(stack, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, matrix, buff, mc.level, 0);
+						matrix.translate(0F, 0F, 0.475F);
+						matrix.scale(s, s, s);
 					}
+					matrix.scale(0.5F, 0.5F, 0.5F);
+					this.itemRenderer.renderStatic(stack, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, matrix, buff, mc.level, 0);
 				}
 			}
 

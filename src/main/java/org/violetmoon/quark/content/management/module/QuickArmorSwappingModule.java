@@ -45,7 +45,7 @@ public class QuickArmorSwappingModule extends ZetaModule {
 		ItemStack playerItem = player.getItemBySlot(slot);
 		ItemStack armorStandItem = armorStand.getItemBySlot(slot);
 
-		if (EnchantmentHelper.getTagEnchantmentLevel(player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.BINDING_CURSE), playerItem) > 0)
+		if (EnchantmentHelper.getItemEnchantmentLevel(player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.BINDING_CURSE), playerItem) > 0)
 			return;
 
 		ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);

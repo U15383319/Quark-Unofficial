@@ -34,7 +34,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.violetmoon.quark.api.ICrawlSpaceBlock;
@@ -162,11 +161,11 @@ public class GrateBlock extends ZetaBlock implements SimpleFluidloggedBlock, ICr
 			BlockState neighborState = level.getBlockState(neighbor);
 			if (neighborState.getFluidState().is(FluidTags.WATER) && fluidContained(state).isSame(Fluids.LAVA)) {
 				level.destroyBlock(pos, true);
-				level.setBlock(pos, EventHooks.fireFluidPlaceBlockEvent(level, pos, neighbor, Blocks.OBSIDIAN.defaultBlockState()), 3);
+				level.setBlock(pos, Blocks.OBSIDIAN.defaultBlockState(), 3);
 				level.levelEvent(LevelEvent.LAVA_FIZZ, pos, 0);
 			} else if (neighborState.getFluidState().is(FluidTags.LAVA) && fluidContained(state).isSame(Fluids.WATER)) {
                 level.destroyBlock(neighbor, true);
-                level.setBlock(neighbor, EventHooks.fireFluidPlaceBlockEvent(level, neighbor, pos, Blocks.OBSIDIAN.defaultBlockState()), 3);
+                level.setBlock(neighbor, Blocks.OBSIDIAN.defaultBlockState(), 3);
                 level.levelEvent(LevelEvent.LAVA_FIZZ, neighbor, 0);
             }
 		}

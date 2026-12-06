@@ -61,7 +61,7 @@ public class TinyPotatoModule extends ZetaModule {
 	public static class Client extends TinyPotatoModule {
 		@LoadEvent
 		public void modelBake(ZModel.ModifyBakingResult event) {
-			ModelResourceLocation tinyPotato = ModelResourceLocation.standalone(Quark.asResource("tiny_potato"));
+			ModelResourceLocation tinyPotato = ModelResourceLocation.inventory(Quark.asResource("tiny_potato"));
 			Map<ModelResourceLocation, BakedModel> map = event.getModels();
             map.compute(tinyPotato, (k, originalPotato) -> new TinyPotatoModel(originalPotato));
 		}
@@ -87,7 +87,7 @@ public class TinyPotatoModule extends ZetaModule {
 					usedNames.add(path);
 
 					path = path.substring("models/".length(), path.length() - ".json".length());
-					event.register(ModelResourceLocation.standalone(Quark.asResource(path)));
+					event.register(new ModelResourceLocation(Quark.asResource(path), "standalone"));
 				}
 			}
 		}

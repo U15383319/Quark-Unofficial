@@ -3,7 +3,7 @@ package org.violetmoon.quark.content.client.module;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.client.renderer.item.ItemPropertyFunction;
+import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -73,7 +73,7 @@ public class BucketsShowInhabitantsModule extends ZetaModule {
 			evt.register(new TropicalFishBucketColor(parent, () -> showTropicalFish), Items.TROPICAL_FISH_BUCKET);
 		}
 
-		private class MobBucketVariantProperty implements ItemPropertyFunction {
+		private class MobBucketVariantProperty implements ClampedItemPropertyFunction {
 
 			private final int maxVariants;
 			private final BooleanSupplier featureEnabled;
@@ -85,6 +85,11 @@ public class BucketsShowInhabitantsModule extends ZetaModule {
 
 			@Override
 			public float call(@NotNull ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int id) {
+				return unclampedCall(stack, level, entity, id);
+			}
+
+			@Override
+			public float unclampedCall(@NotNull ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int id) {
 				if(!isEnabled() || !featureEnabled.getAsBoolean() || !stack.has(DataComponents.BUCKET_ENTITY_DATA))
 					return 0;
 
@@ -92,7 +97,7 @@ public class BucketsShowInhabitantsModule extends ZetaModule {
 			}
 		}
 
-		private class ShinyMobBucketProperty implements ItemPropertyFunction {
+		private class ShinyMobBucketProperty implements ClampedItemPropertyFunction {
 
 			private final BooleanSupplier featureEnabled;
 
@@ -101,7 +106,7 @@ public class BucketsShowInhabitantsModule extends ZetaModule {
 			}
 
 			@Override
-			public float call(@NotNull ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int id) {
+			public float unclampedCall(@NotNull ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int id) {
 				if(!isEnabled() || !featureEnabled.getAsBoolean() || ( !stack.has(DataComponents.BUCKET_ENTITY_DATA) && !stack.has(QuarkDataComponents.SLIME_NBT)))
 					return 0;
 
@@ -118,7 +123,7 @@ public class BucketsShowInhabitantsModule extends ZetaModule {
 			}
 		}
 
-		private class TropicalFishBucketVariantProperty implements ItemPropertyFunction {
+		private class TropicalFishBucketVariantProperty implements ClampedItemPropertyFunction {
 
 			private final IntUnaryOperator extractor;
 			private final BooleanSupplier featureEnabled;
@@ -130,6 +135,11 @@ public class BucketsShowInhabitantsModule extends ZetaModule {
 
 			@Override
 			public float call(@NotNull ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int id) {
+				return unclampedCall(stack, level, entity, id);
+			}
+
+			@Override
+			public float unclampedCall(@NotNull ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int id) {
 				if(!isEnabled() || !featureEnabled.getAsBoolean())
 					return 0;
 

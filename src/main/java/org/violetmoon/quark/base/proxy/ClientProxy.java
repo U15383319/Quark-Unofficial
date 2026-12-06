@@ -9,12 +9,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.fml.ModLoadingContext;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import org.jetbrains.annotations.Nullable;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.base.client.config.QButtonHandler;
-import org.violetmoon.quark.base.client.config.QuarkConfigHomeScreen;
 import org.violetmoon.quark.base.client.handler.ClientUtil;
 import org.violetmoon.quark.base.client.handler.InventoryButtonHandler;
 import org.violetmoon.quark.base.client.handler.ModelHandler;
@@ -25,7 +22,6 @@ import org.violetmoon.quark.mixin.mixins.client.accessor.AccessorMultiPlayerGame
 
 import java.time.LocalDateTime;
 import java.time.Month;
-import java.util.function.Supplier;
 
 // TODO: can we merge quark client and this class?
 public class ClientProxy extends CommonProxy {
@@ -51,10 +47,6 @@ public class ClientProxy extends CommonProxy {
 				.subscribe(QButtonHandler.class);
 
 		super.start(); //<- loads and initializes modules
-
-		Supplier<IConfigScreenFactory> configScreen = () ->
-				(mc, previousScreen) -> new QuarkConfigHomeScreen(previousScreen);
-		ModLoadingContext.get().registerExtensionPoint(IConfigScreenFactory.class, configScreen);
 	}
 
 	@Override

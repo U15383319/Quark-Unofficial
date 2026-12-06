@@ -1,6 +1,6 @@
 package org.violetmoon.quark.base.network.message;
 
-import net.neoforged.neoforge.network.PacketDistributor;
+import org.violetmoon.quark.catnip.net.base.PacketDistributor;
 import org.violetmoon.quark.catnip.net.base.ServerboundPacketPayload;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;

@@ -1,6 +1,7 @@
 package org.violetmoon.quark.content.tools.item;
 
 import net.minecraft.core.BlockPos;
+import net.fabricmc.fabric.api.item.v1.EnchantingContext;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -81,7 +82,6 @@ public class PickarangItem extends ZetaItem {
 		return tool != null && tool.isCorrectForDrops(state);
 	}
 
-	@Override
 	public int getMaxDamage(ItemStack stack) {
 		return Math.max(type.durability, 0);
 	}
@@ -165,9 +165,9 @@ public class PickarangItem extends ZetaItem {
 	}
 
 	@Override
-	public boolean supportsEnchantment(@NotNull ItemStack stack, Holder<Enchantment> enchantment) {
+	public boolean canBeEnchantedWith(@NotNull ItemStack stack, Holder<Enchantment> enchantment, EnchantingContext context) {
 		if (enchantment.is(Enchantments.PIERCING))
 			return true;
-		return super.supportsEnchantment(stack, enchantment);
+		return super.canBeEnchantedWith(stack, enchantment, context);
 	}
 }

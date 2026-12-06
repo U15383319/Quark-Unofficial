@@ -55,14 +55,14 @@ public class UsesForCursesModule extends ZetaModule {
 	public static boolean shouldHideArmorStandModel(ItemStack stack) {
 		ClientPacketListener listener = Minecraft.getInstance().getConnection();
 		if (listener == null || !staticEnabled || !bindArmorStandsWithPlayerHeads || !stack.is(Items.PLAYER_HEAD)) return false;
-		return EnchantmentHelper.getTagEnchantmentLevel(listener.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.BINDING_CURSE), stack) > 0;
+		return EnchantmentHelper.getItemEnchantmentLevel(listener.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.BINDING_CURSE), stack) > 0;
 	}
 
 	public static boolean shouldHidePumpkinOverlay(ResourceLocation location, Player player) {
 		if(!staticEnabled || !vanishPumpkinOverlay || !location.equals(PUMPKIN_OVERLAY)) return false;
 		ItemStack stack = player.getInventory().getArmor(3);
 		Holder<Enchantment> vanishing = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.VANISHING_CURSE);
-		return stack.is(Blocks.CARVED_PUMPKIN.asItem()) && EnchantmentHelper.getTagEnchantmentLevel(vanishing, stack) > 0;
+		return stack.is(Blocks.CARVED_PUMPKIN.asItem()) && EnchantmentHelper.getItemEnchantmentLevel(vanishing, stack) > 0;
 	}
 
 	@ZetaLoadModule(clientReplacement = true)

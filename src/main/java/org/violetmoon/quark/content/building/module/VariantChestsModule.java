@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.neoforged.neoforge.common.Tags;
+import org.violetmoon.zeta.util.ZetaTags;
 import org.jetbrains.annotations.Nullable;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.base.QuarkClient;
@@ -243,7 +243,7 @@ public class VariantChestsModule extends ZetaModule {
 		if(!held.isEmpty() && target instanceof AbstractChestedHorse horse) {
 
 			if(!horse.hasChest() && held.getItem() != Items.CHEST) {
-				if(held.is(Tags.Items.CHESTS_WOODEN)) {
+				if(held.is(ZetaTags.Items.CHESTS_WOODEN)) {
 					event.setCanceled(true);
 					event.setCancellationResult(InteractionResult.sidedSuccess(player.level().isClientSide));
 

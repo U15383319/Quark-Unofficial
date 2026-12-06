@@ -52,7 +52,7 @@ mutable field net/minecraft/world/entity/npc/VillagerType BY_BIOME Ljava/util/Ma
 accessible method net/minecraft/world/level/levelgen/structure/StructurePiece generateBox (Lnet/minecraft/world/level/WorldGenLevel;Lnet/minecraft/world/level/levelgen/structure/BoundingBox;IIIIIILnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;Z)V
 accessible field net/minecraft/world/item/Item craftingRemainingItem Lnet/minecraft/world/item/Item;
 mutable field net/minecraft/world/item/Item craftingRemainingItem Lnet/minecraft/world/item/Item;
-accessible method net/minecraft/world/entity/TamableAnimal canTeleportTo (Lnet/minecraft/core/BlockPos;)Z
+extendable method net/minecraft/world/entity/TamableAnimal canTeleportTo (Lnet/minecraft/core/BlockPos;)Z
 
 # --- Copied from zeta.accesswidener (needed when compiling Quark against Zeta) ---
 accessible field net/minecraft/advancements/Advancement criteria Ljava/util/Map;
@@ -81,3 +81,22 @@ accessible field net/minecraft/client/renderer/entity/EntityRenderDispatcher pla
 accessible field net/minecraft/world/entity/Entity wasTouchingWater Z
 accessible field net/minecraft/client/gui/screens/Screen renderables Ljava/util/List;
 accessible field net/minecraft/client/renderer/entity/ItemRenderer blockEntityRenderer Lnet/minecraft/client/renderer/BlockEntityWithoutLevelRenderer;
+
+# --- Additional Fabric AW entries (replacing NeoForge visibility patches) ---
+accessible method net/minecraft/client/renderer/entity/EntityRenderers register (Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/client/renderer/entity/EntityRendererProvider;)V
+accessible field net/minecraft/world/entity/Mob goalSelector Lnet/minecraft/world/entity/ai/goal/GoalSelector;
+accessible method net/minecraft/core/particles/SimpleParticleType <init> (Z)V
+accessible method net/minecraft/world/item/Item getPlayerPOVHitResult (Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/ClipContext$Fluid;)Lnet/minecraft/world/phys/BlockHitResult;
+accessible method net/minecraft/world/entity/player/Player closeContainer ()V
+accessible method net/minecraft/client/renderer/GameRenderer loadEffect (Lnet/minecraft/resources/ResourceLocation;)V
+accessible method net/minecraft/client/renderer/block/model/ItemOverrides <init> ()V
+accessible method net/minecraft/world/level/block/entity/HopperBlockEntity setCooldown (I)V
+accessible method net/minecraft/world/level/block/state/properties/WoodType register (Lnet/minecraft/world/level/block/state/properties/WoodType;)Lnet/minecraft/world/level/block/state/properties/WoodType;
+accessible method net/minecraft/client/renderer/entity/LivingEntityRenderer addLayer (Lnet/minecraft/client/renderer/entity/layers/RenderLayer;)Z
+accessible method net/minecraft/client/particle/PlayerCloudParticle <init> (Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDDLnet/minecraft/client/particle/SpriteSet;)V
+accessible method net/minecraft/client/renderer/Sheets createSignMaterial (Lnet/minecraft/world/level/block/state/properties/WoodType;)Lnet/minecraft/client/resources/model/Material;
+accessible method net/minecraft/client/renderer/Sheets createHangingSignMaterial (Lnet/minecraft/world/level/block/state/properties/WoodType;)Lnet/minecraft/client/resources/model/Material;
+accessible field net/minecraft/server/packs/repository/PackRepository sources Ljava/util/Set;
+mutable field net/minecraft/server/packs/repository/PackRepository sources Ljava/util/Set;
+accessible field net/minecraft/world/level/storage/loot/LootTable pools Ljava/util/List;
+accessible class net/minecraft/world/level/biome/Biome$ClimateSettings

@@ -12,10 +12,12 @@ import org.violetmoon.quark.content.tweaks.module.MoreVillagersModule;
 @Mixin(VillagerTrades.class)
 public class VillagerTradesMixin {
 
-    @ModifyExpressionValue(method = "lambda$static$0",
+    @ModifyExpressionValue(method = "method_16929",
+            remap = false,
             require = 1,
             at = @At(value = "INVOKE",
                     ordinal = 0,
+                    remap = false,
                     target = "Lcom/google/common/collect/ImmutableMap;builder()Lcom/google/common/collect/ImmutableMap$Builder;"))
     private static ImmutableMap.Builder<VillagerType, Item> addBeachType(ImmutableMap.Builder<VillagerType, Item> original) {
         MoreVillagersModule.addExtraTrades(original);

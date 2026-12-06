@@ -4,6 +4,7 @@ import java.util.Optional;
 
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.FarmBlock;
+import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.content.world.config.BlossomTreeConfig;
 import org.violetmoon.zeta.world.generator.Generator;
 
@@ -46,7 +47,7 @@ public class BlossomTreeGenerator extends Generator {
 			BlockState ground = worldIn.getBlockState(placePos);
 
 
-			if (ground.getBlock().canSustainPlant(ground, worldIn, pos, Direction.UP, Blocks.OAK_SAPLING.defaultBlockState()).isTrue() || ground.is(BlockTags.DIRT) || ground.getBlock() instanceof FarmBlock) {
+			if (Quark.ZETA.blockExtensions.get(ground).canSustainPlantZeta(ground, worldIn, pos, Direction.UP, Blocks.OAK_SAPLING.defaultBlockState()).isTrue() || ground.is(BlockTags.DIRT) || ground.getBlock() instanceof FarmBlock) {
 				BlockPos up = placePos.above();
 				BlockState upState = worldIn.getBlockState(up);
 

@@ -1,7 +1,7 @@
 package org.violetmoon.quark.addons.oddities.inventory;
 
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import org.violetmoon.zeta.item.handler.InvWrapper;
 import org.jetbrains.annotations.NotNull;
 
 public class BackpackItemHandler extends InvWrapper {

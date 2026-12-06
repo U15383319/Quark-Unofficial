@@ -76,7 +76,7 @@ public class GlassItemFrameModule extends ZetaModule {
 
 		@LoadEvent
 		public void registerAdditionalModels(ZAddModels event) {
-			event.register(ModelResourceLocation.standalone(Quark.asResource("extra/glass_item_frame")));
+			event.register(new ModelResourceLocation(Quark.asResource("extra/glass_item_frame"), "standalone"));
 		}
 	}
 }

@@ -34,8 +34,8 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
-import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
-import net.neoforged.neoforge.network.PacketDistributor;
+import org.violetmoon.zetaimplfabric.menu.ZetaMenus;
+import org.violetmoon.quark.catnip.net.base.PacketDistributor;
 import org.violetmoon.quark.addons.oddities.client.screen.BackpackInventoryScreen;
 import org.violetmoon.quark.addons.oddities.inventory.BackpackMenu;
 import org.violetmoon.quark.addons.oddities.item.BackpackItem;
@@ -100,7 +100,7 @@ public class BackpackModule extends ZetaModule {
 		backpack = new BackpackItem(this);
 		ravager_hide = new ZetaItem("ravager_hide", this, new Item.Properties().rarity(Rarity.RARE)).setCondition(() -> enableRavagerHide).setCreativeTab(CreativeModeTabs.INGREDIENTS, Items.RABBIT_HIDE, false);
 
-		menuType = IMenuTypeExtension.create(BackpackMenu::fromNetwork);
+		menuType = ZetaMenus.create(BackpackMenu::fromNetwork);
 		Quark.ZETA.registry.register(menuType, "backpack", Registries.MENU);
 
 		bonded_ravager_hide = new ZetaBlock("bonded_ravager_hide", this, Block.Properties.of()
@@ -118,7 +118,7 @@ public class BackpackModule extends ZetaModule {
 
 	@LoadEvent
 	public final void setup(ZCommonSetup event) {
-		backpackBlockedTag = ItemTags.create(Quark.asResource("backpack_blocked"));
+		backpackBlockedTag = TagKey.create(Registries.ITEM, Quark.asResource("backpack_blocked"));
 	}
 
 	@PlayEvent
@@ -128,7 +128,7 @@ public class BackpackModule extends ZetaModule {
 		if(enableRavagerHide && entity.getType() == EntityType.RAVAGER) {
 			Holder<Enchantment> looting = event.getEntity().level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
 			int amount = baseRavagerHideDrop;
-			int lootingLevel = weapon != null ? EnchantmentHelper.getTagEnchantmentLevel(looting, weapon) : 0;
+			int lootingLevel = weapon != null ? EnchantmentHelper.getItemEnchantmentLevel(looting, weapon) : 0;
 			double chance = (double) lootingLevel * extraChancePerLooting;
 			while(chance > baseRavagerHideDrop) {
 				chance--;

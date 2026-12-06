@@ -17,12 +17,12 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.neoforged.neoforge.common.ItemAbilities;
-import net.neoforged.neoforge.common.ItemAbility;
-import net.neoforged.neoforge.common.NeoForge;
+import org.violetmoon.zeta.util.ItemAbilities;
+import org.violetmoon.zeta.util.ItemAbility;
 import org.violetmoon.quark.addons.oddities.inventory.BackpackContainer;
 import org.violetmoon.quark.addons.oddities.module.BackpackModule;
 import org.violetmoon.quark.api.event.GatherToolClassesEvent;
+import org.violetmoon.quark.api.event.QuarkApiEvents;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.config.SyncedFlagHandler;
@@ -233,12 +233,12 @@ public class AutomaticToolRestockModule extends ZetaModule {
 			classes.add("crossbow");
 
 		for(ItemAbility action : ACTION_TO_CLASS.keySet()) {
-			if(item.canPerformAction(stack, action)) //TODO: IForgeItem
+			if(ItemAbilities.canPerformAction(stack, action))
 				classes.add(ACTION_TO_CLASS.get(action));
 		}
 
 		GatherToolClassesEvent event = new GatherToolClassesEvent(stack, classes);
-		NeoForge.EVENT_BUS.post(event);
+		QuarkApiEvents.GATHER_TOOL_CLASSES.invoker().accept(event);
 
 		return classes;
 	}

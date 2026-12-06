@@ -31,7 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.common.Tags;
+import org.violetmoon.zeta.util.ZetaTags;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.violetmoon.quark.addons.oddities.inventory.EnchantmentMatrix;
@@ -250,7 +250,7 @@ public class MatrixEnchantingTableBlockEntity extends AbstractEnchantingTableBlo
 		if(!item.isEmpty())
 			enchantability = Quark.ZETA.itemExtensions.get(item).getEnchantmentValueZeta(item);
 
-		if(item.getEnchantmentValue() == 0 && item.is(Tags.Items.ENCHANTABLES)){
+		if(Quark.ZETA.itemExtensions.get(item).getEnchantmentValueZeta(item) == 0 && item.is(ZetaTags.Items.ENCHANTABLES)){
 			zeroEnchantabilityButInTag = true;
 		}
 

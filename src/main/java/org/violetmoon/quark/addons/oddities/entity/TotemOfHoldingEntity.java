@@ -28,7 +28,6 @@ import org.jetbrains.annotations.NotNull;
 import org.violetmoon.quark.addons.oddities.item.BackpackItem;
 import org.violetmoon.quark.addons.oddities.module.TotemOfHoldingModule;
 import org.violetmoon.quark.base.Quark;
-import org.violetmoon.quark.content.tweaks.compat.TotemOfHoldingCuriosCompat;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -102,8 +101,8 @@ public class TotemOfHoldingEntity extends Entity {
 						player.setItemSlot(slot, stack);
 						stack = null;
 					} else if (!(curr.getItem() instanceof BackpackItem)
-							&& !(EnchantmentHelper.getTagEnchantmentLevel(serverLevel.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.BINDING_CURSE), curr) > 0)
-							&& EnchantmentHelper.getTagEnchantmentLevel(serverLevel.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.BINDING_CURSE), stack) > 0) {
+							&& !(EnchantmentHelper.getItemEnchantmentLevel(serverLevel.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.BINDING_CURSE), curr) > 0)
+							&& EnchantmentHelper.getItemEnchantmentLevel(serverLevel.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.BINDING_CURSE), stack) > 0) {
 						player.setItemSlot(slot, stack);
 						stack = curr;
 					}
@@ -115,9 +114,8 @@ public class TotemOfHoldingEntity extends Entity {
 						stack = null;
 					}
 
-				} else if (Quark.ZETA.isModLoaded("curios")) {
-					stack = TotemOfHoldingCuriosCompat.equipCurios(player, equipedCurios, stack);
 				}
+				// TODO Stage 7: Trinkets/Accessories compat
 
 				if (stack != null && !player.addItem(stack)) {
 					spawnAtLocation(stack, 0);

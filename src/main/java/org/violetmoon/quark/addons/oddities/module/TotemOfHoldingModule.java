@@ -13,7 +13,6 @@ import net.minecraft.world.entity.player.Player;
 import org.violetmoon.quark.addons.oddities.client.render.entity.TotemOfHoldingRenderer;
 import org.violetmoon.quark.addons.oddities.entity.TotemOfHoldingEntity;
 import org.violetmoon.quark.base.Quark;
-import org.violetmoon.quark.content.tweaks.compat.TotemOfHoldingCuriosCompat;
 import org.violetmoon.zeta.client.event.load.ZAddModels;
 import org.violetmoon.zeta.client.event.load.ZClientSetup;
 import org.violetmoon.zeta.config.Config;
@@ -89,8 +88,7 @@ public class TotemOfHoldingModule extends ZetaModule {
 						.map(ItemEntity::getItem)
 						.filter(stack -> !stack.isEmpty())
 						.forEach(totem::addItem);
-				if (zeta().isModLoaded("curios"))
-					TotemOfHoldingCuriosCompat.saveCurios(player, totem);
+				// TODO Stage 7: Trinkets/Accessories compat
 				if(!player.level().isClientSide)
 					player.level().addFreshEntity(totem);
 
@@ -127,7 +125,7 @@ public class TotemOfHoldingModule extends ZetaModule {
 
 		@LoadEvent
 		public void registerAdditionalModels(ZAddModels event) {
-			event.register(ModelResourceLocation.standalone(Quark.asResource("extra/totem_of_holding")));
+			event.register(new ModelResourceLocation(Quark.asResource("extra/totem_of_holding"), "standalone"));
 		}
 	}
 }

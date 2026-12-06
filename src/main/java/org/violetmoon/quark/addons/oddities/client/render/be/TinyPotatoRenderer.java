@@ -63,20 +63,18 @@ public class TinyPotatoRenderer implements BlockEntityRenderer<TinyPotatoBlockEn
 
 	private static BakedModel getModel(String name, boolean angry) {
 		ModelManager bmm = Minecraft.getInstance().getModelManager();
-		Map<ModelResourceLocation, BakedModel> mm = ((AccessorModelManager) bmm).getBakedRegistry();
 		BakedModel missing = bmm.getMissingModel();
-		ModelResourceLocation location = ModelResourceLocation.standalone(taterLocation(name));
-		BakedModel model = mm.get(location);
+		BakedModel model = bmm.getModel(taterLocation(name));
 		if(model == null) {
 			if(isTheSpookDay()) {
-				return mm.getOrDefault(ModelResourceLocation.standalone(taterLocation(HALLOWEEN)), missing);
+				model = bmm.getModel(taterLocation(HALLOWEEN));
 			} else if(angry) {
-				return mm.getOrDefault(ModelResourceLocation.standalone(taterLocation(ANGRY)), missing);
+				model = bmm.getModel(taterLocation(ANGRY));
 			} else {
-				return mm.getOrDefault(ModelResourceLocation.standalone(taterLocation(DEFAULT)), missing);
+				model = bmm.getModel(taterLocation(DEFAULT));
 			}
 		}
-		return model;
+		return model != null ? model : missing;
 	}
 
 	private static ResourceLocation taterLocation(String name) {

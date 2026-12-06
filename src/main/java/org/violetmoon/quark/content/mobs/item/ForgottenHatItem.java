@@ -60,9 +60,8 @@ public class ForgottenHatItem extends ZetaArmorItem implements IZetaItem {
 		return armorType == EquipmentSlot.HEAD;
 	}
 
-	// TODO: Reimpl getArmorTextureZeta
 	@Override
-	public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+	public ResourceLocation getArmorTextureZeta(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
 		return TEXTURE;
 	}
 

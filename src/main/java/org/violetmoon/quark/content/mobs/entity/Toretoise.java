@@ -45,7 +45,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.common.ItemAbilities;
+import org.violetmoon.zeta.util.ItemAbilities;
 import org.jetbrains.annotations.NotNull;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.base.handler.QuarkSounds;
@@ -57,7 +57,7 @@ import java.util.List;
 
 public class Toretoise extends Animal {
 
-	private static final TagKey<Block> BREAKS_TORETOISE_ORE = BlockTags.create(Quark.asResource("breaks_toretoise_ore"));
+	private static final TagKey<Block> BREAKS_TORETOISE_ORE = TagKey.create(Registries.BLOCK, Quark.asResource("breaks_toretoise_ore"));
 
 	public static final TagKey<Biome> PREVENTS_SPAWNING_TAG = Quark.asTagKey(Registries.BIOME, "prevents_toretoise_spawns"); //for other mods to use
 
@@ -241,7 +241,7 @@ public class Toretoise extends Animal {
 		if(e instanceof LivingEntity living) {
 			ItemStack held = living.getMainHandItem();
 
-			if(ore != 0 && held.getItem().canPerformAction(held, ItemAbilities.PICKAXE_DIG)) { //TODO: IForgeItem
+			if(ore != 0 && ItemAbilities.canPerformAction(held, ItemAbilities.PICKAXE_DIG)) {
 				if(level() instanceof ServerLevel serverLevel) {
 					if(held.isDamageableItem() && e instanceof Player player)
 						held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);

@@ -62,18 +62,17 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
-import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.base.handler.QuarkSounds;
 import org.violetmoon.quark.content.mobs.ai.RaveGoal;
 import org.violetmoon.quark.content.mobs.module.CrabsModule;
+import org.violetmoon.zetaimplfabric.entity.IEntityAdditionalSpawnData;
 
 import java.util.function.BiConsumer;
 
-public class Crab extends Animal implements IEntityWithComplexSpawn, Bucketable {
+public class Crab extends Animal implements IEntityAdditionalSpawnData, Bucketable {
 
 	public static final int COLORS = 3;
 	public static final ResourceKey<LootTable> CRAB_LOOT_TABLE = Quark.asResourceKey(Registries.LOOT_TABLE, "entities/crab");
@@ -321,7 +320,7 @@ public class Crab extends Animal implements IEntityWithComplexSpawn, Bucketable 
 	*/
 
 	@Override
-	public boolean isPushedByFluid(FluidType type) {
+	public boolean isPushedByFluid() {
 		return false;
 	}
 

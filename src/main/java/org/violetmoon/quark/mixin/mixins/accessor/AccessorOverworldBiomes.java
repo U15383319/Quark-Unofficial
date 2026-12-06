@@ -8,7 +8,7 @@ import net.minecraft.world.level.biome.MobSpawnSettings.Builder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 @Mixin(OverworldBiomes.class)
 public interface AccessorOverworldBiomes {

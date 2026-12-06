@@ -141,8 +141,9 @@ public class GoldToolsHaveFortuneModule extends ZetaModule {
 		if (BUILTIN_ENCHANTMENTS.containsKey(stack.getItem())) {
 			Object2IntMap<ResourceKey<Enchantment>> enchantmentList = BUILTIN_ENCHANTMENTS.get(stack.getItem());
 
-			if (enchantmentList.containsKey(holder.getKey())) {
-				int level = enchantmentList.getOrDefault(holder.getKey(), 0);
+			var key = holder.unwrapKey().orElse(null);
+			if (key != null && enchantmentList.containsKey(key)) {
+				int level = enchantmentList.getOrDefault(key, 0);
 				return Math.max(level, original);
 			}
 		}

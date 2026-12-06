@@ -31,7 +31,7 @@ import org.violetmoon.zeta.event.play.entity.living.ZLivingChangeTarget;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 
-import static net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent.LivingTargetType.BEHAVIOR_TARGET;
+import static org.violetmoon.zeta.event.play.entity.living.ZLivingChangeTarget.LivingTargetType.BEHAVIOR_TARGET;
 
 /**
  * @author WireSegal
@@ -85,7 +85,7 @@ public class FoxhoundModule extends ZetaModule {
 
 	@LoadEvent
 	public final void setup(ZCommonSetup event) {
-		foxhoundSpawnableTag = BlockTags.create(Quark.asResource("foxhound_spawnable"));
+		foxhoundSpawnableTag = TagKey.create(Registries.BLOCK, Quark.asResource("foxhound_spawnable"));
 	}
 
 	@PlayEvent

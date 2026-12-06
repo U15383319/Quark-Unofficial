@@ -5,8 +5,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.ICancellableEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -16,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
  */
 //TODO: this can me moved to a zeta event no problem
 
-public class SimpleHarvestEvent extends Event implements ICancellableEvent {
+public class SimpleHarvestEvent extends QuarkEvent {
 
     public final BlockState blockState;
     public final BlockPos pos;
@@ -51,7 +49,7 @@ public class SimpleHarvestEvent extends Event implements ICancellableEvent {
     public void setCanceled(boolean cancel) {
         if (cancel)
             action = ActionType.NONE;
-        ICancellableEvent.super.setCanceled(cancel);
+        super.setCanceled(cancel);
     }
 
     //Click will work just for players!

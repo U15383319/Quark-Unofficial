@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.model.data.ModelData;
 import org.jetbrains.annotations.NotNull;
 import org.violetmoon.quark.catnip.animation.AnimationTickHolder;
 import org.violetmoon.quark.content.tools.block.be.CloudBlockEntity;
@@ -40,9 +39,9 @@ public class CloudRenderer implements BlockEntityRenderer<CloudBlockEntity> {
 			Minecraft mc = Minecraft.getInstance();
 			Vec3 color = mc.level.getCloudColor(partialTicks);
 
-			BakedModel model = mc.getModelManager().getModel(BottledCloudModule.Client.MODEL);
+			BakedModel model = mc.getModelManager().getModel(BottledCloudModule.Client.MODEL_ID);
 			VertexConsumer vc = new VertexConsumerWithUpNormal(buffer.getBuffer(Sheets.translucentCullBlockSheet()));
-			for (BakedQuad quad : model.getQuads(null, null, RANDOM, ModelData.EMPTY, null)) {
+			for (BakedQuad quad : model.getQuads(null, null, RANDOM)) {
 
 				float shade = getCloudShade(quad);
 				vc.putBulkData(matrix.last(), quad, (float) color.x * shade, (float) color.y * shade, (float) color.z * shade, 1f,

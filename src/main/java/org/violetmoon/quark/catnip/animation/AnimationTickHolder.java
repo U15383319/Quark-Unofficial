@@ -1,21 +1,28 @@
 package org.violetmoon.quark.catnip.animation;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.Minecraft;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.event.level.LevelEvent;
 
+@Environment(EnvType.CLIENT)
 public class AnimationTickHolder {
 	private static int ticks;
 	private static int pausedTicks;
-	
+
+	public static void registerClientEvents() {
+		ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> reset());
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset());
+		ClientTickEvents.START_CLIENT_TICK.register(client -> tick());
+	}
+
 	public static void reset() {
 		ticks = 0;
 		pausedTicks = 0;
 	}
-	
+
 	public static void tick() {
 		if (!Minecraft.getInstance()
 			.isPaused()) {
@@ -43,23 +50,5 @@ public class AnimationTickHolder {
 	public static float getPartialTicks() {
 		Minecraft mc = Minecraft.getInstance();
 		return mc.getTimer().getGameTimeDeltaPartialTick(false);
-	}
-	
-	@EventBusSubscriber(Dist.CLIENT)
-	public static class EventListener {
-		@SubscribeEvent
-		public static void onLoad(LevelEvent.Load event) {
-			reset();
-		}
-
-		@SubscribeEvent
-		public static void onUnload(LevelEvent.Unload event) {
-			reset();
-		}
-
-		@SubscribeEvent
-		public static void onTick(ClientTickEvent.Pre event) {
-			tick();
-		}
 	}
 }

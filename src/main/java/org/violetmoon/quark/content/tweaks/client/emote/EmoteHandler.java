@@ -154,7 +154,7 @@ public final class EmoteHandler {
 		Minecraft mc = Minecraft.getInstance();
 		EntityRenderDispatcher manager = mc.getEntityRenderDispatcher();
 
-		EntityRenderer<? extends Player> render = manager.getSkinMap().get(player.getSkin().model());
+		EntityRenderer<? extends Player> render = manager.playerRenderers.get(player.getSkin().model());
 		return (render instanceof PlayerRenderer playerRenderer) ? playerRenderer : null;
 	}
 

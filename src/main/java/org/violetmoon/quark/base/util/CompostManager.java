@@ -1,5 +1,6 @@
 package org.violetmoon.quark.base.util;
 
+import net.fabricmc.fabric.api.registry.CompostingChanceRegistry;
 import net.minecraft.world.item.Item;
 import org.violetmoon.quark.base.Quark;
 
@@ -7,22 +8,23 @@ import java.util.HashMap;
 
 public class CompostManager {
 
-    private static HashMap<Item, Float> compostChances = new HashMap<>();
+    private static final HashMap<Item, Float> compostChances = new HashMap<>();
 
-    public static void addChance(Item item, float chance){
+    public static void addChance(Item item, float chance) {
         Quark.LOG.info("added " + item.getDefaultInstance().getDisplayName().getString() + " to CompostManager with chance " + chance);
         compostChances.put(item, chance);
+        CompostingChanceRegistry.INSTANCE.add(item, chance);
     }
 
-    public static float getChance(Item item){
+    public static float getChance(Item item) {
         return compostChances.get(item);
     }
 
-    public static boolean doesItemHaveChance(Item item){
+    public static boolean doesItemHaveChance(Item item) {
         return compostChances.containsKey(item);
     }
 
-    public static void flush(){
+    public static void flush() {
         compostChances.clear();
     }
 }

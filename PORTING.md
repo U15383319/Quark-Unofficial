@@ -7,7 +7,7 @@
 1. [x] 备份 `1.20.1-fabric` 分支，在 `main` 导入纯净 1.21.1 上游源码（`bbd55d8`），搭建 1.21.1 Fabric Loom 多项目构建（Java 21、Parchment `2024.11.17`、Biolith、FCAP 21.1）并迁入 1.20.1 可复用资产
 2. [x] Zeta 1.1 核心（`org.violetmoon.zeta`）去 NeoForge 化，清理 1.20.1 已废弃接口（`network`/`capability`/`BrewingRegistry`/`CraftingExtensionsRegistry`）并补齐 `ZetaCategory.enabledByDefault` 等小改动
 3. [x] 升级 `zetaimplfabric` 至 MC 1.21.1 + Zeta 1.1（删除旧 `network`/`capability` 实现，对齐 DataComponents、`Holder<Enchantment>`、新增事件与原版 Mixin 目标，`:zeta:build` 与双项目 AW 校验通过）
-4. [ ] Quark 4.1 本体去 NeoForge 化：`catnip/net/base` + `PacketDistributor` 切 Fabric Networking，`Tags`/`Dist`/`VanillaGuiLayers`/`ItemAbilities`/`Capabilities`/`FakePlayer`/`IMenuTypeExtension`/`EventHooks` 替换，编译通过
+4. [x] Quark 4.1 本体去 NeoForge 化：`catnip/net/base` + `PacketDistributor` 切 Fabric Networking，`Tags`/`Dist`/`VanillaGuiLayers`/`ItemAbilities`/`Capabilities`/`FakePlayer`/`IMenuTypeExtension`/`EventHooks`/Mixin 目标替换，JEI/EMI 编译适配，`:zeta:build`、`:build` 与 `:validateAccessWidener` 0 错误 0 Mixin 告警通过
 5. [ ] 资源与数据转换：`src/main/resources/data` 与 `src/generated/resources/data` 中 `neoforge:conditions` → `fabric:load_conditions`、`neoforge:type` → `fabric:type`；用 `LootTableEvents.MODIFY` 接管 18 个 `loot_modifiers`（碎玻璃 + 嗅探兽挖掘）
 6. [ ] Mixin 审计与测试验证：升级 `src/gametest`，接入 1.21.1 生产验证任务（`runProductionMixinAudit`、`runProductionGametest`、`runProductionCompatAudit`、`runProductionSmoke`、`runProductionMultiplayer`）并逐模块验证
 7. [ ] 第三方联动：JEI 19.x、EMI 1.21.1、Jade、Lootr、OBE、Trinkets/Accessories

@@ -1,13 +1,12 @@
 package org.violetmoon.quark.catnip.net.base;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -38,36 +37,32 @@ public class CatnipPacketRegistry {
 		packets.add(packetType);
 	}
 
+	@SuppressWarnings("unchecked")
 	public void registerAllPackets() {
 		if (packetsRegistered)
 			throw new IllegalStateException("Cannot call registerAllPackets() more than once!");
 
-		ModContainer container = ModList.get().getModContainerById(modId).orElseThrow();
-		container.getEventBus().addListener((RegisterPayloadHandlersEvent e) -> {
-			PayloadRegistrar registrar = e.registrar(networkVersion);
+		boolean isClient = FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT;
 
-			for (CatnipPacketRegistry.PacketType<?> type : packetsView) {
-				boolean clientbound = ClientboundPacketPayload.class.isAssignableFrom(type.clazz());
-				boolean serverbound = ServerboundPacketPayload.class.isAssignableFrom(type.clazz());
-				if (clientbound && serverbound) {
-					throw new IllegalStateException("Packet class is both clientbound and serverbound: " + type.clazz());
-				} else if (clientbound) {
-					CatnipPacketRegistry.PacketType<ClientboundPacketPayload> casted = (CatnipPacketRegistry.PacketType<ClientboundPacketPayload>) type;
-					registrar.playToClient(casted.type(), casted.codec(), (payload, ctx) -> {
-						ctx.enqueueWork(() -> {
-							payload.handleInternal(ctx.player());
-						});
-					});
-				} else if (serverbound) {
-					CatnipPacketRegistry.PacketType<ServerboundPacketPayload> casted = (CatnipPacketRegistry.PacketType<ServerboundPacketPayload>) type;
-					registrar.playToServer(casted.type(), casted.codec(), (payload, ctx) -> {
-						ctx.enqueueWork(() -> {
-							payload.handle((ServerPlayer) ctx.player());
-						});
-					});
+		for (CatnipPacketRegistry.PacketType<?> type : packetsView) {
+			boolean clientbound = ClientboundPacketPayload.class.isAssignableFrom(type.clazz());
+			boolean serverbound = ServerboundPacketPayload.class.isAssignableFrom(type.clazz());
+			if (clientbound && serverbound) {
+				throw new IllegalStateException("Packet class is both clientbound and serverbound: " + type.clazz());
+			} else if (clientbound) {
+				CatnipPacketRegistry.PacketType<ClientboundPacketPayload> casted = (CatnipPacketRegistry.PacketType<ClientboundPacketPayload>) type;
+				PayloadTypeRegistry.playS2C().register(casted.type(), casted.codec());
+				if (isClient) {
+					CatnipClientNetworking.registerReceiver(casted);
 				}
+			} else if (serverbound) {
+				CatnipPacketRegistry.PacketType<ServerboundPacketPayload> casted = (CatnipPacketRegistry.PacketType<ServerboundPacketPayload>) type;
+				PayloadTypeRegistry.playC2S().register(casted.type(), casted.codec());
+				ServerPlayNetworking.registerGlobalReceiver(casted.type(), (payload, ctx) ->
+					ctx.server().execute(() -> payload.handle(ctx.player()))
+				);
 			}
-		});
+		}
 		packetsRegistered = true;
 	}
 

@@ -42,9 +42,9 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.ItemAbility;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.network.PacketDistributor;
+import org.violetmoon.zeta.util.ItemAbility;
+import org.violetmoon.quark.api.event.QuarkApiEvents;
+import org.violetmoon.quark.catnip.net.base.PacketDistributor;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.jetbrains.annotations.Nullable;
 import org.violetmoon.quark.api.event.SimpleHarvestEvent;
@@ -239,7 +239,7 @@ public class SimpleHarvestModule extends ZetaModule {
 		if(action != ActionType.NONE) {
 			// event stuff
 			SimpleHarvestEvent event = new SimpleHarvestEvent(worldBlock, pos, level, hand, entity, action);
-			NeoForge.EVENT_BUS.post(event);
+			QuarkApiEvents.SIMPLE_HARVEST.invoker().accept(event);
 			if(event.isCanceled()) return false;
 
 			BlockPos newPos = event.getTargetPos();

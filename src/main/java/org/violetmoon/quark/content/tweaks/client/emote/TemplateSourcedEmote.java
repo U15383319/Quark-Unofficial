@@ -3,14 +3,14 @@ package org.violetmoon.quark.content.tweaks.client.emote;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.world.entity.player.Player;
 
-import net.neoforged.fml.loading.FMLLoader;
+import net.fabricmc.loader.api.FabricLoader;
 import org.violetmoon.quark.base.Quark;
 
 import aurelienribon.tweenengine.Timeline;
 
 public class TemplateSourcedEmote extends EmoteBase {
 
-	private static final boolean DEV_ENV = !FMLLoader.isProduction();
+	private static final boolean DEV_ENV = FabricLoader.getInstance().isDevelopmentEnvironment();
 
 	public TemplateSourcedEmote(EmoteDescriptor desc, Player player, HumanoidModel<?> model, HumanoidModel<?> armorModel, HumanoidModel<?> armorLegsModel) {
 		super(desc, player, model, armorModel, armorLegsModel);

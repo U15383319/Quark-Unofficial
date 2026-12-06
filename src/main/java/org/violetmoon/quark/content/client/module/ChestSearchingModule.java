@@ -9,9 +9,9 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import org.violetmoon.zeta.item.handler.IItemHandler;
+import org.violetmoon.zeta.item.handler.ItemHandlers;
+import org.violetmoon.zeta.item.handler.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 import org.violetmoon.quark.api.IQuarkButtonAllowed;
 import org.violetmoon.quark.base.client.handler.ClientUtil;
@@ -103,7 +103,7 @@ public class ChestSearchingModule extends ZetaModule {
 			if(!(gui instanceof InventoryScreen) &&
 					gui instanceof AbstractContainerScreen<?> chest &&
 					(apiAllowed || QuarkGeneralConfig.isScreenAllowed(gui))) {
-				Minecraft mc = gui.getMinecraft();
+				Minecraft mc = Minecraft.getInstance();
 				if(apiAllowed || InventoryTransferHandler.accepts(chest.getMenu(), mc.player)) {
 					searchBar = new EditBox(mc.font, 18, 6, 117, 10, Component.literal(text));
 
@@ -236,7 +236,7 @@ public class ChestSearchingModule extends ZetaModule {
 
 					BlockEntity be = BlockEntity.loadStatic(BlockPos.ZERO, ((BlockItem) item).getBlock().defaultBlockState(), cmp, level.registryAccess());
 					if(be != null) {
-						Optional<IItemHandler> handler = Optional.ofNullable(level.getCapability(Capabilities.ItemHandler.BLOCK, be.getBlockPos(), null));
+						Optional<IItemHandler> handler = ItemHandlers.get(be);
 						if(handler.isPresent()) {
 							IItemHandler items = handler.orElse(new ItemStackHandler());
 							for(int i = 0; i < items.getSlots(); i++)

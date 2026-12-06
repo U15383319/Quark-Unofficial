@@ -159,7 +159,7 @@ public class EnchantmentMatrix {
 		HolderLookup.RegistryLookup<Enchantment> enchantmentRegistryLookup = matrixEnchanter.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
 		enchantmentRegistryLookup.listElements().forEach(enchantment -> {
 
-			String id = enchantment.getKey().location().toString();
+			String id = enchantment.key().location().toString();
 			boolean isValid = true;
 
 			if (!enchantment.is(EnchantmentTags.IN_ENCHANTING_TABLE)) {
@@ -174,7 +174,7 @@ public class EnchantmentMatrix {
 
 			if(isValid
 					&& !MatrixEnchantingModule.disallowedEnchantments.contains(id)
-					&& (target.supportsEnchantment(enchantment) || (book))) {
+					&& (enchantment.value().canEnchant(target) || (book))) {
 				int enchantLevel = 1;
 				if(book) {
 					for(int i = enchantment.value().getMaxLevel(); i > enchantment.value().getMinLevel() - 1; --i) {

@@ -31,6 +31,7 @@ import org.violetmoon.quark.api.IEnchantmentInfluencer;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.zeta.block.IZetaBlock;
 import org.violetmoon.zeta.module.ZetaModule;
+import org.violetmoon.zetaimplfabric.menu.ZetaMenus;
 import org.violetmoon.zeta.util.BooleanSuppliers;
 
 import java.util.function.BooleanSupplier;
@@ -91,7 +92,7 @@ public class MatrixEnchantingTableBlock extends EnchantingTableBlock implements 
 
 		if(Quark.ZETA.modules.isEnabled(MatrixEnchantingModule.class)) {
 			if(player instanceof ServerPlayer serverPlayer)
-				serverPlayer.openMenu((MatrixEnchantingTableBlockEntity) level.getBlockEntity(pos), pos);
+				ZetaMenus.openScreen(serverPlayer, (MatrixEnchantingTableBlockEntity) level.getBlockEntity(pos), pos);
 		} else
 			level.setBlockAndUpdate(pos, Blocks.ENCHANTING_TABLE.defaultBlockState());
 

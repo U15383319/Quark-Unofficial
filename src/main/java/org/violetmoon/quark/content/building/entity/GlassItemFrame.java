@@ -25,16 +25,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
-import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import org.jetbrains.annotations.NotNull;
 import org.violetmoon.quark.content.building.module.GlassItemFrameModule;
+import org.violetmoon.zetaimplfabric.entity.IEntityAdditionalSpawnData;
 
 import java.util.UUID;
 
-public class GlassItemFrame extends ItemFrame implements IEntityWithComplexSpawn {
+public class GlassItemFrame extends ItemFrame implements IEntityAdditionalSpawnData {
 
 	public static final EntityDataAccessor<Boolean> IS_SHINY = SynchedEntityData.defineId(GlassItemFrame.class, EntityDataSerializers.BOOLEAN);
 
@@ -103,7 +102,7 @@ public class GlassItemFrame extends ItemFrame implements IEntityWithComplexSpawn
 
 				MapItemSavedData data = MapItem.getSavedData(clone, level());
 				if(data != null && !data.locked) {
-					var fakePlayer = FakePlayerFactory.get(sworld, DUMMY_PROFILE);
+					var fakePlayer = FakePlayer.get(sworld, DUMMY_PROFILE);
 
 					clone.setEntityRepresentation(null);
 					fakePlayer.setPos(getX(), getY(), getZ());
@@ -202,9 +201,9 @@ public class GlassItemFrame extends ItemFrame implements IEntityWithComplexSpawn
 
 	@NotNull
 	@Override
-	public ItemStack getPickedResult(@NotNull HitResult target) {
+	public ItemStack getPickResult() {
 		ItemStack held = getItem();
-        return held.isEmpty() ? new ItemStack(getDroppedItem()) : held.copy();
+		return held.isEmpty() ? new ItemStack(getDroppedItem()) : held.copy();
 	}
 
 	private Item getDroppedItem() {
