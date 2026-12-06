@@ -32,10 +32,11 @@ allprojects {
 			}
 		}
 		maven {
-			name = 'TerraformersMC (EMI)'
+			name = 'TerraformersMC'
 			url = 'https://maven.terraformersmc.com/releases'
 			content {
 				includeGroup 'dev.emi'
+				includeGroup 'com.terraformersmc'
 			}
 		}
 	}
@@ -52,22 +53,21 @@ allprojects {
 		// Forge Config API Port shades night-config, so it is not declared separately
 		modApi "maven.modrinth:forge-config-api-port:${project.forge_config_api_port_version}"
 
-		// optional integration: compiled against the JEI API upstream uses, so that older JEI versions work too
-		modCompileOnly "mezz.jei:jei-${project.minecraft_version}-common-api:${project.jei_api_version}"
+		// optional integration: compiled against the JEI/EMI APIs (jei-fabric-api transitively pulls common-api-intermediary)
 		modCompileOnly "mezz.jei:jei-${project.minecraft_version}-fabric-api:${project.jei_api_version}"
 		modCompileOnly "dev.emi:emi-fabric:${project.emi_version}:api"
 	}
 
 	tasks.withType(JavaCompile).configureEach {
-		it.options.release = 17
+		it.options.release = 21
 		it.options.encoding = 'UTF-8'
 		it.options.compilerArgs << '-Xmaxerrs' << '100000'
 	}
 
 	java {
 		withSourcesJar()
-		sourceCompatibility = JavaVersion.VERSION_17
-		targetCompatibility = JavaVersion.VERSION_17
+		sourceCompatibility = JavaVersion.VERSION_21
+		targetCompatibility = JavaVersion.VERSION_21
 	}
 }
 
@@ -78,6 +78,11 @@ base {
 
 // headless smoke tests (gradle runGametest); not part of the mod jar
 sourceSets {
+	main {
+		resources {
+			srcDir 'src/generated/resources'
+		}
+	}
 	gametest {
 		compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
 		runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
@@ -114,7 +119,6 @@ loom {
 		server {
 			runDir 'runServer'
 		}
-		// headless check: starts a game test server (loads all data packs, needs no EULA), runs the tests (none yet), exits
 		gametest {
 			server()
 			configName = 'Game Test'
@@ -133,68 +137,22 @@ loom {
 	}
 }
 
-repositories {
-	maven {
-		name = 'Ladysnake (Cardinal Components, for compiling against Trinkets)'
-		url = 'https://maven.ladysnake.org/releases'
-		content {
-			includeGroup 'dev.onyxstudios.cardinal-components-api'
-		}
-	}
-	maven {
-		name = 'JamiesWhiteShirt'
-		url = 'https://maven.jamieswhiteshirt.com/libs-release'
-		content {
-			includeGroup 'com.jamieswhiteshirt'
-		}
-	}
-	maven {
-		name = 'TerraformersMC'
-		url = 'https://maven.terraformersmc.com/releases'
-		content {
-			includeGroup 'com.terraformersmc'
-		}
-	}
-}
-
 dependencies {
 	implementation project(path: ':zeta', configuration: 'namedElements')
 
-	// Forge's BLOCK_REACH / ENTITY_REACH attributes (forgotten hat)
-	modImplementation "com.jamieswhiteshirt:reach-entity-attributes:${project.reach_entity_attributes_version}"
-	include "com.jamieswhiteshirt:reach-entity-attributes:${project.reach_entity_attributes_version}"
+	// Biolith: bundled for Glimmering Weald underground biome placement (mirrors upstream's jarJar)
+	modImplementation "com.terraformersmc:biolith-fabric:${project.biolith_version}"
+	include "com.terraformersmc:biolith-fabric:${project.biolith_version}"
 
-	// optional: config screen button in Mod Menu (Forge's ConfigScreenFactory)
+	// optional: config screen button in Mod Menu (NeoForge's IConfigScreenFactory)
 	modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 	modLocalRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"
 
-	// optional integration (integration/terrablender): a Quark region with the glimmering weald when TerraBlender is there
-	modCompileOnly "maven.modrinth:terrablender:kmob8AJ4" // 3.0.1.11 (Fabric; Modrinth version id, see worldgen mods below)
-
-	// optional integration (integration/lootr): Lootr versions of the variant chests. Lootr's config class needs Cloth Config
-	modCompileOnly "maven.modrinth:lootr:nj1zDLc6" // 0.7.35.86 (Fabric; Modrinth version id)
-	modCompileOnly "maven.modrinth:9s6osm5g:2xQdCMyG" // Cloth Config 11.1.136 (Fabric)
-
-	// optional integration (content/tweaks/compat/*TrinketsCompat): Trinkets instead of upstream's Curios. Trinkets
-	// bundles Cardinal Components, which its API extends, so that is needed for compiling too
-	modCompileOnly "maven.modrinth:trinkets:AHxQGtuC" // 3.7.2 (Modrinth version id)
-	modCompileOnly "dev.onyxstudios.cardinal-components-api:cardinal-components-base:5.2.0"
-	modCompileOnly "dev.onyxstudios.cardinal-components-api:cardinal-components-entity:5.2.0"
-
-	// The mods Quark integrates with, in the development client (all optional dependencies). The recipe viewer is JEI;
-	// -PdevEmi swaps it for EMI (integration/emi and Zeta's ZetaEmiPlugin), -PdevEmi -PdevJei gives both (EMI then runs
-	// the JEI plugins too, and shows its interface instead of JEI's)
+	// Optional dev-env recipe viewers: JEI by default, -PdevEmi swaps to EMI, -PdevEmi -PdevJei loads both
 	if(!project.hasProperty('devEmi') || project.hasProperty('devJei'))
 		modLocalRuntime ("mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}") { transitive = false }
 	if(project.hasProperty('devEmi'))
 		modLocalRuntime ("dev.emi:emi-fabric:${project.emi_version}") { transitive = false }
-	modLocalRuntime "maven.modrinth:terrablender:kmob8AJ4"
-	modLocalRuntime "maven.modrinth:lootr:nj1zDLc6"
-	modLocalRuntime "maven.modrinth:9s6osm5g:2xQdCMyG" // Cloth Config, needed by Lootr
-	modLocalRuntime "maven.modrinth:trinkets:AHxQGtuC"
-	// Trinkets bundles Cardinal Components, but the development environment doesn't load bundled mods
-	modLocalRuntime "dev.onyxstudios.cardinal-components-api:cardinal-components-base:5.2.0"
-	modLocalRuntime "dev.onyxstudios.cardinal-components-api:cardinal-components-entity:5.2.0"
 }
 
 // Production check: the released jars with intermediary names, like a player's game (dev runs use Mojang names,
@@ -203,66 +161,22 @@ configurations {
 	productionRuntimeMods {
 		transitive = false
 	}
-	// the released Fabric API leaves out its gametest module
-	productionGametestMods {
-		transitive = false
-	}
-	// popular client mods that touch the same rendering code as Quark (runProductionCompatAudit)
-	productionCompatMods {
-		transitive = false
-	}
-	// recipe viewers Quark integrates with (runProductionSmoke -PsmokeJei / -PsmokeEmi)
 	productionJeiMods {
 		transitive = false
 	}
 	productionEmiMods {
 		transitive = false
 	}
-	productionTrinketsMods {
-		transitive = false
-	}
-	// world generation mods next to Quark's (runProductionWorldgen -PworldgenMods=...)
-	worldgenTerraBlender {
-		transitive = false
-	}
-	worldgenBiomesOPlenty {
-		transitive = false
-	}
-	worldgenTerralith {
-		transitive = false
-	}
-	worldgenTerralithTerraBlender {
-		transitive = false
-	}
-	worldgenLootr {
-		transitive = false
-	}
 }
 
 dependencies {
-	// -PprodFabricApi=<version> tests another Fabric API than the one Quark is built against
 	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.findProperty('prodFabricApi') ?: project.fabric_api_version}"
 	productionRuntimeMods "maven.modrinth:forge-config-api-port:${project.forge_config_api_port_version}"
-	productionGametestMods "net.fabricmc.fabric-api:fabric-gametest-api-v1:1.2.15+1802ada577"
-	productionCompatMods "maven.modrinth:sodium:mc1.20.1-0.5.13-fabric"
-	productionCompatMods "maven.modrinth:iris:1.7.6+1.20.1"
 	productionJeiMods "mezz.jei:jei-${project.minecraft_version}-fabric:${project.findProperty('prodJei') ?: project.jei_version}"
 	productionEmiMods "dev.emi:emi-fabric:${project.emi_version}"
-	productionTrinketsMods "maven.modrinth:trinkets:AHxQGtuC" // 3.7.2, with Cardinal Components inside
-	// Modrinth version ids, not numbers: these projects use one version number for all loaders
-	worldgenTerraBlender "maven.modrinth:terrablender:kmob8AJ4" // 3.0.1.11 (Fabric)
-	worldgenBiomesOPlenty "maven.modrinth:terrablender:kmob8AJ4"
-	worldgenBiomesOPlenty "maven.modrinth:biomes-o-plenty:eZaag2ca" // 19.0.0.96 (Fabric)
-	worldgenBiomesOPlenty "maven.modrinth:s3dmwKy5:25HLOiOl" // GlitchCore 0.0.1.1 (Fabric), needed by Biomes O' Plenty
-	worldgenTerralith "maven.modrinth:terralith:2.5.4"
-	worldgenTerralithTerraBlender "maven.modrinth:terralith:2.5.4"
-	worldgenTerralithTerraBlender "maven.modrinth:terrablender:kmob8AJ4"
-	worldgenLootr "maven.modrinth:lootr:nj1zDLc6" // 0.7.35.86 (Fabric)
-	worldgenLootr "maven.modrinth:9s6osm5g:2xQdCMyG" // Cloth Config 11.1.136 (Fabric), needed by Lootr
 }
 
 // The test runs switch on Quark's "oddities" category, which is off by default, so that its content is tested too
-// (runProductionSmoke -PsmokeOddities=false switches it off, to see disabled content hidden)
 def enableOddities = { File runDir, boolean on = true ->
 	def config = new File(runDir, 'config/quark-common.toml')
 	if(config.exists())
@@ -293,115 +207,7 @@ tasks.register('runProductionMixinAudit', net.fabricmc.loom.task.prod.ClientProd
 	jvmArgs.add('-Dzeta.debug.mixinAudit=true')
 }
 
-// the mixin audit with Sodium and Iris installed: mixin conflicts with them show up here
-tasks.register('runProductionCompatAudit', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
-	group = 'fabric'
-	productionMods(it)
-	mods.from(configurations.productionCompatMods)
-	runDir = file('build/production-compat')
-	jvmArgs.add('-Dzeta.debug.mixinAudit=true')
-	// Loom runs Java 21+ games on LWJGL 3.3.2, which Sodium refuses (players' launchers use 3.3.1); test runs only
-	jvmArgs.add('-Dsodium.checks.issue2561=false')
-}
-
-// Client smoke run (see QuarkClientSmoke): joins a copy of the production gametest world, runs -PsmokeCommands
-// ("|"-separated commands, "wait N" ticks, "shot" for a screenshot) and saves build/production-compat/screenshots.
-// With Sodium and Iris unless -PsmokeVanilla is given. Run runProductionGametest once first, for the world.
-def smokeWorld = tasks.register('prepareSmokeWorld', Copy) {
-	from('build/production-gametest/world')
-	into('build/production-compat/saves/smoke')
-	exclude('session.lock')
-}
-
-tasks.register('runProductionSmoke', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
-	group = 'fabric'
-	dependsOn(smokeWorld)
-	productionMods(it)
-	mods.from(remapGametestJar, configurations.productionGametestMods)
-	if(!project.hasProperty('smokeVanilla'))
-		mods.from(configurations.productionCompatMods)
-	if(project.hasProperty('smokeJei'))
-		mods.from(configurations.productionJeiMods)
-	if(project.hasProperty('smokeEmi'))
-		mods.from(configurations.productionEmiMods)
-	if(project.hasProperty('smokeLootr'))
-		mods.from(configurations.worldgenLootr)
-	if(project.hasProperty('smokeTrinkets'))
-		mods.from(configurations.productionTrinketsMods)
-	runDir = file('build/production-compat')
-	doFirst { enableOddities(file('build/production-compat'), project.findProperty('smokeOddities') != 'false') }
-	programArgs.addAll('--quickPlaySingleplayer', 'smoke')
-	jvmArgs.add('-Dquark.smoke=true')
-	jvmArgs.add("-Dquark.smoke.commands=${project.findProperty('smokeCommands') ?: ''}")
-	jvmArgs.add('-Dsodium.checks.issue2561=false')
-}
-
-// Multiplayer smoke run: runProductionServer, then (once it says "Done") runProductionMultiplayer, which joins it
-// and runs -PsmokeCommands like runProductionSmoke; QuarkServerSmoke makes the player an operator and stops the
-// server when the player leaves. The EULA line below was agreed to by the project owner for these test runs.
-tasks.register('runProductionServer', net.fabricmc.loom.task.prod.ServerProductionRunTask) {
-	group = 'fabric'
-	productionMods(it)
-	mods.from(remapGametestJar, configurations.productionGametestMods)
-	loaderVersion = project.loader_version
-	minecraftVersion = project.minecraft_version
-	runDir = file('build/production-server')
-	doFirst { enableOddities(file('build/production-server')) }
-	jvmArgs.add('-Dquark.smoke.server=true')
-	programArgs.add('nogui')
-	def dir = file('build/production-server')
-	// written here, not in a separate task: the run directory is this task's output, so Gradle clears it first
-	doFirst {
-		dir.mkdirs()
-		new File(dir, 'eula.txt').text = 'eula=true\n'
-		new File(dir, 'server.properties').text = [
-			'online-mode=false', 'enforce-secure-profile=false', 'server-port=25570', 'level-type=minecraft\\:flat',
-			'spawn-protection=0', 'allow-flight=true', 'spawn-monsters=false', 'motd=Quark Woven test server'
-		].join('\n') + '\n'
-	}
-}
-
-tasks.register('runProductionMultiplayer', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
-	group = 'fabric'
-	productionMods(it)
-	mods.from(remapGametestJar, configurations.productionGametestMods)
-	runDir = file('build/production-multiplayer')
-	doFirst { enableOddities(file('build/production-multiplayer')) }
-	programArgs.addAll('--quickPlayMultiplayer', 'localhost:25570')
-	jvmArgs.add('-Dquark.smoke=true')
-	jvmArgs.add("-Dquark.smoke.commands=${project.findProperty('smokeCommands') ?: ''}")
-}
-
-// World generation check: a production dedicated server on a normal world with a fixed seed runs the commands in
-// -PserverCommands ("|"-separated, e.g. "locate biome quark:glimmering_weald") once it has started, then stops.
-// -PworldgenMods=terrablender|biomesoplenty|terralith|terralith-terrablender|lootr adds other world generation mods. The EULA line below was agreed
-// to by the project owner for these test runs.
-tasks.register('runProductionWorldgen', net.fabricmc.loom.task.prod.ServerProductionRunTask) {
-	group = 'fabric'
-	productionMods(it)
-	mods.from(remapGametestJar, configurations.productionGametestMods)
-	def extra = [terrablender: 'worldgenTerraBlender', biomesoplenty: 'worldgenBiomesOPlenty', terralith: 'worldgenTerralith',
-		'terralith-terrablender': 'worldgenTerralithTerraBlender', lootr: 'worldgenLootr']
-	if(project.hasProperty('worldgenMods'))
-		mods.from(configurations.named(extra[project.worldgenMods] ?: { throw new GradleException("unknown worldgenMods ${project.worldgenMods}") }()))
-	loaderVersion = project.loader_version
-	minecraftVersion = project.minecraft_version
-	runDir = file('build/production-worldgen')
-	jvmArgs.add('-Dquark.smoke.server=true')
-	jvmArgs.add("-Dquark.smoke.server.commands=${project.findProperty('serverCommands') ?: ''}")
-	programArgs.add('nogui')
-	def dir = file('build/production-worldgen')
-	doFirst {
-		project.delete(new File(dir, 'world'))
-		dir.mkdirs()
-		new File(dir, 'eula.txt').text = 'eula=true\n'
-		new File(dir, 'server.properties').text = [
-			'online-mode=false', 'server-port=25571', 'level-seed=20261116', 'spawn-protection=0', 'motd=Quark Woven worldgen test'
-		].join('\n') + '\n'
-	}
-}
-
-// the gametests as an intermediary-named mod, to run them against the released jars (runProductionGametest)
+// the gametests as an intermediary-named mod, to run them against the released jars
 def gametestJar = tasks.register('gametestJar', Jar) {
 	from sourceSets.gametest.output
 	archiveClassifier = 'gametest-dev'
@@ -414,20 +220,6 @@ def remapGametestJar = tasks.register('remapGametestJar', net.fabricmc.loom.task
 	destinationDirectory = layout.buildDirectory.dir('devlibs') // not a release artifact
 	addNestedDependencies = false
 	classpath.from(sourceSets.gametest.compileClasspath)
-}
-
-// the gametests on a production server with the released jars; no EULA involved (Fabric's gametest server skips it)
-tasks.register('runProductionGametest', net.fabricmc.loom.task.prod.ServerProductionRunTask) {
-	group = 'fabric'
-	productionMods(it)
-	mods.from(remapGametestJar, configurations.productionGametestMods)
-	// -PprodLoader=<version> runs them on another Fabric Loader, e.g. the oldest one fabric.mod.json accepts
-	loaderVersion = project.findProperty('prodLoader') ?: project.loader_version
-	minecraftVersion = project.minecraft_version
-	runDir = file('build/production-gametest')
-	doFirst { enableOddities(file('build/production-gametest')) }
-	jvmArgs.add('-Dfabric-api.gametest')
-	jvmArgs.add("-Dfabric-api.gametest.report-file=${project.buildDir}/production-junit.xml")
 }
 
 processResources {
@@ -453,9 +245,15 @@ jar {
 	}
 }
 
-// Third-party integrations are ported in a later phase (see PORTING.md); their interfaces and dummy fallbacks stay
+// NeoForge datagen and third-party integrations ported in a later phase (see PORTING.md)
 sourceSets.main.java {
+	exclude 'org/violetmoon/quark/datagen/**'
 	exclude 'org/violetmoon/quark/integration/claim/FlanIntegration.java'
-	// Curios doesn't exist on Fabric; content/tweaks/compat/*TrinketsCompat take their place
+	exclude 'org/violetmoon/quark/integration/jade/**'
+	exclude 'org/violetmoon/quark/integration/obe/**'
+	exclude 'org/violetmoon/quark/integration/lootr/**'
+	exclude 'org/violetmoon/quark/integration/mixin/lootr/**'
+	// Curios doesn't exist on Fabric; Trinkets/Accessories compat will be updated in the integrations phase
 	exclude 'org/violetmoon/quark/content/tweaks/compat/*CuriosCompat.java'
+	exclude 'org/violetmoon/quark/content/tweaks/compat/*TrinketsCompat.java'
 }

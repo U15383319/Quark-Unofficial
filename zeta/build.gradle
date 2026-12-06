@@ -1,6 +1,6 @@
 version = project.zeta_version
 base {
-	archivesName = 'ZetaWoven-1.20.1'
+	archivesName = 'ZetaWoven-1.21.1'
 }
 
 loom {
@@ -31,4 +31,3 @@ jar {
 		rename { "${it}_zeta" }
 	}
 }
-

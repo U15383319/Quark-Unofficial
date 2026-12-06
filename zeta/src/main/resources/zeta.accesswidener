@@ -1,0 +1,29 @@
+accessWidener v2 named
+
+# --- Converted from upstream Zeta 1.21.1 META-INF/accesstransformer.cfg ---
+accessible field net/minecraft/advancements/Advancement criteria Ljava/util/Map;
+mutable field net/minecraft/advancements/Advancement criteria Ljava/util/Map;
+accessible field net/minecraft/advancements/Advancement requirements Lnet/minecraft/advancements/AdvancementRequirements;
+mutable field net/minecraft/advancements/Advancement requirements Lnet/minecraft/advancements/AdvancementRequirements;
+accessible field net/minecraft/advancements/critereon/EffectsChangedTrigger$TriggerInstance effects Ljava/util/Optional;
+accessible field net/minecraft/advancements/critereon/ItemUsedOnLocationTrigger$TriggerInstance location Ljava/util/Optional;
+mutable field net/minecraft/advancements/critereon/ItemUsedOnLocationTrigger$TriggerInstance location Ljava/util/Optional;
+accessible field net/minecraft/advancements/critereon/ContextAwarePredicate compositePredicates Ljava/util/function/Predicate;
+mutable field net/minecraft/advancements/critereon/ContextAwarePredicate compositePredicates Ljava/util/function/Predicate;
+accessible field net/minecraft/world/level/storage/loot/LootPool entries Ljava/util/List;
+mutable field net/minecraft/world/level/storage/loot/LootPool entries Ljava/util/List;
+accessible field net/minecraft/world/level/block/Block descriptionId Ljava/lang/String;
+accessible field net/minecraft/world/item/Item descriptionId Ljava/lang/String;
+accessible class net/minecraft/world/item/alchemy/PotionBrewing$Mix
+
+# --- Needed by zetaimplfabric ---
+accessible method net/minecraft/world/level/block/FireBlock getBurnOdds (Lnet/minecraft/world/level/block/state/BlockState;)I
+accessible method net/minecraft/world/level/block/FireBlock getIgniteOdds (Lnet/minecraft/world/level/block/state/BlockState;)I
+accessible method net/minecraft/world/item/AxeItem getStripped (Lnet/minecraft/world/level/block/state/BlockState;)Ljava/util/Optional;
+accessible field net/minecraft/world/item/ShovelItem FLATTENABLES Ljava/util/Map;
+accessible field net/minecraft/client/Minecraft itemColors Lnet/minecraft/client/color/item/ItemColors;
+accessible method net/minecraft/world/entity/Entity getEncodeId ()Ljava/lang/String;
+accessible field net/minecraft/client/renderer/item/ItemProperties PROPERTIES Ljava/util/Map;
+accessible field net/minecraft/world/level/biome/Biome climateSettings Lnet/minecraft/world/level/biome/Biome$ClimateSettings;
+accessible field net/minecraft/client/renderer/entity/EntityRenderDispatcher playerRenderers Ljava/util/Map;
+accessible field net/minecraft/world/entity/Entity wasTouchingWater Z
