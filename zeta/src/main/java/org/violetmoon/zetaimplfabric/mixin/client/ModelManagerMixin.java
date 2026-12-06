@@ -19,7 +19,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 public abstract class ModelManagerMixin {
 
 	// Forge ModelEvent.ModifyBakingResult
-	@Inject(method = "loadModels", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/ModelBakery;bakeModels(Ljava/util/function/BiFunction;)V", shift = At.Shift.AFTER))
+	@Inject(method = "loadModels", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/ModelBakery;bakeModels(Lnet/minecraft/client/resources/model/ModelBakery$TextureGetter;)V", shift = At.Shift.AFTER))
 	private void zeta$modifyBakingResult(ProfilerFiller profiler, Map<ResourceLocation, AtlasSet.StitchResult> atlases, ModelBakery bakery, CallbackInfoReturnable<?> cir) {
 		FabricZClientEvents.fireModifyBakingResult(bakery.getBakedTopLevelModels(), bakery);
 	}

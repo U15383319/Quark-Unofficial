@@ -2,7 +2,7 @@
   "minVersion": "0.8",
   "required": true,
   "compatibilityLevel": "JAVA_21",
-  "refmap": "zeta.mixins.refmap.json",
+  "refmap": "zeta.refmap.json",
   "package": "org.violetmoon.zeta.mixin.mixins",
   "mixins": [
     "AccessorBlock",

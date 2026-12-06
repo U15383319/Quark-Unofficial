@@ -68,6 +68,12 @@ public class CloudBlock extends ZetaBlock implements EntityBlock {
 			BlockState stateToPlace = block.getStateForPlacement(bcontext);
 			if(stateToPlace != null && stateToPlace.canSurvive(level, pos)) {
 				level.setBlockAndUpdate(pos, stateToPlace);
+				// Quark Woven (upstream bug fix): apply item block-entity data and components (e.g. shulker box contents/name)
+				BlockItem.updateCustomBlockEntityTag(level, player, pos, stack);
+				BlockEntity placedBe = level.getBlockEntity(pos);
+				if(placedBe != null)
+					placedBe.applyComponentsFromItemStack(stack);
+				block.setPlacedBy(level, pos, stateToPlace, player, stack);
 				level.playSound(player, pos, stateToPlace.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1F, 1F);
 
 				if(!player.getAbilities().instabuild) {

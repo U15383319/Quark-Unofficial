@@ -50,8 +50,10 @@ allprojects {
 		modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 		modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-		// Forge Config API Port shades night-config, so it is not declared separately
+		// Forge Config API Port 21.1 JiJ-bundles night-config 3.8.0 (loaded automatically in prod, needed on dev runtime)
 		modApi "maven.modrinth:forge-config-api-port:${project.forge_config_api_port_version}"
+		runtimeOnly "com.electronwill.night-config:core:3.8.0"
+		runtimeOnly "com.electronwill.night-config:toml:3.8.0"
 
 		// optional integration: compiled against the JEI/EMI APIs (jei-fabric-api transitively pulls common-api-intermediary)
 		modCompileOnly "mezz.jei:jei-${project.minecraft_version}-fabric-api:${project.jei_api_version}"
@@ -132,7 +134,7 @@ loom {
 			inherit client
 			configName = 'Mixin Audit'
 			property 'zeta.debug.mixinAudit', 'true'
-			property 'mixin.ignoreRequired', 'true'
+			property 'mixin.env.ignoreRequired', 'true'
 		}
 	}
 }
@@ -161,6 +163,10 @@ configurations {
 	productionRuntimeMods {
 		transitive = false
 	}
+	// the released Fabric API leaves out its gametest module
+	productionGametestMods {
+		transitive = false
+	}
 	productionJeiMods {
 		transitive = false
 	}
@@ -172,6 +178,7 @@ configurations {
 dependencies {
 	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.findProperty('prodFabricApi') ?: project.fabric_api_version}"
 	productionRuntimeMods "maven.modrinth:forge-config-api-port:${project.forge_config_api_port_version}"
+	productionGametestMods "net.fabricmc.fabric-api:fabric-gametest-api-v1:2.0.5+6fc22b9919"
 	productionJeiMods "mezz.jei:jei-${project.minecraft_version}-fabric:${project.findProperty('prodJei') ?: project.jei_version}"
 	productionEmiMods "dev.emi:emi-fabric:${project.emi_version}"
 }
@@ -222,6 +229,116 @@ def remapGametestJar = tasks.register('remapGametestJar', net.fabricmc.loom.task
 	classpath.from(sourceSets.gametest.compileClasspath)
 }
 
+// the gametests on a production server with the released jars; no EULA involved (Fabric's gametest server skips it)
+tasks.register('runProductionGametest', net.fabricmc.loom.task.prod.ServerProductionRunTask) {
+	group = 'fabric'
+	productionMods(it)
+	mods.from(remapGametestJar, configurations.productionGametestMods)
+	loaderVersion = project.findProperty('prodLoader') ?: project.loader_version
+	minecraftVersion = project.minecraft_version
+	runDir = file('build/production-gametest')
+	doFirst { enableOddities(file('build/production-gametest')) }
+	jvmArgs.add('-Dfabric-api.gametest')
+	jvmArgs.add("-Dfabric-api.gametest.report-file=${project.buildDir}/production-junit.xml")
+}
+
+// Client smoke run (see QuarkClientSmoke): joins a copy of the production gametest world, runs -PsmokeCommands
+def smokeWorld = tasks.register('prepareSmokeWorld', Copy) {
+	from('build/production-gametest/world')
+	into('build/production-smoke/saves/smoke')
+	exclude('session.lock')
+}
+
+def skipOnboarding = { File runDir ->
+	def options = new File(runDir, 'options.txt')
+	if(options.exists()) {
+		if(options.text.contains('onboardAccessibility:'))
+			options.text = options.text.replaceFirst(/(?m)^onboardAccessibility:.*$/, 'onboardAccessibility:false')
+		else
+			options.text = options.text + '\nonboardAccessibility:false\n'
+	} else {
+		options.parentFile.mkdirs()
+		options.text = 'onboardAccessibility:false\n'
+	}
+}
+
+tasks.register('runProductionSmoke', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+	group = 'fabric'
+	dependsOn(smokeWorld)
+	productionMods(it)
+	mods.from(remapGametestJar, configurations.productionGametestMods)
+	if(project.hasProperty('smokeJei'))
+		mods.from(configurations.productionJeiMods)
+	if(project.hasProperty('smokeEmi'))
+		mods.from(configurations.productionEmiMods)
+	runDir = file('build/production-smoke')
+	doFirst {
+		enableOddities(file('build/production-smoke'), project.findProperty('smokeOddities') != 'false')
+		skipOnboarding(file('build/production-smoke'))
+	}
+	programArgs.addAll('--quickPlaySingleplayer', 'smoke')
+	jvmArgs.add('-Dquark.smoke=true')
+	jvmArgs.add("-Dquark.smoke.commands=${project.findProperty('smokeCommands') ?: ''}")
+}
+
+// Multiplayer smoke run: runProductionServer, then runProductionMultiplayer
+tasks.register('runProductionServer', net.fabricmc.loom.task.prod.ServerProductionRunTask) {
+	group = 'fabric'
+	productionMods(it)
+	mods.from(remapGametestJar, configurations.productionGametestMods)
+	loaderVersion = project.loader_version
+	minecraftVersion = project.minecraft_version
+	runDir = file('build/production-server')
+	doFirst { enableOddities(file('build/production-server')) }
+	jvmArgs.add('-Dquark.smoke.server=true')
+	programArgs.add('nogui')
+	def dir = file('build/production-server')
+	doFirst {
+		dir.mkdirs()
+		new File(dir, 'eula.txt').text = 'eula=true\n'
+		new File(dir, 'server.properties').text = [
+			'online-mode=false', 'enforce-secure-profile=false', 'server-port=25570', 'level-type=minecraft\\:flat',
+			'spawn-protection=0', 'allow-flight=true', 'spawn-monsters=false', 'motd=Quark Woven test server'
+		].join('\n') + '\n'
+	}
+}
+
+tasks.register('runProductionMultiplayer', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+	group = 'fabric'
+	productionMods(it)
+	mods.from(remapGametestJar, configurations.productionGametestMods)
+	runDir = file('build/production-multiplayer')
+	doFirst {
+		enableOddities(file('build/production-multiplayer'))
+		skipOnboarding(file('build/production-multiplayer'))
+	}
+	programArgs.addAll('--quickPlayMultiplayer', 'localhost:25570')
+	jvmArgs.add('-Dquark.smoke=true')
+	jvmArgs.add("-Dquark.smoke.commands=${project.findProperty('smokeCommands') ?: ''}")
+}
+
+// World generation check: a production dedicated server on a normal world with a fixed seed
+tasks.register('runProductionWorldgen', net.fabricmc.loom.task.prod.ServerProductionRunTask) {
+	group = 'fabric'
+	productionMods(it)
+	mods.from(remapGametestJar, configurations.productionGametestMods)
+	loaderVersion = project.loader_version
+	minecraftVersion = project.minecraft_version
+	runDir = file('build/production-worldgen')
+	jvmArgs.add('-Dquark.smoke.server=true')
+	jvmArgs.add("-Dquark.smoke.server.commands=${project.findProperty('serverCommands') ?: ''}")
+	programArgs.add('nogui')
+	def dir = file('build/production-worldgen')
+	doFirst {
+		project.delete(new File(dir, 'world'))
+		dir.mkdirs()
+		new File(dir, 'eula.txt').text = 'eula=true\n'
+		new File(dir, 'server.properties').text = [
+			'online-mode=false', 'server-port=25571', 'level-seed=20261116', 'spawn-protection=0', 'motd=Quark Woven worldgen test'
+		].join('\n') + '\n'
+	}
+}
+
 processResources {
 	def version = project.version
 	def zetaRange = project.zeta_version_range
@@ -261,7 +378,7 @@ sourceSets.main.java {
 	exclude 'org/violetmoon/quark/content/tweaks/compat/*TrinketsCompat.java'
 }
 
-// TODO Stage 6: re-enable once src/gametest is updated from 1.20.1 to 1.21.1
+// Trinkets smoke test will be re-enabled in Stage 7 once Trinkets/Accessories compat is ported
 sourceSets.gametest.java {
-	exclude '**'
+	exclude 'org/violetmoon/quark/gametest/QuarkTrinketsSmoke.java'
 }

@@ -23,7 +23,6 @@
     "ClimateParameterPointMixin",
     "ConcretePowderBlockMixin",
     "DamageSourcesMixin",
-    "ElytraItemMixin",
     "EnchantmentHelperMixin",
     "EntityMixin",
     "ExperienceOrbMixin",

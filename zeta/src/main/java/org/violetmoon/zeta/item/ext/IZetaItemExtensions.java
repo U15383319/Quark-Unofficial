@@ -16,6 +16,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.LevelReader;
 import net.fabricmc.fabric.api.registry.FuelRegistry;
@@ -62,13 +63,21 @@ public interface IZetaItemExtensions {
 	}
 
 	default int getEnchantmentLevelZeta(ItemStack stack, Holder<Enchantment> enchantment) {
-		ItemEnchantments itemenchantments = stack.getEnchantments();
-		return itemenchantments.getLevel(enchantment);
+		return EnchantmentHelper.getItemEnchantmentLevel(enchantment, stack);
 	}
 
 	@Deprecated
 	default ItemEnchantments getAllEnchantmentsZeta(ItemStack stack, HolderLookup.RegistryLookup<Enchantment> lookup) {
-		return stack.get(DataComponents.ENCHANTMENTS);
+		ItemEnchantments base = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+		if (lookup == null)
+			return base;
+		ItemEnchantments.Mutable mutable = new ItemEnchantments.Mutable(base);
+		lookup.listElements().forEach(holder -> {
+			int level = EnchantmentHelper.getItemEnchantmentLevel(holder, stack);
+			if (level > mutable.getLevel(holder))
+				mutable.set(holder, level);
+		});
+		return mutable.toImmutable();
 	}
 
 	default boolean shouldCauseReequipAnimationZeta(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {

@@ -44,7 +44,7 @@ public class QuarkWorldTests implements FabricGameTest {
 		for(ResourceKey<Biome> key : java.util.List.of(Biomes.PLAINS, Biomes.FROZEN_PEAKS, Biomes.NETHER_WASTES, Biomes.END_HIGHLANDS)) {
 			var settings = biome(helper, key).value().getGenerationSettings();
 			for(GenerationStep.Decoration step : GenerationStep.Decoration.values()) {
-				ResourceLocation id = new ResourceLocation("zeta", "deferred_feature_" + step.name().toLowerCase(Locale.ROOT));
+				ResourceLocation id = ResourceLocation.fromNamespaceAndPath("zeta", "deferred_feature_" + step.name().toLowerCase(Locale.ROOT));
 				var features = settings.features();
 				boolean found = step.ordinal() < features.size() && features.get(step.ordinal()).stream()
 					.anyMatch(h -> h.unwrapKey().map(k -> k.location().equals(id)).orElse(false));
@@ -65,6 +65,6 @@ public class QuarkWorldTests implements FabricGameTest {
 	}
 
 	private static EntityType<?> quarkEntity(String name) {
-		return BuiltInRegistries.ENTITY_TYPE.getOptional(new ResourceLocation("quark", name)).orElseThrow();
+		return BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.fromNamespaceAndPath("quark", name)).orElseThrow();
 	}
 }

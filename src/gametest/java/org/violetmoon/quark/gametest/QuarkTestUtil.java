@@ -14,14 +14,14 @@ final class QuarkTestUtil {
 	private QuarkTestUtil() { }
 
 	static Block block(String name) {
-		Block block = BuiltInRegistries.BLOCK.get(new ResourceLocation("quark", name));
+		Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("quark", name));
 		if(block == Blocks.AIR)
 			throw new IllegalStateException("no block quark:" + name);
 		return block;
 	}
 
 	static Item item(String name) {
-		Item item = BuiltInRegistries.ITEM.get(new ResourceLocation("quark", name));
+		Item item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("quark", name));
 		if(item == Items.AIR)
 			throw new IllegalStateException("no item quark:" + name);
 		return item;

@@ -8,6 +8,7 @@ import org.violetmoon.zetaimplfabric.client.event.FabricZClientEvents;
 
 import com.llamalad7.mixinextras.sugar.Local;
 
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 
@@ -16,7 +17,7 @@ public abstract class GameRendererMixin {
 
 	// Zeta's own ZEarlyRender (same injection point as zetaimplforge's GameRenderMixin)
 	@Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V", shift = At.Shift.AFTER))
-	private void zeta$earlyRender(float partialTicks, long nanoTime, boolean renderLevel, CallbackInfo ci, @Local GuiGraphics guiGraphics) {
+	private void zeta$earlyRender(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo ci, @Local GuiGraphics guiGraphics) {
 		FabricZClientEvents.fireEarlyRender(guiGraphics);
 	}
 }

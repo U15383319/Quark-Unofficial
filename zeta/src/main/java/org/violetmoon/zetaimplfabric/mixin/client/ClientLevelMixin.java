@@ -14,7 +14,7 @@ public abstract class ClientLevelMixin {
 
 	// Forge EntityJoinLevelEvent on the client
 	@Inject(method = "addEntity", at = @At("HEAD"), cancellable = true)
-	private void zeta$joinLevel(int entityId, Entity entity, CallbackInfo ci) {
+	private void zeta$joinLevel(Entity entity, CallbackInfo ci) {
 		if(!FabricZEntityEvents.fireJoinLevel(entity))
 			ci.cancel();
 	}

@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
-import org.violetmoon.quark.base.QuarkClient;
 import org.violetmoon.quark.base.network.message.RequestEmoteMessage;
 import org.violetmoon.quark.base.network.message.SortInventoryMessage;
+import org.violetmoon.quark.catnip.net.base.PacketDistributor;
 import org.violetmoon.quark.content.tweaks.client.emote.EmoteHandler;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -153,11 +153,11 @@ public class QuarkClientSmoke implements ClientModInitializer {
 					default -> CameraType.FIRST_PERSON;
 				});
 				case "sort" -> {
-					QuarkClient.ZETA_CLIENT.sendToServer(new SortInventoryMessage(true));
+					PacketDistributor.sendToServer(new SortInventoryMessage(true));
 					System.out.println("QUARK_SMOKE sent sort");
 				}
 				case "emote" -> {
-					QuarkClient.ZETA_CLIENT.sendToServer(new RequestEmoteMessage(a[1]));
+					PacketDistributor.sendToServer(new RequestEmoteMessage(a[1]));
 					System.out.println("QUARK_SMOKE sent emote " + a[1]);
 				}
 				case "jei-search", "jei-uses", "jei-recipes", "jei-category" -> {
@@ -168,10 +168,7 @@ public class QuarkClientSmoke implements ClientModInitializer {
 					QuarkEmiSmoke.act(mc, a);
 					wait = 20;
 				}
-				case "trinket-equip" -> {
-					QuarkTrinketsSmoke.act(mc, a);
-					wait = 5;
-				}
+				case "trinket-equip" -> throw new UnsupportedOperationException("Trinkets compat is ported in Stage 7");
 				// right-clicks with the main hand item, at nothing
 				case "use-item" -> {
 					var result = mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
@@ -185,7 +182,7 @@ public class QuarkClientSmoke implements ClientModInitializer {
 				}
 				// left-clicks the nearest entity of a type within 8 blocks
 				case "attack-entity" -> {
-					var type = BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(a[1]));
+					var type = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(a[1]));
 					Entity target = mc.level.getEntities((Entity) null, mc.player.getBoundingBox().inflate(8), e -> e.getType() == type)
 						.stream().min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(mc.player))).orElseThrow();
 					mc.gameMode.attack(mc.player, target);
@@ -213,8 +210,8 @@ public class QuarkClientSmoke implements ClientModInitializer {
 		if(server != null) {
 			var player = server.getPlayerList().getPlayer(mc.player.getUUID());
 			server.execute(() -> {
-				int result = server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(4), cmd);
-				System.out.println("QUARK_SMOKE ran '" + cmd + "' -> " + result);
+				server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(4), cmd);
+				System.out.println("QUARK_SMOKE ran '" + cmd + "'");
 			});
 		} else {
 			mc.player.connection.sendCommand(cmd);
@@ -231,11 +228,11 @@ public class QuarkClientSmoke implements ClientModInitializer {
 					return stack.isEmpty();
 				if(a[2].equals("nonempty"))
 					return !stack.isEmpty();
-				return BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(new ResourceLocation(a[2]));
+				return BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(ResourceLocation.parse(a[2]));
 			};
 			case "expect-block" -> () -> {
 				BlockState state = mc.level.getBlockState(new BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3])));
-				if(!BuiltInRegistries.BLOCK.getKey(state.getBlock()).equals(new ResourceLocation(a[4])))
+				if(!BuiltInRegistries.BLOCK.getKey(state.getBlock()).equals(ResourceLocation.parse(a[4])))
 					return false;
 				if(a.length < 6)
 					return true;
@@ -245,7 +242,7 @@ public class QuarkClientSmoke implements ClientModInitializer {
 			case "expect-entity" -> () -> !entities(mc, a).isEmpty();
 			case "expect-emote" -> () -> EmoteHandler.getPlayerEmote(mc.player) != null;
 			case "expect-count" -> () -> mc.player.getInventory().getItem(Integer.parseInt(a[1])).getCount() == Integer.parseInt(a[2]);
-			case "expect-trinket" -> () -> QuarkTrinketsSmoke.check(mc, a) == null;
+			case "expect-trinket" -> () -> false;
 			case "expect-jei-category", "expect-jei-info", "expect-jei-visible", "expect-jei-hidden", "expect-jei-recipes" -> () -> QuarkJeiSmoke.check(a) == null;
 			case "expect-emi-category", "expect-emi-info", "expect-emi-visible", "expect-emi-hidden", "expect-emi-recipe", "expect-emi-workstation", "expect-emi-info-count", "expect-emi-category-count" -> () -> QuarkEmiSmoke.check(a) == null;
 			default -> throw new IllegalArgumentException("unknown check " + a[0]);
@@ -253,7 +250,7 @@ public class QuarkClientSmoke implements ClientModInitializer {
 	}
 
 	private List<Entity> entities(Minecraft mc, String[] a) {
-		var type = BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(a[1]));
+		var type = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(a[1]));
 		Vec3 at = new Vec3(Double.parseDouble(a[2]), Double.parseDouble(a[3]), Double.parseDouble(a[4]));
 		return mc.level.getEntities((Entity) null, new AABB(at, at).inflate(4), e -> e.getType() == type);
 	}
@@ -265,7 +262,7 @@ public class QuarkClientSmoke implements ClientModInitializer {
 			case "expect-entity" -> entities(mc, a).size() + " matching";
 			case "expect-emote" -> "no emote";
 			case "expect-count" -> mc.player.getInventory().getItem(Integer.parseInt(a[1])).toString();
-			case "expect-trinket" -> QuarkTrinketsSmoke.check(mc, a);
+			case "expect-trinket" -> "Trinkets compat is ported in Stage 7";
 			case "expect-jei-category", "expect-jei-info", "expect-jei-visible", "expect-jei-hidden", "expect-jei-recipes" -> QuarkJeiSmoke.check(a);
 			case "expect-emi-category", "expect-emi-info", "expect-emi-visible", "expect-emi-hidden", "expect-emi-recipe", "expect-emi-workstation", "expect-emi-info-count", "expect-emi-category-count" -> QuarkEmiSmoke.check(a);
 			default -> "?";

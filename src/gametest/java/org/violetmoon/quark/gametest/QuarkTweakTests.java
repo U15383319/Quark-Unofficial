@@ -25,7 +25,9 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -126,9 +128,10 @@ public class QuarkTweakTests implements FabricGameTest {
 		grid.setItem(0, new ItemStack(Items.STONE_SLAB));
 		grid.setItem(1, new ItemStack(Items.STONE_SLAB));
 
-		Optional<CraftingRecipe> recipe = helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, helper.getLevel());
+		CraftingInput input = grid.asCraftInput();
+		Optional<RecipeHolder<CraftingRecipe>> recipe = helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel());
 		helper.assertTrue(recipe.isPresent(), "no recipe for two stone slabs");
-		ItemStack result = recipe.get().assemble(grid, helper.getLevel().registryAccess());
+		ItemStack result = recipe.get().value().assemble(input, helper.getLevel().registryAccess());
 		helper.assertTrue(result.is(Items.STONE), "two stone slabs craft " + result);
 		helper.succeed();
 	}
@@ -154,8 +157,10 @@ public class QuarkTweakTests implements FabricGameTest {
 			helper.assertTrue(controlSections.size() >= 2, "vanilla beam has " + controlSections.size() + " sections");
 			List<BeaconBlockEntity.BeaconBeamSection> sections = ((BeaconBlockEntity) helper.getBlockEntity(beacon)).getBeamSections();
 			helper.assertTrue(sections.size() >= 2, "beam has " + sections.size() + " sections");
-			helper.assertTrue(Arrays.equals(sections.get(1).getColor(), corundum.colorComponents),
-				"beam colour " + Arrays.toString(sections.get(1).getColor()) + ", corundum is " + Arrays.toString(corundum.colorComponents));
+			int beamRgb = sections.get(1).getColor() & 0xFFFFFF;
+			int corundumRgb = corundum.color & 0xFFFFFF;
+			helper.assertTrue(beamRgb == corundumRgb,
+				String.format("beam colour #%06X, corundum is #%06X", beamRgb, corundumRgb));
 		});
 	}
 

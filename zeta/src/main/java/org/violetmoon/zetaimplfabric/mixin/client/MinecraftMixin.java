@@ -13,6 +13,7 @@ import org.violetmoon.zetaimplfabric.mod.ZetaModFabric;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
@@ -55,10 +56,11 @@ public abstract class MinecraftMixin {
 	}
 
 	// Forge TickEvent.RenderTickEvent
-	@WrapOperation(method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;render(FJZ)V"))
-	private void zeta$renderTick(GameRenderer renderer, float partialTicks, long nanoTime, boolean renderLevel, Operation<Void> original) {
+	@WrapOperation(method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;render(Lnet/minecraft/client/DeltaTracker;Z)V"))
+	private void zeta$renderTick(GameRenderer renderer, DeltaTracker deltaTracker, boolean renderLevel, Operation<Void> original) {
+		float partialTicks = deltaTracker.getGameTimeDeltaPartialTick(false);
 		FabricZClientEvents.fireRenderTick(partialTicks, true);
-		original.call(renderer, partialTicks, nanoTime, renderLevel);
+		original.call(renderer, deltaTracker, renderLevel);
 		FabricZClientEvents.fireRenderTick(partialTicks, false);
 	}
 }

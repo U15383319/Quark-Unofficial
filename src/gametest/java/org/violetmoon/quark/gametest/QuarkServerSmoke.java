@@ -46,8 +46,8 @@ public class QuarkServerSmoke implements DedicatedServerModInitializer {
 						return;
 					}
 					long start = System.currentTimeMillis();
-					int result = server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
-					System.out.println("QUARK_SMOKE_SERVER ran '" + command + "' -> " + result + " (" + (System.currentTimeMillis() - start) + " ms)");
+					server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
+					System.out.println("QUARK_SMOKE_SERVER ran '" + command + "' (" + (System.currentTimeMillis() - start) + " ms)");
 				}
 				System.out.println("QUARK_SMOKE_SERVER commands done, stopping");
 				server.halt(false);

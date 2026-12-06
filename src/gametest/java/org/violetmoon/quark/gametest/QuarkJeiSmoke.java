@@ -24,7 +24,7 @@ public class QuarkJeiSmoke implements IModPlugin {
 
 	@Override
 	public ResourceLocation getPluginUid() {
-		return new ResourceLocation("quark-gametest", "smoke");
+		return ResourceLocation.fromNamespaceAndPath("quark-gametest", "smoke");
 	}
 
 	@Override
@@ -54,7 +54,7 @@ public class QuarkJeiSmoke implements IModPlugin {
 				jei.getRecipesGui().show(jei.getJeiHelpers().getFocusFactory().createFocus(role, VanillaTypes.ITEM_STACK, new ItemStack(item(a[1]))));
 			}
 			// opens all recipes of a recipe category
-			case "jei-category" -> jei.getRecipesGui().showTypes(java.util.List.of(jei.getRecipeManager().getRecipeType(new ResourceLocation(a[1])).orElseThrow()));
+			case "jei-category" -> jei.getRecipesGui().showTypes(java.util.List.of(jei.getRecipeManager().getRecipeType(ResourceLocation.parse(a[1])).orElseThrow()));
 			default -> throw new IllegalArgumentException("unknown step " + a[0]);
 		}
 	}
@@ -69,7 +69,7 @@ public class QuarkJeiSmoke implements IModPlugin {
 		return switch(a[0]) {
 			// a recipe category with this id exists
 			case "expect-jei-category" -> jei.getRecipeManager().createRecipeCategoryLookup().get()
-				.anyMatch(c -> c.getRecipeType().getUid().equals(new ResourceLocation(a[1]))) ? null : "no such category";
+				.anyMatch(c -> c.getRecipeType().getUid().equals(ResourceLocation.parse(a[1]))) ? null : "no such category";
 			// the item has an information page (Quark's hints)
 			case "expect-jei-info" -> {
 				Item item = item(a[1]);
@@ -86,7 +86,7 @@ public class QuarkJeiSmoke implements IModPlugin {
 			}
 			// at least N recipes of a category (anvil recipes etc.)
 			case "expect-jei-recipes" -> {
-				var type = jei.getRecipeManager().getRecipeType(new ResourceLocation(a[1]));
+				var type = jei.getRecipeManager().getRecipeType(ResourceLocation.parse(a[1]));
 				if(type.isEmpty())
 					yield "no such recipe type";
 				long count = jei.getRecipeManager().createRecipeLookup(type.get()).get().count();
@@ -103,6 +103,6 @@ public class QuarkJeiSmoke implements IModPlugin {
 	}
 
 	private static Item item(String id) {
-		return BuiltInRegistries.ITEM.get(new ResourceLocation(id));
+		return BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
 	}
 }

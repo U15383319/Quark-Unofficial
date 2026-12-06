@@ -9,6 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -19,7 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
-import net.minecraft.world.level.storage.loot.LootDataType;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -29,12 +30,12 @@ public class QuarkSmokeTests implements FabricGameTest {
 
 	@GameTest(template = EMPTY_STRUCTURE)
 	public void everyBlockHasItsLootTable(GameTestHelper helper) {
-		var loot = helper.getLevel().getServer().getLootData();
+		var loot = helper.getLevel().getServer().reloadableRegistries();
 		List<String> missing = new ArrayList<>();
 		for(Block block : quarkBlocks()) {
-			ResourceLocation table = block.getLootTable();
-			if(!table.equals(BuiltInLootTables.EMPTY) && loot.getElementOptional(LootDataType.TABLE, table).isEmpty())
-				missing.add(BuiltInRegistries.BLOCK.getKey(block) + " (" + table + ")");
+			ResourceKey<LootTable> table = block.getLootTable();
+			if(!table.equals(BuiltInLootTables.EMPTY) && loot.getLootTable(table) == LootTable.EMPTY)
+				missing.add(BuiltInRegistries.BLOCK.getKey(block) + " (" + table.location() + ")");
 		}
 		helper.assertTrue(missing.isEmpty(), "missing loot tables: " + missing);
 		helper.succeed();
@@ -76,8 +77,8 @@ public class QuarkSmokeTests implements FabricGameTest {
 					failures.add(id + ": no block entity");
 					continue;
 				}
-				CompoundTag tag = be.saveWithFullMetadata();
-				if(BlockEntity.loadStatic(be.getBlockPos(), be.getBlockState(), tag) == null)
+				CompoundTag tag = be.saveWithFullMetadata(helper.getLevel().registryAccess());
+				if(BlockEntity.loadStatic(be.getBlockPos(), be.getBlockState(), tag, helper.getLevel().registryAccess()) == null)
 					failures.add(id + ": block entity doesn't load");
 				checked++;
 			} catch(Exception e) {

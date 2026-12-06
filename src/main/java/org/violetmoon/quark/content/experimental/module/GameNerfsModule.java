@@ -1,5 +1,6 @@
 package org.violetmoon.quark.content.experimental.module;
 
+import net.fabricmc.fabric.api.entity.event.v1.EntityElytraEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
@@ -89,6 +90,11 @@ public class GameNerfsModule extends ZetaModule {
 	public static List<String> elytraAllowedDimensions = List.of("minecraft:the_end");
 
 	private static boolean staticEnabled;
+
+	static {
+		// Fabric: NeoForge used ElytraItemMixin on IItemExtension#canElytraFly
+		EntityElytraEvents.ALLOW.register(entity -> canEntityUseElytra(entity, true));
+	}
 
 	@LoadEvent
 	public final void configChanged(ZConfigChanged event) {

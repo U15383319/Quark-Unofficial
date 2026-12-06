@@ -25,9 +25,8 @@ public class LevelRendererMixin {
 
 	@ModifyExpressionValue(
 		method = "playJukeboxSong(Lnet/minecraft/core/Holder;Lnet/minecraft/core/BlockPos;)V",
-		remap = false,
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/sounds/SimpleSoundInstance;forJukeboxSong(Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/client/resources/sounds/SimpleSoundInstance;")
-    )
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/sounds/SimpleSoundInstance;forJukeboxSong(Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/client/resources/sounds/SimpleSoundInstance;")
+	)
 	public SimpleSoundInstance playStreamingMusic(SimpleSoundInstance original, @Local(ordinal = 0) Holder<JukeboxSong> song) {
         if (song.is(ambientSounds)) {
             return new SimpleSoundInstance(song.value().soundEvent().value().getLocation(),

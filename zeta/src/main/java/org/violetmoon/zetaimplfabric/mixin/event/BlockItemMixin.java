@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public abstract class BlockItemMixin {
 
 	// Forge BlockEvent.EntityPlaceEvent (server side)
-	@Inject(method = "place", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;gameEvent(Lnet/minecraft/world/level/gameevent/GameEvent;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/gameevent/GameEvent$Context;)V"))
+	@Inject(method = "place", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;gameEvent(Lnet/minecraft/core/Holder;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/gameevent/GameEvent$Context;)V"))
 	private void zeta$entityPlace(BlockPlaceContext context, CallbackInfoReturnable<InteractionResult> cir,
 								  @Local BlockPos pos, @Local Level level, @Local(ordinal = 1) BlockState placed) {
 		if(!level.isClientSide)

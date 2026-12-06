@@ -8,6 +8,9 @@ import org.violetmoon.zeta.item.handler.ItemHandlers;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.util.RandomSource;
@@ -17,6 +20,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -37,15 +41,13 @@ public class QuarkItemTests implements FabricGameTest {
 		ItemStack box = new ItemStack(Items.SHULKER_BOX);
 		net.minecraft.core.NonNullList<ItemStack> contents = net.minecraft.core.NonNullList.withSize(27, ItemStack.EMPTY);
 		contents.set(0, new ItemStack(Items.DIAMOND, 7));
-		net.minecraft.nbt.CompoundTag data = new net.minecraft.nbt.CompoundTag();
-		net.minecraft.world.ContainerHelper.saveAllItems(data, contents);
-		net.minecraft.world.item.BlockItem.setBlockEntityData(box, net.minecraft.world.level.block.entity.BlockEntityType.SHULKER_BOX, data);
-		box.setHoverName(net.minecraft.network.chat.Component.literal("Stuff"));
+		box.set(DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(contents));
+		box.set(DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Stuff"));
 
 		FakePlayer player = FakePlayer.get(helper.getLevel());
 		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, box);
 		BlockPos abs = helper.absolutePos(pos);
-		helper.getLevel().getBlockState(abs).use(helper.getLevel(), player, net.minecraft.world.InteractionHand.MAIN_HAND,
+		helper.getLevel().getBlockState(abs).useItemOn(box, helper.getLevel(), player, net.minecraft.world.InteractionHand.MAIN_HAND,
 			new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(abs), net.minecraft.core.Direction.UP, abs, false));
 
 		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.SHULKER_BOX, pos);
@@ -81,18 +83,35 @@ public class QuarkItemTests implements FabricGameTest {
 	// isBookEnchantable: the anvil won't apply books to a backpack
 	@GameTest(template = EMPTY_STRUCTURE)
 	public void anvilRefusesBooksOnBackpack(GameTestHelper helper) {
-		ItemStack book = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(Enchantments.ALL_DAMAGE_PROTECTION, 1));
+		Holder<Enchantment> protection = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PROTECTION);
+		ItemStack book = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(protection, 1));
 		helper.assertTrue(anvilResult(helper, new ItemStack(item("backpack")), book.copy()).isEmpty(), "anvil applies a book to a backpack");
 		helper.assertFalse(anvilResult(helper, new ItemStack(Items.LEATHER_CHESTPLATE), book.copy()).isEmpty(), "anvil doesn't apply a book to a leather chestplate");
 		helper.succeed();
 	}
 
-	// getMaxDamage(stack) / isDamageable: the trowel's durability comes from its config, not the item properties
+	// Trowel durability config (1.21.1): maxDamage == 0 makes placing blocks with the trowel cost no durability
 	@GameTest(template = EMPTY_STRUCTURE)
 	public void trowelDurabilityFollowsConfig(GameTestHelper helper) {
+		BlockPos base = new BlockPos(2, 1, 2);
+		helper.setBlock(base, net.minecraft.world.level.block.Blocks.STONE);
+
+		FakePlayer player = FakePlayer.get(helper.getLevel());
+		player.getInventory().clearContent();
 		ItemStack trowel = new ItemStack(item("trowel"));
-		helper.assertTrue(trowel.getMaxDamage() == TrowelModule.maxDamage, "trowel max damage " + trowel.getMaxDamage() + ", config " + TrowelModule.maxDamage);
-		helper.assertTrue(trowel.isDamageableItem() == (TrowelModule.maxDamage > 0), "trowel damageable: " + trowel.isDamageableItem());
+		player.getInventory().setItem(0, trowel);
+		player.getInventory().setItem(1, new ItemStack(Items.DIRT, 4));
+		player.getInventory().selected = 0;
+
+		BlockPos abs = helper.absolutePos(base);
+		trowel.useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND,
+			new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(abs), net.minecraft.core.Direction.UP, abs, false)));
+
+		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.DIRT, base.above());
+		if(TrowelModule.maxDamage == 0)
+			helper.assertTrue(trowel.getDamageValue() == 0, "trowel took damage despite maxDamage=0: " + trowel.getDamageValue());
+		else
+			helper.assertTrue(trowel.getDamageValue() == 1, "trowel damage " + trowel.getDamageValue() + ", expected 1");
 		helper.succeed();
 	}
 

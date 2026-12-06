@@ -10,7 +10,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.EnchantmentTableBlock;
+import net.minecraft.world.level.block.EnchantingTableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -24,7 +24,7 @@ public class QuarkHookTests implements FabricGameTest {
 		BlockPos table = new BlockPos(3, 1, 3);
 		helper.setBlock(table, Blocks.ENCHANTING_TABLE);
 		helper.setBlock(table.offset(-2, 0, 0), quark("spruce_bookshelf"));
-		helper.assertTrue(EnchantmentTableBlock.isValidBookShelf(helper.getLevel(), helper.absolutePos(table), new BlockPos(-2, 0, 0)), "spruce bookshelf gives no enchanting power");
+		helper.assertTrue(EnchantingTableBlock.isValidBookShelf(helper.getLevel(), helper.absolutePos(table), new BlockPos(-2, 0, 0)), "spruce bookshelf gives no enchanting power");
 		helper.succeed();
 	}
 
@@ -53,6 +53,6 @@ public class QuarkHookTests implements FabricGameTest {
 	}
 
 	private static Block quark(String name) {
-		return BuiltInRegistries.BLOCK.get(new ResourceLocation("quark", name));
+		return BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("quark", name));
 	}
 }

@@ -52,7 +52,8 @@ public class QuarkServerSideTests implements FabricGameTest {
 
 	// client-only classes whose names don't say so
 	private static final Set<String> CLIENT_ONLY = Set.of(
-		"org.violetmoon.zetaimplfabric.network.FabricZetaClientNetworking" // only used when Zeta runs on a client
+		"org.violetmoon.quark.catnip.animation.AnimationTickHolder",
+		"org.violetmoon.quark.catnip.net.base.CatnipClientNetworking"
 	);
 
 	private static boolean isClientOnly(String name) {

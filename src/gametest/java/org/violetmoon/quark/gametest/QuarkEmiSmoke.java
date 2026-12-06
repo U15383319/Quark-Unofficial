@@ -64,7 +64,7 @@ final class QuarkEmiSmoke {
 			}
 			// exactly N categories with this id
 			case "expect-emi-category-count" -> {
-				ResourceLocation id = new ResourceLocation(a[1]);
+				ResourceLocation id = ResourceLocation.parse(a[1]);
 				long count = recipes.getCategories().stream().filter(c -> c.getId().equals(id)).count();
 				yield count == Long.parseLong(a[2]) ? null : count + " categories";
 			}
@@ -74,7 +74,7 @@ final class QuarkEmiSmoke {
 				yield listed == a[0].equals("expect-emi-visible") ? null : (listed ? "listed" : "not listed");
 			}
 			// a recipe with this id exists
-			case "expect-emi-recipe" -> recipes.getRecipe(new ResourceLocation(a[1])) != null ? null : "no such recipe";
+			case "expect-emi-recipe" -> recipes.getRecipe(ResourceLocation.parse(a[1])) != null ? null : "no such recipe";
 			// the item is a workstation of the category
 			case "expect-emi-workstation" -> {
 				EmiRecipeCategory category = category(a[1]);
@@ -89,11 +89,11 @@ final class QuarkEmiSmoke {
 	}
 
 	private static @Nullable EmiRecipeCategory category(String id) {
-		ResourceLocation location = new ResourceLocation(id);
+		ResourceLocation location = ResourceLocation.parse(id);
 		return EmiApi.getRecipeManager().getCategories().stream().filter(c -> c.getId().equals(location)).findFirst().orElse(null);
 	}
 
 	private static Item item(String id) {
-		return BuiltInRegistries.ITEM.get(new ResourceLocation(id));
+		return BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
 	}
 }

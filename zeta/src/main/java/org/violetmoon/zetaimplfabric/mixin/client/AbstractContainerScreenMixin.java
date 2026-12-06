@@ -24,7 +24,7 @@ import net.minecraft.world.item.ItemStack;
 public abstract class AbstractContainerScreenMixin {
 
 	// Forge ContainerScreenEvent.Render.Background
-	@Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;renderBg(Lnet/minecraft/client/gui/GuiGraphics;FII)V", shift = At.Shift.AFTER))
+	@Inject(method = "renderBackground", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;renderBg(Lnet/minecraft/client/gui/GuiGraphics;FII)V", shift = At.Shift.AFTER))
 	private void zeta$background(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
 		FabricZClientEvents.fireContainerScreen((AbstractContainerScreen<?>) (Object) this, guiGraphics, mouseX, mouseY, false);
 	}

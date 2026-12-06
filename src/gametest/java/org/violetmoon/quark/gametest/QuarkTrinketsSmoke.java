@@ -22,7 +22,7 @@ final class QuarkTrinketsSmoke {
 
 	static void act(Minecraft mc, String[] a) {
 		MinecraftServer server = mc.getSingleplayerServer();
-		ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation(a[2])));
+		ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(a[2])));
 		server.execute(() -> {
 			TrinketInventory inventory = inventory(server.getPlayerList().getPlayer(mc.player.getUUID()), a[1]);
 			if(inventory == null)
@@ -41,7 +41,7 @@ final class QuarkTrinketsSmoke {
 		ItemStack stack = inventory.getItem(0);
 		if(a[2].equals("empty"))
 			return stack.isEmpty() ? null : stack.toString();
-		return BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(new ResourceLocation(a[2])) ? null : stack.toString();
+		return BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(ResourceLocation.parse(a[2])) ? null : stack.toString();
 	}
 
 	private static @Nullable TrinketInventory inventory(@Nullable ServerPlayer player, String slot) {
