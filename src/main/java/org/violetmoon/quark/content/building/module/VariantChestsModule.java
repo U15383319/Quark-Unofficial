@@ -320,6 +320,8 @@ public class VariantChestsModule extends ZetaModule {
 					}
 				}, b.asItem());
 			}
+
+			QuarkClient.LOOTR_INTEGRATION.setItemExtensions(event);
 		}
 	}
 }

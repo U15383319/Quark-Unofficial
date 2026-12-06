@@ -28,6 +28,7 @@ import org.jetbrains.annotations.NotNull;
 import org.violetmoon.quark.addons.oddities.item.BackpackItem;
 import org.violetmoon.quark.addons.oddities.module.TotemOfHoldingModule;
 import org.violetmoon.quark.base.Quark;
+import org.violetmoon.quark.content.tweaks.compat.TotemOfHoldingTrinketsCompat;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -114,8 +115,9 @@ public class TotemOfHoldingEntity extends Entity {
 						stack = null;
 					}
 
+				} else if (Quark.ZETA.isModLoaded("trinkets")) { // Fabric: Trinkets instead of Curios
+					stack = TotemOfHoldingTrinketsCompat.equipCurios(player, equipedCurios, stack);
 				}
-				// TODO Stage 7: Trinkets/Accessories compat
 
 				if (stack != null && !player.addItem(stack)) {
 					spawnAtLocation(stack, 0);

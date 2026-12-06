@@ -24,7 +24,7 @@ public class ClientLootrIntegration implements IClientLootrIntegration {
 		});
 	}
 
-	@LoadEvent
+	@Override
 	public void setItemExtensions(ZRegisterClientExtension event) {
 		for (Block b : LOOTR_INTEGRATION.lootrRegularChests) {
 			event.registerItem(new IZetaClientItemExtensions() {

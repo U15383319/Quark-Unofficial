@@ -26,13 +26,15 @@ public class QuarkOBEIntegration {
 
     //OBE itself is adding the variant chest textures to the blocks atlas.
     public static void init(){
-        RegistryApi.registerBlockEntityType(VariantChestsModule.chestTEType, "chest");
-        RegistryApi.registerBlockEntityType(VariantChestsModule.trappedChestTEType, "chest");
+        if (VariantChestsModule.chestTEType != null && VariantChestsModule.trappedChestTEType != null) {
+            RegistryApi.registerBlockEntityType(VariantChestsModule.chestTEType, "chest");
+            RegistryApi.registerBlockEntityType(VariantChestsModule.trappedChestTEType, "chest");
 
-        RegistryApi.registerMaterialProvider(VariantChestsModule.chestTEType, QuarkOBEIntegration::getVariantChestMaterial);
-        RegistryApi.registerMaterialProvider(VariantChestsModule.trappedChestTEType, QuarkOBEIntegration::getVariantChestMaterial);
+            RegistryApi.registerMaterialProvider(VariantChestsModule.chestTEType, QuarkOBEIntegration::getVariantChestMaterial);
+            RegistryApi.registerMaterialProvider(VariantChestsModule.trappedChestTEType, QuarkOBEIntegration::getVariantChestMaterial);
+        }
 
-        if(Quark.ZETA.isModLoaded("lootr")){
+        if(Quark.ZETA.isModLoaded("lootr") && ClientLootrIntegration.LOOTR_INTEGRATION.chestTE() != null && ClientLootrIntegration.LOOTR_INTEGRATION.trappedChestTE() != null){
             Registry.addBlockEntityTypeInGroup("chest", ClientLootrIntegration.LOOTR_INTEGRATION.chestTE(), ClientLootrIntegration.LOOTR_INTEGRATION.trappedChestTE());
             SpecialModelGetter.register(ClientLootrIntegration.LOOTR_INTEGRATION.chestTE(), new SpecialModelGetter.SpecialModelProvider(ChestUtil::getChestModelLayerLocation, QuarkOBEIntegration::getLootrChestMaterial, LootrCompat::transformChest, LootrCompat::getChestCacheKey));
             SpecialModelGetter.register(ClientLootrIntegration.LOOTR_INTEGRATION.trappedChestTE(), new SpecialModelGetter.SpecialModelProvider(ChestUtil::getChestModelLayerLocation, QuarkOBEIntegration::getLootrChestMaterial, LootrCompat::transformChest, LootrCompat::getChestCacheKey));

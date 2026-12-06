@@ -58,6 +58,8 @@ import java.util.stream.Stream;
 
 @JeiPlugin
 public class QuarkJeiPlugin implements IModPlugin {
+    // Quark Woven: EMI runs JEI plugins too (when both are installed), but QuarkEmiPlugin already adds all of this to EMI
+    private static final boolean EMI = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("emi");
     // Zeta will get JEI's event bus if we load the Quark class now
     private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(Quark.MOD_ID, Quark.MOD_ID);
 
@@ -72,6 +74,9 @@ public class QuarkJeiPlugin implements IModPlugin {
 
     @Override
     public void registerItemSubtypes(@NotNull ISubtypeRegistration registration) {
+        if (EMI)
+            return;
+
         registration.registerSubtypeInterpreter(AncientTomesModule.ancient_tome, new ISubtypeInterpreter<ItemStack>() {
             @Override
             public @Nullable Object getSubtypeData(ItemStack ingredient, UidContext context) {
@@ -88,12 +93,18 @@ public class QuarkJeiPlugin implements IModPlugin {
 
     @Override
     public void onRuntimeAvailable(@NotNull IJeiRuntime jeiRuntime) {
+        if (EMI)
+            return;
+
         if(Quark.ZETA.modules.isEnabled(DiamondRepairModule.class))
             hideAnvilRepairRecipes(jeiRuntime.getRecipeManager());
     }
 
     @Override
     public void registerVanillaCategoryExtensions(@NotNull IVanillaCategoryExtensionRegistration registration) {
+        if (EMI)
+            return;
+
         registration.getCraftingCategory().addExtension(ElytraDuplicationRecipe.class, new ElytraDuplicationExtension<>());
         registration.getCraftingCategory().addExtension(SlabToBlockRecipe.class, new SlabToBlockExtension<>());
         registration.getSmithingCategory().addExtension(SmithingRuneRecipe.class, new RunicEtchingExtension());
@@ -105,12 +116,18 @@ public class QuarkJeiPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(@NotNull IRecipeCategoryRegistration registration) {
+        if (EMI)
+            return;
+
         if (matrix())
             registration.addRecipeCategories(new InfluenceCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
     public void registerRecipes(@NotNull IRecipeRegistration registration) {
+        if (EMI)
+            return;
+
         IVanillaRecipeFactory factory = registration.getVanillaRecipeFactory();
 
         if (Quark.ZETA.modules.isEnabled(AncientTomesModule.class))
@@ -130,6 +147,9 @@ public class QuarkJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(@NotNull IRecipeCatalystRegistration registration) {
+        if (EMI)
+            return;
+
         if (Quark.ZETA.modules.isEnabled(VariantFurnacesModule.class)) {
             registration.addRecipeCatalyst(new ItemStack(VariantFurnacesModule.deepslateFurnace), RecipeTypes.FUELING, RecipeTypes.SMELTING);
             registration.addRecipeCatalyst(new ItemStack(VariantFurnacesModule.blackstoneFurnace), RecipeTypes.FUELING, RecipeTypes.SMELTING);
@@ -145,12 +165,18 @@ public class QuarkJeiPlugin implements IModPlugin {
 
     @Override
     public void registerGuiHandlers(@NotNull IGuiHandlerRegistration registration) {
+        if (EMI)
+            return;
+
         registration.addGuiContainerHandler(CrateScreen.class, new CrateGuiHandler());
         registration.addRecipeClickArea(BackpackInventoryScreen.class, 137, 29, 10, 13, RecipeTypes.CRAFTING);
     }
 
     @Override
     public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
+        if (EMI)
+            return;
+
         registration.addRecipeTransferHandler(new BackpackRecipeTransferHandler(registration.getTransferHelper()), RecipeTypes.CRAFTING);
     }
 

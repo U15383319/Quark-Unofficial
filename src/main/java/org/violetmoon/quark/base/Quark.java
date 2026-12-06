@@ -27,8 +27,10 @@ import org.violetmoon.quark.content.building.module.*;
 import org.violetmoon.quark.content.experimental.module.VanillaStoneClustersModule;
 import org.violetmoon.quark.content.mobs.module.CrabsModule;
 import org.violetmoon.quark.content.tweaks.module.UtilityRecipesModule;
+import org.violetmoon.quark.integration.claim.FlanIntegration;
 import org.violetmoon.quark.integration.claim.IClaimIntegration;
 import org.violetmoon.quark.integration.lootr.ILootrIntegration;
+import org.violetmoon.quark.integration.lootr.LootrIntegration;
 import org.violetmoon.zeta.Zeta;
 import org.violetmoon.zeta.multiloader.Env;
 import org.violetmoon.zetaimplfabric.FabricZeta;
@@ -60,9 +62,13 @@ public class Quark {
 		registerBuiltinResourcePacks();
 	}
 
-	// TODO Stage 7: re-enable Flan and Lootr integrations once those compat packages are ported
-	public static final IClaimIntegration FLAN_INTEGRATION = new IClaimIntegration.Dummy();
-	public static final ILootrIntegration LOOTR_INTEGRATION = new ILootrIntegration.Dummy();
+	public static final IClaimIntegration FLAN_INTEGRATION = ZETA.modIntegration("flan",
+			() -> FlanIntegration::new,
+			() -> IClaimIntegration.Dummy::new);
+
+	public static final ILootrIntegration LOOTR_INTEGRATION = ZETA.modIntegration("lootr",
+			() -> LootrIntegration::new,
+			() -> ILootrIntegration.Dummy::new);
 
 	public static ResourceLocation asResource(String path) {
 		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);

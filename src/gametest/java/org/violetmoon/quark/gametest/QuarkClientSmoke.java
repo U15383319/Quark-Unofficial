@@ -168,7 +168,10 @@ public class QuarkClientSmoke implements ClientModInitializer {
 					QuarkEmiSmoke.act(mc, a);
 					wait = 20;
 				}
-				case "trinket-equip" -> throw new UnsupportedOperationException("Trinkets compat is ported in Stage 7");
+				case "trinket-equip" -> {
+					QuarkTrinketsSmoke.act(mc, a);
+					wait = 10;
+				}
 				// right-clicks with the main hand item, at nothing
 				case "use-item" -> {
 					var result = mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
@@ -242,7 +245,7 @@ public class QuarkClientSmoke implements ClientModInitializer {
 			case "expect-entity" -> () -> !entities(mc, a).isEmpty();
 			case "expect-emote" -> () -> EmoteHandler.getPlayerEmote(mc.player) != null;
 			case "expect-count" -> () -> mc.player.getInventory().getItem(Integer.parseInt(a[1])).getCount() == Integer.parseInt(a[2]);
-			case "expect-trinket" -> () -> false;
+			case "expect-trinket" -> () -> QuarkTrinketsSmoke.check(mc, a) == null;
 			case "expect-jei-category", "expect-jei-info", "expect-jei-visible", "expect-jei-hidden", "expect-jei-recipes" -> () -> QuarkJeiSmoke.check(a) == null;
 			case "expect-emi-category", "expect-emi-info", "expect-emi-visible", "expect-emi-hidden", "expect-emi-recipe", "expect-emi-workstation", "expect-emi-info-count", "expect-emi-category-count" -> () -> QuarkEmiSmoke.check(a) == null;
 			default -> throw new IllegalArgumentException("unknown check " + a[0]);
@@ -262,7 +265,7 @@ public class QuarkClientSmoke implements ClientModInitializer {
 			case "expect-entity" -> entities(mc, a).size() + " matching";
 			case "expect-emote" -> "no emote";
 			case "expect-count" -> mc.player.getInventory().getItem(Integer.parseInt(a[1])).toString();
-			case "expect-trinket" -> "Trinkets compat is ported in Stage 7";
+			case "expect-trinket" -> QuarkTrinketsSmoke.check(mc, a);
 			case "expect-jei-category", "expect-jei-info", "expect-jei-visible", "expect-jei-hidden", "expect-jei-recipes" -> QuarkJeiSmoke.check(a);
 			case "expect-emi-category", "expect-emi-info", "expect-emi-visible", "expect-emi-hidden", "expect-emi-recipe", "expect-emi-workstation", "expect-emi-info-count", "expect-emi-category-count" -> QuarkEmiSmoke.check(a);
 			default -> "?";

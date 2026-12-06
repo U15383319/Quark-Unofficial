@@ -39,6 +39,13 @@ allprojects {
 				includeGroup 'com.terraformersmc'
 			}
 		}
+		maven {
+			name = 'Ladysnake (Cardinal Components, for compiling against Trinkets)'
+			url = 'https://maven.ladysnake.org/releases'
+			content {
+				includeGroup 'org.ladysnake.cardinal-components-api'
+			}
+		}
 	}
 
 	dependencies {
@@ -150,6 +157,16 @@ dependencies {
 	modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 	modLocalRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"
 
+	// optional integrations (compileOnly; all guarded by mod-loaded checks or entrypoints)
+	modCompileOnly "maven.modrinth:jade:adpNvTZS" // 15.10.6+fabric
+	modCompileOnly "maven.modrinth:flan:OUFv1zwF" // 1.21.1-1.12.9-fabric
+	modCompileOnly "maven.modrinth:lootr:nar56EsW" // 1.21.1-1.11.38.127
+	modCompileOnly "maven.modrinth:9s6osm5g:HpMb5wGb" // Cloth Config 15.0.140+fabric (needed by Lootr)
+	modCompileOnly "maven.modrinth:obe:wsO2Asao" // Optimized Block Entities 1.1.35 (API; Loom 1.16.3 compatible)
+	modCompileOnly "maven.modrinth:trinkets:JagCscwi" // Trinkets 3.10.0
+	modCompileOnly "org.ladysnake.cardinal-components-api:cardinal-components-base:6.1.3"
+	modCompileOnly "org.ladysnake.cardinal-components-api:cardinal-components-entity:6.1.3"
+
 	// Optional dev-env recipe viewers: JEI by default, -PdevEmi swaps to EMI, -PdevEmi -PdevJei loads both
 	if(!project.hasProperty('devEmi') || project.hasProperty('devJei'))
 		modLocalRuntime ("mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}") { transitive = false }
@@ -173,6 +190,24 @@ configurations {
 	productionEmiMods {
 		transitive = false
 	}
+	productionCompatMods {
+		transitive = false
+	}
+	productionJadeMods {
+		transitive = false
+	}
+	productionFlanMods {
+		transitive = false
+	}
+	productionObeMods {
+		transitive = false
+	}
+	productionTrinketsMods {
+		transitive = false
+	}
+	worldgenLootr {
+		transitive = false
+	}
 }
 
 dependencies {
@@ -181,6 +216,14 @@ dependencies {
 	productionGametestMods "net.fabricmc.fabric-api:fabric-gametest-api-v1:2.0.5+6fc22b9919"
 	productionJeiMods "mezz.jei:jei-${project.minecraft_version}-fabric:${project.findProperty('prodJei') ?: project.jei_version}"
 	productionEmiMods "dev.emi:emi-fabric:${project.emi_version}"
+	productionCompatMods "maven.modrinth:sodium:SMxNOGZ6" // mc1.21.1-0.8.13-fabric
+	productionCompatMods "maven.modrinth:iris:bAo1Qhte" // 1.8.14-beta.1+1.21.1-fabric
+	productionJadeMods "maven.modrinth:jade:adpNvTZS" // 15.10.6+fabric
+	productionFlanMods "maven.modrinth:flan:OUFv1zwF" // 1.21.1-1.12.9-fabric
+	productionObeMods "maven.modrinth:obe:OKlXqy9M" // 1.2.16
+	productionTrinketsMods "maven.modrinth:trinkets:JagCscwi" // 3.10.0 (bundles Cardinal Components)
+	worldgenLootr "maven.modrinth:lootr:nar56EsW" // 1.21.1-1.11.38.127
+	worldgenLootr "maven.modrinth:9s6osm5g:HpMb5wGb" // Cloth Config 15.0.140+fabric
 }
 
 // The test runs switch on Quark's "oddities" category, which is off by default, so that its content is tested too
@@ -211,6 +254,18 @@ tasks.register('runProductionClient', net.fabricmc.loom.task.prod.ClientProducti
 tasks.register('runProductionMixinAudit', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
 	group = 'fabric'
 	productionMods(it)
+	jvmArgs.add('-Dzeta.debug.mixinAudit=true')
+}
+
+// Mixin audit with Sodium, Iris, and optional integration mods installed
+tasks.register('runProductionCompatAudit', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+	group = 'fabric'
+	productionMods(it)
+	mods.from(configurations.productionCompatMods)
+	if(project.hasProperty('auditIntegrations'))
+		mods.from(configurations.productionJadeMods, configurations.productionFlanMods, configurations.productionObeMods,
+			configurations.productionTrinketsMods, configurations.worldgenLootr)
+	runDir = file('build/production-compat')
 	jvmArgs.add('-Dzeta.debug.mixinAudit=true')
 }
 
@@ -271,6 +326,18 @@ tasks.register('runProductionSmoke', net.fabricmc.loom.task.prod.ClientProductio
 		mods.from(configurations.productionJeiMods)
 	if(project.hasProperty('smokeEmi'))
 		mods.from(configurations.productionEmiMods)
+	if(project.hasProperty('smokeCompat'))
+		mods.from(configurations.productionCompatMods)
+	if(project.hasProperty('smokeJade'))
+		mods.from(configurations.productionJadeMods)
+	if(project.hasProperty('smokeObe'))
+		mods.from(configurations.productionObeMods)
+	if(project.hasProperty('smokeFlan'))
+		mods.from(configurations.productionFlanMods)
+	if(project.hasProperty('smokeLootr'))
+		mods.from(configurations.worldgenLootr)
+	if(project.hasProperty('smokeTrinkets'))
+		mods.from(configurations.productionTrinketsMods)
 	runDir = file('build/production-smoke')
 	doFirst {
 		enableOddities(file('build/production-smoke'), project.findProperty('smokeOddities') != 'false')
@@ -322,6 +389,8 @@ tasks.register('runProductionWorldgen', net.fabricmc.loom.task.prod.ServerProduc
 	group = 'fabric'
 	productionMods(it)
 	mods.from(remapGametestJar, configurations.productionGametestMods)
+	if(project.findProperty('worldgenMods') == 'lootr')
+		mods.from(configurations.worldgenLootr)
 	loaderVersion = project.loader_version
 	minecraftVersion = project.minecraft_version
 	runDir = file('build/production-worldgen')
@@ -362,23 +431,8 @@ jar {
 	}
 }
 
-// NeoForge datagen and third-party integrations ported in a later phase (see PORTING.md)
+// NeoForge datagen and Curios (replaced by Trinkets on Fabric) do not participate in the Fabric build
 sourceSets.main.java {
 	exclude 'org/violetmoon/quark/datagen/**'
-	exclude 'org/violetmoon/quark/integration/claim/FlanIntegration.java'
-	exclude 'org/violetmoon/quark/integration/jade/**'
-	exclude 'org/violetmoon/quark/integration/obe/**'
-	exclude 'org/violetmoon/quark/integration/lootr/Lootr*.java'
-	exclude 'org/violetmoon/quark/integration/lootr/Quark*.java'
-	exclude 'org/violetmoon/quark/integration/lootr/client/ClientLootrIntegration.java'
-	exclude 'org/violetmoon/quark/integration/lootr/client/Lootr*.java'
-	exclude 'org/violetmoon/quark/integration/mixin/lootr/**'
-	// Curios doesn't exist on Fabric; Trinkets/Accessories compat will be updated in the integrations phase
 	exclude 'org/violetmoon/quark/content/tweaks/compat/*CuriosCompat.java'
-	exclude 'org/violetmoon/quark/content/tweaks/compat/*TrinketsCompat.java'
-}
-
-// Trinkets smoke test will be re-enabled in Stage 7 once Trinkets/Accessories compat is ported
-sourceSets.gametest.java {
-	exclude 'org/violetmoon/quark/gametest/QuarkTrinketsSmoke.java'
 }

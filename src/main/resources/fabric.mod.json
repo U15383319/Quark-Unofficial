@@ -34,6 +34,9 @@
 		],
 		"emi": [
 			"org.violetmoon.quark.integration.emi.QuarkEmiPlugin"
+		],
+		"jade": [
+			"org.violetmoon.quark.integration.jade.QuarkJadePlugin"
 		]
 	},
 	"mixins": [

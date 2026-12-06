@@ -175,7 +175,7 @@ public class LootrVariantChestBlock extends VariantChestBlock implements IZetaBl
 
 					if(state.is(key) && !state.is(block)) {
 						BlockEntity entity = level.getBlockEntity(pos);
-						CompoundTag nbt = entity == null ? null : entity.serializeAttachments(context.getLevel().registryAccess());
+						CompoundTag nbt = entity == null ? null : entity.saveWithoutMetadata(level.registryAccess());
 						level.setBlock(pos, block.withPropertiesOf(state), 18); // Same as debug stick
 						level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state));
 						BlockEntity newEntity = level.getBlockEntity(pos);
