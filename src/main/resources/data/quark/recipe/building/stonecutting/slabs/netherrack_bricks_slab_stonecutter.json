@@ -4,12 +4,12 @@
     "item": "quark:netherrack_bricks"
   },
   "result": {
-		"id": "quark:netherrack_bricks_slab",
-      "count": 2
-},
-  "neoforge:conditions": [
+    "id": "quark:netherrack_bricks_slab",
+    "count": 2
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "netherrack_bricks"
     }
   ]

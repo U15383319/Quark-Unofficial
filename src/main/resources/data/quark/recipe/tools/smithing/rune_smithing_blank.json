@@ -6,9 +6,9 @@
   "color": {
     "color": "blank"
   },
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "color_runes"
     }
   ]

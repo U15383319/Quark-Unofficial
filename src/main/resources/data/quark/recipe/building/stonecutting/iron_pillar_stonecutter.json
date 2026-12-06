@@ -4,12 +4,12 @@
     "item": "quark:iron_plate"
   },
   "result": {
-		"id": "quark:iron_pillar",
-  "count": 1
-},
-  "neoforge:conditions": [
+    "id": "quark:iron_pillar",
+    "count": 1
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "iron_plates"
     }
   ]

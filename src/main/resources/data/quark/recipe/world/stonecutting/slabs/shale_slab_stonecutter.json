@@ -4,12 +4,12 @@
     "item": "quark:shale"
   },
   "result": {
-		"id": "quark:shale_slab",
-      "count": 2
-},
-  "neoforge:conditions": [
+    "id": "quark:shale_slab",
+    "count": 2
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "shale"
     }
   ]

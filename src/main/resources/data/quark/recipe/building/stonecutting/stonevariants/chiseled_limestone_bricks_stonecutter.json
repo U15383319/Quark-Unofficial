@@ -4,23 +4,23 @@
     "item": "quark:limestone"
   },
   "result": {
-		"id": "quark:chiseled_limestone_bricks",
-  "count": 1
-},
-  "neoforge:conditions": [
+    "id": "quark:chiseled_limestone_bricks",
+    "count": 1
+  },
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:and",
+      "condition": "fabric:and",
       "values": [
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "stone_bricks"
         },
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "stone_chiseled"
         },
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "limestone"
         }
       ]

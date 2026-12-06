@@ -4,12 +4,12 @@
     "item": "quark:myalite"
   },
   "result": {
-		"id": "quark:myalite_slab",
-      "count": 2
-},
-  "neoforge:conditions": [
+    "id": "quark:myalite_slab",
+    "count": 2
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "myalite"
     }
   ]

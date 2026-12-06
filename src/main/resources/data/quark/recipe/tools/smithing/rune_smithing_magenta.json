@@ -7,11 +7,11 @@
     "tag": "c:dyes/magenta"
   },
   "color": {
-"color": "magenta"
-},
-  "neoforge:conditions": [
+    "color": "magenta"
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "color_runes"
     }
   ]

@@ -1,23 +1,23 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:and",
+      "condition": "fabric:and",
       "values": [
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "pickarang"
         },
         {
-          "type": "neoforge:or",
+          "condition": "fabric:or",
           "values": [
             {
-              "type": "zeta:flag",
+              "condition": "zeta:flag",
               "flag": "pickarang_never_uses_heart"
             },
             {
-              "type": "neoforge:not",
+              "condition": "fabric:not",
               "value": {
-                "type": "zeta:flag",
+                "condition": "zeta:flag",
                 "flag": "stonelings"
               }
             }

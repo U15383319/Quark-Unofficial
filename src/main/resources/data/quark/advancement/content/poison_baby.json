@@ -25,11 +25,10 @@
       "poison_baby"
     ]
   ],
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "poison_potato_usage"
     }
   ]
-
 }

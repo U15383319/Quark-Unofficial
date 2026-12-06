@@ -25,11 +25,10 @@
       "make_stoneling"
     ]
   ],
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "stoneling_drop_diamond_heart"
     }
   ]
-
 }

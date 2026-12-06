@@ -7,11 +7,11 @@
     "tag": "c:dyes/blue"
   },
   "color": {
-"color": "blue"
-},
-  "neoforge:conditions": [
+    "color": "blue"
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "color_runes"
     }
   ]

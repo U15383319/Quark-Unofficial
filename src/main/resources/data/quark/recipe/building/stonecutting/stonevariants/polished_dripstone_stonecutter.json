@@ -4,13 +4,13 @@
     "item": "minecraft:dripstone_block"
   },
   "result": {
-		"id": "quark:polished_dripstone",
-  "count": 1
-},
-  "neoforge:conditions": [
+    "id": "quark:polished_dripstone",
+    "count": 1
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "dripstone"
     }
   ]
-} 
+}

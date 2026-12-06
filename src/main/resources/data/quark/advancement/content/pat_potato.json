@@ -25,11 +25,10 @@
       "pat_potato"
     ]
   ],
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "tiny_potato"
     }
   ]
-
 }

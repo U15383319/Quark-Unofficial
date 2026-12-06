@@ -25,11 +25,10 @@
       "influence"
     ]
   ],
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "candle_influencing"
     }
   ]
-
 }

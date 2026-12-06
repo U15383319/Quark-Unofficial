@@ -47,9 +47,9 @@
       "hit_with_bamboo_mat_carpet"
     ]
   ],
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "bamboo_mat"
     }
   ]

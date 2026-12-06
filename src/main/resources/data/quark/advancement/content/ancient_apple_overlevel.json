@@ -28,11 +28,10 @@
       "ancient_apple_overlevel"
     ]
   ],
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "ancient_fruit_xp"
     }
   ]
-
 }

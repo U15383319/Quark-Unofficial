@@ -4,12 +4,12 @@
     "item": "quark:calcite_bricks"
   },
   "result": {
-		"id": "quark:calcite_bricks_slab",
-      "count": 2
-},
-  "neoforge:conditions": [
+    "id": "quark:calcite_bricks_slab",
+    "count": 2
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "more_stone_variants"
     }
   ]

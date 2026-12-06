@@ -8,7 +8,7 @@
 2. [x] Zeta 1.1 核心（`org.violetmoon.zeta`）去 NeoForge 化，清理 1.20.1 已废弃接口（`network`/`capability`/`BrewingRegistry`/`CraftingExtensionsRegistry`）并补齐 `ZetaCategory.enabledByDefault` 等小改动
 3. [x] 升级 `zetaimplfabric` 至 MC 1.21.1 + Zeta 1.1（删除旧 `network`/`capability` 实现，对齐 DataComponents、`Holder<Enchantment>`、新增事件与原版 Mixin 目标，`:zeta:build` 与双项目 AW 校验通过）
 4. [x] Quark 4.1 本体去 NeoForge 化：`catnip/net/base` + `PacketDistributor` 切 Fabric Networking，`Tags`/`Dist`/`VanillaGuiLayers`/`ItemAbilities`/`Capabilities`/`FakePlayer`/`IMenuTypeExtension`/`EventHooks`/Mixin 目标替换，JEI/EMI 编译适配，`:zeta:build`、`:build` 与 `:validateAccessWidener` 0 错误 0 Mixin 告警通过
-5. [ ] 资源与数据转换：`src/main/resources/data` 与 `src/generated/resources/data` 中 `neoforge:conditions` → `fabric:load_conditions`、`neoforge:type` → `fabric:type`；用 `LootTableEvents.MODIFY` 接管 18 个 `loot_modifiers`（碎玻璃 + 嗅探兽挖掘）
+5. [x] 资源与数据转换：`src/main/resources/data` 与 `src/generated/resources/data` 共 2,494 个 JSON 的 `neoforge:conditions` → `fabric:load_conditions`（`zeta:flag` / `fabric:and` / `fabric:or` / `fabric:not` / `fabric:all_mods_loaded`，校验 3,676 个 JSON 零残余）；移除废弃 `loot_modifiers`，在 `GlassShardModule` 用 `LootTableEvents.MODIFY` + `NestedLootTable` 接管 17 种碎玻璃战利品表注入（嗅探兽挖掘已由 `AncientWoodModule.onLootTableLoad` 处理）
 6. [ ] Mixin 审计与测试验证：升级 `src/gametest`，接入 1.21.1 生产验证任务（`runProductionMixinAudit`、`runProductionGametest`、`runProductionCompatAudit`、`runProductionSmoke`、`runProductionMultiplayer`）并逐模块验证
 7. [ ] 第三方联动：JEI 19.x、EMI 1.21.1、Jade、Lootr、OBE、Trinkets/Accessories
 

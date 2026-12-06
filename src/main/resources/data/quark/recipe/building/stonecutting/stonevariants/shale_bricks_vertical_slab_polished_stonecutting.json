@@ -4,26 +4,26 @@
     "item": "quark:polished_shale"
   },
   "result": {
-		"id": "quark:shale_bricks_vertical_slab",
-      "count": 2
-},
-  "neoforge:conditions": [
+    "id": "quark:shale_bricks_vertical_slab",
+    "count": 2
+  },
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:and",
+      "condition": "fabric:and",
       "values": [
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "stone_bricks"
         },
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "shale"
         },
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "vertical_slabs"
         }
       ]
     }
   ]
-} 
+}

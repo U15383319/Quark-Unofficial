@@ -1,9 +1,16 @@
 package org.violetmoon.quark.content.tweaks.module;
 
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.Map;
 
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.content.tweaks.block.DirtyGlassBlock;
 import org.violetmoon.zeta.block.ZetaBlock;
@@ -44,6 +51,23 @@ public class GlassShardModule extends ZetaModule {
 
 	public static final Map<DyeColor, Item> shardColors = new EnumMap<>(DyeColor.class);
 
+	private static final Map<ResourceKey<LootTable>, ResourceKey<LootTable>> GLASS_LOOT_INJECTIONS = createGlassLootInjections();
+
+	private static Map<ResourceKey<LootTable>, ResourceKey<LootTable>> createGlassLootInjections() {
+		Map<ResourceKey<LootTable>, ResourceKey<LootTable>> map = new HashMap<>();
+		addGlassInjection(map, "blocks/glass");
+		for (DyeColor color : DyeColor.values()) {
+			addGlassInjection(map, "blocks/" + color.getSerializedName() + "_stained_glass");
+		}
+		return Map.copyOf(map);
+	}
+
+	private static void addGlassInjection(Map<ResourceKey<LootTable>, ResourceKey<LootTable>> map, String path) {
+		ResourceKey<LootTable> target = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.withDefaultNamespace(path));
+		ResourceKey<LootTable> inject = ResourceKey.create(Registries.LOOT_TABLE, Quark.asResource("inject/" + path));
+		map.put(target, inject);
+	}
+
 	@LoadEvent
 	public final void register(ZRegister event) {
 		dirtyGlass = new DirtyGlassBlock("dirty_glass", this,
@@ -63,5 +87,14 @@ public class GlassShardModule extends ZetaModule {
 	@LoadEvent
 	public final void setup(ZCommonSetup event) {
 		shardTag = Quark.asTagKey(Registries.ITEM,"shards");
+		LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
+			if (!isEnabled())
+				return;
+
+			ResourceKey<LootTable> injectKey = GLASS_LOOT_INJECTIONS.get(key);
+			if (injectKey != null) {
+				tableBuilder.withPool(LootPool.lootPool().add(NestedLootTable.lootTableReference(injectKey)));
+			}
+		});
 	}
 }

@@ -4,12 +4,12 @@
     "item": "quark:rusty_iron_plate"
   },
   "result": {
-		"id": "quark:rusty_iron_plate_slab",
-      "count": 2
-},
-  "neoforge:conditions": [
+    "id": "quark:rusty_iron_plate_slab",
+    "count": 2
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "iron_plates"
     }
   ]

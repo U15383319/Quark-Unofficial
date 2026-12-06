@@ -4,12 +4,12 @@
     "item": "minecraft:andesite"
   },
   "result": {
-		"id": "quark:andesite_vertical_slab",
-      "count": 2
-},
-  "neoforge:conditions": [
+    "id": "quark:andesite_vertical_slab",
+    "count": 2
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "vertical_slabs"
     }
   ]

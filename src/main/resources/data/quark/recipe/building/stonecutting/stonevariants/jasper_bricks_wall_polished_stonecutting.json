@@ -4,22 +4,22 @@
     "item": "quark:polished_jasper"
   },
   "result": {
-		"id": "quark:jasper_bricks_wall",
-  "count": 1
-},
-  "neoforge:conditions": [
+    "id": "quark:jasper_bricks_wall",
+    "count": 1
+  },
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:and",
+      "condition": "fabric:and",
       "values": [
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "stone_bricks"
         },
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "jasper"
         }
       ]
     }
   ]
-} 
+}

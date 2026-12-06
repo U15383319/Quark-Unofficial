@@ -1,18 +1,18 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:and",
+      "condition": "fabric:and",
       "values": [
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "dripstone"
         },
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "more_stone_variants"
         },
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "stone_bricks"
         }
       ]

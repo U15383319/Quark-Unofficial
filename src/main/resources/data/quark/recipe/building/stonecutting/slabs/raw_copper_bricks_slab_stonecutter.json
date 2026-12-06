@@ -4,12 +4,12 @@
     "item": "quark:raw_copper_bricks"
   },
   "result": {
-		"id": "quark:raw_copper_bricks_slab",
-      "count": 2
-},
-  "neoforge:conditions": [
+    "id": "quark:raw_copper_bricks_slab",
+    "count": 2
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "raw_metal_bricks"
     }
   ]

@@ -4,12 +4,12 @@
     "item": "quark:duskbound_block"
   },
   "result": {
-		"id": "quark:duskbound_block_slab",
-      "count": 2
-},
-  "neoforge:conditions": [
+    "id": "quark:duskbound_block_slab",
+    "count": 2
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "duskbound_blocks"
     }
   ]

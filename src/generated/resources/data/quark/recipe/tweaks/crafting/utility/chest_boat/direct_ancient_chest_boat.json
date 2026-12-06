@@ -1,14 +1,14 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:and",
+      "condition": "fabric:and",
       "values": [
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "direct_chest_boat"
         },
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "ancient_wood"
         }
       ]

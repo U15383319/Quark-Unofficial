@@ -25,11 +25,10 @@
       "throw_pickarang"
     ]
   ],
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "pickarang"
     }
   ]
-
 }

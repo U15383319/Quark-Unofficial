@@ -4,12 +4,12 @@
     "item": "minecraft:oxidized_cut_copper"
   },
   "result": {
-		"id": "quark:oxidized_cut_copper_vertical_slab",
-      "count": 2
-},
-  "neoforge:conditions": [
+    "id": "quark:oxidized_cut_copper_vertical_slab",
+    "count": 2
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "vertical_slabs"
     }
   ]

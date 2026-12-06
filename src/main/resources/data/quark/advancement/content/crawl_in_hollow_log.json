@@ -25,11 +25,10 @@
       "crawl_in_hollow_log"
     ]
   ],
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "hollow_logs"
     }
   ]
-
 }

@@ -7,11 +7,11 @@
     "tag": "c:dyes/lime"
   },
   "color": {
-"color": "lime"
-},
-  "neoforge:conditions": [
+    "color": "lime"
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "color_runes"
     }
   ]

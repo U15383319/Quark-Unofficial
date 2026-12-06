@@ -7,11 +7,11 @@
     "tag": "c:dyes/pink"
   },
   "color": {
-"color": "pink"
-},
-  "neoforge:conditions": [
+    "color": "pink"
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "color_runes"
     }
   ]

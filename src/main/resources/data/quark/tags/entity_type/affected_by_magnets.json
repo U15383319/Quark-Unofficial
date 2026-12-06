@@ -1,7 +1,7 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "magnet"
     }
   ],
@@ -16,14 +16,41 @@
     "minecraft:hopper_minecart",
     "minecraft:command_block_minecart",
     "minecraft:spawner_minecart",
-    {"id":"c:minecarts","required":false},
-    {"id":"minecraft:minecarts","required":false},
-    {"id":"alexscaves:moving_metal_block","required":false},
-    {"id":"alexscaves:teletor","required":false},
-    {"id":"alexscaves:magnetron","required":false},
-    {"id":"alexscaves:notor","required":false},
-    {"id":"alexscaves:boundroid","required":false},
-    {"id":"alexscaves:boundroid_winch","required":false},
-    {"id":"alexscaves:ferrouslime","required":false}
+    {
+      "id": "c:minecarts",
+      "required": false
+    },
+    {
+      "id": "minecraft:minecarts",
+      "required": false
+    },
+    {
+      "id": "alexscaves:moving_metal_block",
+      "required": false
+    },
+    {
+      "id": "alexscaves:teletor",
+      "required": false
+    },
+    {
+      "id": "alexscaves:magnetron",
+      "required": false
+    },
+    {
+      "id": "alexscaves:notor",
+      "required": false
+    },
+    {
+      "id": "alexscaves:boundroid",
+      "required": false
+    },
+    {
+      "id": "alexscaves:boundroid_winch",
+      "required": false
+    },
+    {
+      "id": "alexscaves:ferrouslime",
+      "required": false
+    }
   ]
 }

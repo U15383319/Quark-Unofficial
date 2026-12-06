@@ -4,12 +4,12 @@
     "item": "quark:light_gray_shingles"
   },
   "result": {
-		"id": "quark:light_gray_shingles_stairs",
-  "count": 1
-},
-  "neoforge:conditions": [
+    "id": "quark:light_gray_shingles_stairs",
+    "count": 1
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "shingles"
     }
   ]

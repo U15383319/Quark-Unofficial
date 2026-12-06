@@ -4,12 +4,12 @@
     "item": "quark:shale_bricks"
   },
   "result": {
-		"id": "quark:shale_bricks_wall",
-  "count": 1
-},
-  "neoforge:conditions": [
+    "id": "quark:shale_bricks_wall",
+    "count": 1
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "more_stone_variants"
     }
   ]

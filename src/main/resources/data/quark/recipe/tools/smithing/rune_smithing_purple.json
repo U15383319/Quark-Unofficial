@@ -7,11 +7,11 @@
     "tag": "c:dyes/purple"
   },
   "color": {
-"color": "purple"
-},
-  "neoforge:conditions": [
+    "color": "purple"
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "color_runes"
     }
   ]

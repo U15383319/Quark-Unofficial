@@ -10,9 +10,9 @@
     "id": "minecraft:oak_planks",
     "count": 1
   },
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "variant_chests"
     }
   ]

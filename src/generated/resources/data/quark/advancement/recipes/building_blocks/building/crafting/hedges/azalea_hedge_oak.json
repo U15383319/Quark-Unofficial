@@ -1,17 +1,17 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:and",
+      "condition": "fabric:and",
       "values": [
         {
-          "type": "neoforge:not",
+          "condition": "fabric:not",
           "value": {
-            "type": "zeta:flag",
+            "condition": "zeta:flag",
             "flag": "azalea_wood"
           }
         },
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "hedges"
         }
       ]

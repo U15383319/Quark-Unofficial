@@ -4,13 +4,13 @@
     "item": "minecraft:moss_block"
   },
   "result": {
-		"id": "quark:moss_paste"
-},
- "experience": 1.0,
+    "id": "quark:moss_paste"
+  },
+  "experience": 1.0,
   "cookingtime": 200,
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "midori"
     }
   ]

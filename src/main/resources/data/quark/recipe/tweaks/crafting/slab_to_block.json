@@ -1,8 +1,8 @@
 {
   "type": "quark:slab_to_block",
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "slabs_to_blocks"
     }
   ]

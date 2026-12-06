@@ -25,11 +25,10 @@
       "mine_fed_toretoise"
     ]
   ],
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "toretoise_regrow"
     }
   ]
-
 }

@@ -4,12 +4,12 @@
     "item": "quark:limestone_bricks"
   },
   "result": {
-		"id": "quark:limestone_bricks_vertical_slab",
-      "count": 2
-},
-  "neoforge:conditions": [
+    "id": "quark:limestone_bricks_vertical_slab",
+    "count": 2
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "vertical_slabs"
     }
   ]

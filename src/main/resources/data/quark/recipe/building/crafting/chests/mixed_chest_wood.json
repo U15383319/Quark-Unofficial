@@ -10,16 +10,16 @@
     "id": "minecraft:oak_log",
     "count": 1
   },
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:and",
+      "condition": "fabric:and",
       "values": [
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "wood_to_chest_recipes"
         },
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "variant_chests"
         }
       ]

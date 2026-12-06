@@ -4,12 +4,12 @@
     "item": "quark:mossy_cobblestone_bricks"
   },
   "result": {
-		"id": "quark:mossy_cobblestone_bricks_vertical_slab",
-      "count": 2
-},
-  "neoforge:conditions": [
+    "id": "quark:mossy_cobblestone_bricks_vertical_slab",
+    "count": 2
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "vertical_slabs"
     }
   ]

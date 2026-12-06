@@ -4,12 +4,12 @@
     "item": "quark:raw_iron_bricks"
   },
   "result": {
-		"id": "quark:raw_iron_bricks_wall",
-  "count": 1
-},
-  "neoforge:conditions": [
+    "id": "quark:raw_iron_bricks_wall",
+    "count": 1
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "raw_metal_bricks"
     }
   ]

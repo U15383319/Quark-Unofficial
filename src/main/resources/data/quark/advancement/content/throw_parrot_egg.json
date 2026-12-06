@@ -25,11 +25,10 @@
       "throw_parrot_egg"
     ]
   ],
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "parrot_eggs"
     }
   ]
-
 }

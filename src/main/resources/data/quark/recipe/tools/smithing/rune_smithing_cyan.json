@@ -7,11 +7,11 @@
     "tag": "c:dyes/cyan"
   },
   "color": {
-"color": "cyan"
-},
-  "neoforge:conditions": [
+    "color": "cyan"
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "color_runes"
     }
   ]

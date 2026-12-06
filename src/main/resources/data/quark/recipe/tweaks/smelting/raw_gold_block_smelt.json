@@ -4,13 +4,13 @@
     "item": "minecraft:raw_gold_block"
   },
   "result": {
-		"id": "minecraft:gold_block"
-},
- "experience": 9,
+    "id": "minecraft:gold_block"
+  },
+  "experience": 9,
   "cookingtime": 1800,
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "smelt_ore_blocks"
     }
   ]

@@ -1,14 +1,14 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:and",
+      "condition": "fabric:and",
       "values": [
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "variant_chests"
         },
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "wood_to_chest_recipes"
         }
       ]

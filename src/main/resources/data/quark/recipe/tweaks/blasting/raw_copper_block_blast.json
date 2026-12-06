@@ -8,9 +8,9 @@
   },
   "experience": 6.3,
   "cookingtime": 900,
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "smelt_ore_blocks"
     }
   ]

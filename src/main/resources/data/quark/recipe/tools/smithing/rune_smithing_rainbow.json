@@ -7,11 +7,11 @@
     "item": "minecraft:blaze_powder"
   },
   "color": {
-"color": "rainbow"
-},
-  "neoforge:conditions": [
+    "color": "rainbow"
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "color_runes"
     }
   ]

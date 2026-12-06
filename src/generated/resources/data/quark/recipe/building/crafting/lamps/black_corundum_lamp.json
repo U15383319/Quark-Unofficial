@@ -1,15 +1,15 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "rainbow_lamps"
     },
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "corundum"
     },
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "rainbow_lamp_corundum"
     }
   ],

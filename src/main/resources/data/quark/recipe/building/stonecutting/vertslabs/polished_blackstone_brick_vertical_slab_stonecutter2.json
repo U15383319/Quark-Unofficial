@@ -4,12 +4,12 @@
     "item": "minecraft:polished_blackstone"
   },
   "result": {
-		"id": "quark:polished_blackstone_brick_vertical_slab",
-      "count": 2
-},
-  "neoforge:conditions": [
+    "id": "quark:polished_blackstone_brick_vertical_slab",
+    "count": 2
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "vertical_slabs"
     }
   ]

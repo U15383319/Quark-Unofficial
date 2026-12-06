@@ -28,11 +28,10 @@
       "get_own_head"
     ]
   ],
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "snow_golem_player_heads"
     }
   ]
-
 }

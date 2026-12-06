@@ -25,11 +25,10 @@
       "foxhound_speed_up_furnace"
     ]
   ],
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "foxhound_furnace"
     }
   ]
-
 }

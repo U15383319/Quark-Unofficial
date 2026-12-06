@@ -25,11 +25,10 @@
       "redirect_beacon"
     ]
   ],
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "beacon_redirection"
     }
   ]
-
 }

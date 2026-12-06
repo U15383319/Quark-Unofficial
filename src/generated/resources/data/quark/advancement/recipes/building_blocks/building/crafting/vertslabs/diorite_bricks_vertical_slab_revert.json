@@ -1,18 +1,18 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:and",
+      "condition": "fabric:and",
       "values": [
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "vertical_slabs"
         },
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "stone_bricks"
         },
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "diorite"
         }
       ]

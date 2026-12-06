@@ -4,22 +4,22 @@
     "item": "minecraft:andesite"
   },
   "result": {
-		"id": "quark:andesite_bricks_stairs",
-  "count": 1
-},
-  "neoforge:conditions": [
+    "id": "quark:andesite_bricks_stairs",
+    "count": 1
+  },
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:and",
+      "condition": "fabric:and",
       "values": [
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "stone_bricks"
         },
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "andesite"
         }
       ]
     }
   ]
-} 
+}

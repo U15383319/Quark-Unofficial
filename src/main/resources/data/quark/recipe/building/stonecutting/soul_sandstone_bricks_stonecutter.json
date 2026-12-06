@@ -4,19 +4,19 @@
     "item": "quark:soul_sandstone"
   },
   "result": {
-		"id": "quark:soul_sandstone_bricks",
-  "count": 1
-},
-  "neoforge:conditions": [
+    "id": "quark:soul_sandstone_bricks",
+    "count": 1
+  },
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:and",
+      "condition": "fabric:and",
       "values": [
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "soul_sandstone"
         },
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "sandstone_bricks"
         }
       ]

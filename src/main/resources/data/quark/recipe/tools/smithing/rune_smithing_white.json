@@ -7,11 +7,11 @@
     "tag": "c:dyes/white"
   },
   "color": {
-"color": "white"
-},
-  "neoforge:conditions": [
+    "color": "white"
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "color_runes"
     }
   ]

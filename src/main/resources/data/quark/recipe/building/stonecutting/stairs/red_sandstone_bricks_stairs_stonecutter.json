@@ -4,12 +4,12 @@
     "item": "quark:red_sandstone_bricks"
   },
   "result": {
-		"id": "quark:red_sandstone_bricks_stairs",
-  "count": 1
-},
-  "neoforge:conditions": [
+    "id": "quark:red_sandstone_bricks_stairs",
+    "count": 1
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "sandstone_bricks"
     }
   ]

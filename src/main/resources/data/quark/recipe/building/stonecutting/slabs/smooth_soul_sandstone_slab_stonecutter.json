@@ -4,12 +4,12 @@
     "item": "quark:smooth_soul_sandstone"
   },
   "result": {
-		"id": "quark:smooth_soul_sandstone_slab",
-      "count": 2
-},
-  "neoforge:conditions": [
+    "id": "quark:smooth_soul_sandstone_slab",
+    "count": 2
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "soul_sandstone"
     }
   ]

@@ -4,12 +4,12 @@
     "item": "quark:soul_sandstone"
   },
   "result": {
-		"id": "quark:cut_soul_sandstone_vertical_slab",
-      "count": 2
-},
-  "neoforge:conditions": [
+    "id": "quark:cut_soul_sandstone_vertical_slab",
+    "count": 2
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "vertical_slabs"
     }
   ]

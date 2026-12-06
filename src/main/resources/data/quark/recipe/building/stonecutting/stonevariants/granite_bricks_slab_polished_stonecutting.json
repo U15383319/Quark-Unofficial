@@ -4,22 +4,22 @@
     "item": "minecraft:polished_granite"
   },
   "result": {
-		"id": "quark:granite_bricks_slab",
-      "count": 2
-},
-  "neoforge:conditions": [
+    "id": "quark:granite_bricks_slab",
+    "count": 2
+  },
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:and",
+      "condition": "fabric:and",
       "values": [
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "stone_bricks"
         },
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "granite"
         }
       ]
     }
   ]
-} 
+}

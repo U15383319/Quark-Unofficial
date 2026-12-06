@@ -1,16 +1,16 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:and",
+      "condition": "fabric:and",
       "values": [
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "duskbound_blocks"
         },
         {
-          "type": "neoforge:not",
+          "condition": "fabric:not",
           "value": {
-            "type": "zeta:flag",
+            "condition": "zeta:flag",
             "flag": "spiral_spires"
           }
         }

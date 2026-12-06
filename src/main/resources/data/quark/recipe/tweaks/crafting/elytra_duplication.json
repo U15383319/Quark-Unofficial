@@ -1,9 +1,9 @@
 {
   "type": "quark:elytra_duplication",
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "dragon_scales"
     }
   ]
-} 
+}

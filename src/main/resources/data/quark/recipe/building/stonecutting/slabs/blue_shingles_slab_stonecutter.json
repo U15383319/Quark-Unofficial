@@ -4,12 +4,12 @@
     "item": "quark:blue_shingles"
   },
   "result": {
-		"id": "quark:blue_shingles_slab",
-      "count": 2
-},
-  "neoforge:conditions": [
+    "id": "quark:blue_shingles_slab",
+    "count": 2
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "shingles"
     }
   ]

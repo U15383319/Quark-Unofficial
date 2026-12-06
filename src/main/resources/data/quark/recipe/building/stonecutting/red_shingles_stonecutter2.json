@@ -4,14 +4,13 @@
     "item": "minecraft:red_terracotta"
   },
   "result": {
-		"id": "quark:red_shingles",
-  "count": 1
-},
-  "neoforge:conditions": [
+    "id": "quark:red_shingles",
+    "count": 1
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "shingles"
     }
   ]
 }
-

@@ -1,18 +1,18 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "neoforge:and",
+      "condition": "fabric:and",
       "values": [
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "vertical_slabs"
         },
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "soul_sandstone"
         },
         {
-          "type": "zeta:flag",
+          "condition": "zeta:flag",
           "flag": "sandstone_bricks"
         }
       ]

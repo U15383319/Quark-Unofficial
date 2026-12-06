@@ -7,11 +7,11 @@
     "tag": "c:dyes/orange"
   },
   "color": {
-"color": "orange"
-},
-  "neoforge:conditions": [
+    "color": "orange"
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "color_runes"
     }
   ]

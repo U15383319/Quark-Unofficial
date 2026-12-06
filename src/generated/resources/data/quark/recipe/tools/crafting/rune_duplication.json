@@ -1,11 +1,11 @@
 {
-  "neoforge:conditions": [
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "color_runes"
     },
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "corundum"
     }
   ],

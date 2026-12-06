@@ -4,12 +4,12 @@
     "item": "quark:dripstone_bricks"
   },
   "result": {
-		"id": "quark:dripstone_bricks_wall",
-  "count": 1
-},
-  "neoforge:conditions": [
+    "id": "quark:dripstone_bricks_wall",
+    "count": 1
+  },
+  "fabric:load_conditions": [
     {
-      "type": "zeta:flag",
+      "condition": "zeta:flag",
       "flag": "dripstone"
     }
   ]
