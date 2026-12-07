@@ -5,6 +5,8 @@ Quark Woven 4.0.463.3+1.20.1, Zeta Woven 1.0.30.3+1.20.1
   `1.0-30.woven.2`), and jar filenames now include `+1.20.1` directly (`QuarkWoven-4.0.463.3+1.20.1.jar`).
   Note: when upgrading from `4.0-463.woven.2` / `1.0-30.woven.2`, update both Quark Woven and Zeta Woven together.
 * Fixed the Tiny Potato block's default state being waterlogged when placed via `/setblock` or structures.
+* Zeta Woven: fixed death-drop capture (`ZLivingDrops`) compatibility with mods that intercept player/entity drops early (such as PuzzlesLib and SophisticatedCore), ensuring Totem of Holding reliably spawns on death alongside them.
+* Zeta Woven: fixed long config screen tooltips not wrapping to screen width and getting clipped by the scroll list's top/bottom edges.
 
 Quark Woven 4.0-463.woven.2, Zeta Woven 1.0-30.woven.2
 

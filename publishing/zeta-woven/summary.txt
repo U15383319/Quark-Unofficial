@@ -1,1 +1,1 @@
-The library Quark Woven is built on: an unofficial Fabric port of Zeta for Minecraft 1.20.1.
+The library Quark Woven is built on: an unofficial Fabric port of Zeta.
