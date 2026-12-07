@@ -20,6 +20,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.DyeColor;
@@ -100,7 +101,7 @@ public class BackpackModule extends ZetaModule {
 		backpack = new BackpackItem(this);
 		ravager_hide = new ZetaItem("ravager_hide", this, new Item.Properties().rarity(Rarity.RARE)).setCondition(() -> enableRavagerHide).setCreativeTab(CreativeModeTabs.INGREDIENTS, Items.RABBIT_HIDE, false);
 
-		menuType = ZetaMenus.create(BackpackMenu::fromNetwork);
+		menuType = new MenuType<>((windowId, inv) -> new BackpackMenu(windowId, inv.player), FeatureFlags.VANILLA_SET);
 		Quark.ZETA.registry.register(menuType, "backpack", Registries.MENU);
 
 		bonded_ravager_hide = new ZetaBlock("bonded_ravager_hide", this, Block.Properties.of()
@@ -113,7 +114,7 @@ public class BackpackModule extends ZetaModule {
 				.setCreativeTab(CreativeModeTabs.BUILDING_BLOCKS);
 
 		CauldronInteraction.WATER.map().put(backpack, CauldronInteraction.DYED_ITEM);
-        Quark.ZETA.dyeables.register(backpack, this);
+        Quark.ZETA.dyeables.register(backpack, this, DyedItemColor.LEATHER_COLOR);
     }
 
 	@LoadEvent

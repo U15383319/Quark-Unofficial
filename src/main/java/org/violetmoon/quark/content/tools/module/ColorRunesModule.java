@@ -22,6 +22,7 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import org.jetbrains.annotations.Nullable;
+import org.violetmoon.quark.api.IRuneColorProvider;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.base.components.QuarkDataComponents;
 import org.violetmoon.quark.base.network.message.UpdateTridentMessage;
@@ -94,6 +95,12 @@ public class ColorRunesModule extends ZetaModule {
 		RuneColor manualColor = getAppliedStackColor(target);
 		if (manualColor != null)
 			return manualColor;
+
+		if (target.getItem() instanceof IRuneColorProvider provider) {
+			RuneColor provided = provider.getRuneColor(target);
+			if (provided != null)
+				return provided;
+		}
 
 		return RuneColor.byName(target.get(QuarkDataComponents.RUNE_COLOR));
 

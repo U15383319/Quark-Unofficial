@@ -13,6 +13,7 @@ import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.DispenserMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
@@ -179,7 +180,7 @@ public class FeedingTroughModule extends ZetaModule {
         PoiType feedingTroughPoi = new PoiType(ImmutableSet.copyOf(feeding_trough.getStateDefinition().getPossibleStates()), 1, 32);
         event.getRegistry().register(feedingTroughPoi, FEEDING_TROUGH_POI_KEY.location(), Registries.POINT_OF_INTEREST_TYPE);
 
-        menuType = ZetaMenus.create((windowId, inv, data) -> new DispenserMenu(windowId, inv));
+        menuType = new MenuType<>((windowId, inv) -> new DispenserMenu(windowId, inv), FeatureFlags.VANILLA_SET);
         event.getRegistry().register(menuType, "feeding_trough", Registries.MENU);
     }
 

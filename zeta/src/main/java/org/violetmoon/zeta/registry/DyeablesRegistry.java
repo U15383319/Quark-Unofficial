@@ -36,6 +36,7 @@ import java.util.function.BooleanSupplier;
 public class DyeablesRegistry {
 	//todo: This needs a redo
 	public final Map<Item, BooleanSupplier> dyeableConditions = new HashMap<>();
+	public final Map<Item, Integer> defaultColors = new HashMap<>();
 	//public final DyeableLeatherItem SURROGATE = new DyeableLeatherItem() {}; //Simply an accessor for various DyeableLeatherItem default methods
 
 	@LoadEvent
@@ -77,6 +78,11 @@ public class DyeablesRegistry {
 		register(item, module::isEnabled);
 	}
 
+	public void register(Item item, ZetaModule module, int defaultColor) {
+		register(item, module::isEnabled);
+		defaultColors.put(item, defaultColor);
+	}
+
 	public void register(Item item, BooleanSupplier cond) {
 		dyeableConditions.put(item, cond);
 	}
@@ -100,7 +106,10 @@ public class DyeablesRegistry {
 	}
 
 	public DyedItemColor getColor(ItemStack stack) {
-		return isDyed(stack) ? stack.getComponents().get(DataComponents.DYED_COLOR) : new DyedItemColor(0xFF_FF_FF, false);
+		if(isDyed(stack))
+			return stack.getComponents().get(DataComponents.DYED_COLOR);
+		int def = defaultColors.getOrDefault(stack.getItem(), 0xFF_FF_FF);
+		return new DyedItemColor(def, false);
 	}
 
 	// Copy of DyedItemColor

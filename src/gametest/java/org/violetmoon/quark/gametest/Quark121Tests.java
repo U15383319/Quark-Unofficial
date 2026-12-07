@@ -6,8 +6,12 @@ import static org.violetmoon.quark.gametest.QuarkTestUtil.item;
 import java.util.List;
 import java.util.Optional;
 
+import org.violetmoon.quark.addons.oddities.block.be.MatrixEnchantingTableBlockEntity;
+import org.violetmoon.quark.addons.oddities.inventory.MatrixEnchantingMenu;
+import org.violetmoon.quark.addons.oddities.module.BackpackModule;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.base.components.QuarkDataComponents;
+import org.violetmoon.quark.content.automation.module.FeedingTroughModule;
 import org.violetmoon.quark.content.experimental.module.GameNerfsModule;
 import org.violetmoon.quark.content.mobs.entity.Crab;
 import org.violetmoon.quark.content.mobs.entity.Foxhound;
@@ -25,11 +29,13 @@ import org.violetmoon.quark.content.tools.module.AncientTomesModule;
 import org.violetmoon.quark.content.tools.module.ColorRunesModule;
 import org.violetmoon.quark.content.tools.recipe.SmithingRuneRecipe;
 import org.violetmoon.zeta.block.SimpleFluidloggedBlock;
+import org.violetmoon.zeta.util.ZetaTags;
 import org.violetmoon.zetaimplfabric.event.play.FabricZEntityEvents;
 
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.entity.event.v1.EntityElytraEvents;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -185,6 +191,7 @@ public class Quark121Tests implements FabricGameTest {
 		Tag encoded = ItemStack.CODEC.encodeStart(ops, assembled).getOrThrow();
 		ItemStack decoded = ItemStack.CODEC.parse(ops, encoded).getOrThrow();
 		helper.assertTrue(ColorRunesModule.getStackColor(decoded) == RuneColor.RED, "RUNE_COLOR lost after ItemStack.CODEC round-trip");
+		helper.assertTrue(ColorRunesModule.getStackColor(new ItemStack(item("smithing_template_rune"))) == RuneColor.RAINBOW, "smithing_template_rune should report RAINBOW via IRuneColorProvider");
 		helper.succeed();
 	}
 
@@ -408,6 +415,31 @@ public class Quark121Tests implements FabricGameTest {
 
 		List<ItemEntity> drops = level.getEntitiesOfClass(ItemEntity.class, toretoise.getBoundingBox().inflate(3.0));
 		helper.assertTrue(!drops.isEmpty(), "expected ore ItemEntity drops when mining Toretoise back");
+		helper.succeed();
+	}
+
+	// MatrixEnchantingMenu + c:enchanting_fuels: lapis lazuli is accepted by the fuel slot
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void matrixEnchantingAcceptsLapisFuel(GameTestHelper helper) {
+		ItemStack lapis = new ItemStack(Items.LAPIS_LAZULI);
+		helper.assertTrue(lapis.is(ZetaTags.Items.ENCHANTING_FUELS), "minecraft:lapis_lazuli not in c:enchanting_fuels");
+
+		BlockPos rel = new BlockPos(2, 1, 2);
+		helper.setBlock(rel, block("matrix_enchanter"));
+		MatrixEnchantingTableBlockEntity be = (MatrixEnchantingTableBlockEntity) helper.getBlockEntity(rel);
+		FakePlayer player = FakePlayer.get(helper.getLevel());
+		MatrixEnchantingMenu menu = new MatrixEnchantingMenu(1, player.getInventory(), be);
+		helper.assertTrue(menu.getSlot(1).mayPlace(lapis), "MatrixEnchantingMenu lapis slot rejected minecraft:lapis_lazuli");
+		helper.succeed();
+	}
+
+	// FeedingTroughModule + BackpackModule: standard MenuType (not ExtendedScreenHandlerType) so plain openMenu works, and backpack default dye color is leather brown
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void feedingTroughAndBackpackMenusOpenCleanly(GameTestHelper helper) {
+		helper.assertFalse(FeedingTroughModule.menuType instanceof ExtendedScreenHandlerType, "FeedingTroughModule.menuType must not be ExtendedScreenHandlerType");
+		helper.assertFalse(BackpackModule.menuType instanceof ExtendedScreenHandlerType, "BackpackModule.menuType must not be ExtendedScreenHandlerType");
+		helper.assertTrue(Quark.ZETA.dyeables.getColor(new ItemStack(item("backpack"))).rgb() == net.minecraft.world.item.component.DyedItemColor.LEATHER_COLOR,
+			"undyed backpack should default to leather brown");
 		helper.succeed();
 	}
 

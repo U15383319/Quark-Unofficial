@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.TropicalFish;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
@@ -173,11 +174,7 @@ public class BucketsShowInhabitantsModule extends ZetaModule {
 						int variant = tag.getInt(TropicalFish.BUCKET_VARIANT_TAG);
 
 						DyeColor dyeColor = layer == 1 ? TropicalFish.getBaseColor(variant) : TropicalFish.getPatternColor(variant);
-						int colorComponents = dyeColor.getTextureDiffuseColor();
-
-						return ((colorComponents * 255) << 16) |
-								((colorComponents * 255) << 8) |
-                                (colorComponents * 255);
+						return FastColor.ARGB32.opaque(dyeColor.getTextureDiffuseColor());
 					}
 				}
 

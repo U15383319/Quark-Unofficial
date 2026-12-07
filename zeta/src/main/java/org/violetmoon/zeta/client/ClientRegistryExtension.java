@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
@@ -47,7 +48,7 @@ public abstract class ClientRegistryExtension {
 		DyeablesRegistry dyeables = z.dyeables;
 
 		ClampedItemPropertyFunction isDyed = (stack, level, entity, i) -> dyeables.isDyed(stack) ? 1 : 0;
-		ItemColor color = (stack, layer) -> layer == 0 ? dyeables.getColor(stack).rgb() : 0xFF_FF_FF;
+		ItemColor color = (stack, layer) -> layer == 0 ? FastColor.ARGB32.opaque(dyeables.getColor(stack).rgb()) : -1;
 		//apparently ItemPropertyFunctions are weird and can only be assigned to the minecraft: namespace
 		ResourceLocation isDyedId = ResourceLocation.withDefaultNamespace( z.modid + "_dyed");
 
