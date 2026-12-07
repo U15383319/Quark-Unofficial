@@ -68,7 +68,8 @@ public abstract class EntityMixin implements IZetaEntityExtensions {
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"))
 	private boolean zeta$captureDrop(Level level, Entity entity, Operation<Boolean> original, ItemStack stack, float offsetY) {
 		if(zeta$capturedDrops != null && entity instanceof ItemEntity item) {
-			zeta$capturedDrops.add(item);
+			if(!zeta$capturedDrops.contains(item))
+				zeta$capturedDrops.add(item);
 			return true;
 		}
 		return original.call(level, entity);

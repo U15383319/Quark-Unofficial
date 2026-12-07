@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.violetmoon.zetaimplfabric.event.play.FabricZEntityEvents;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -20,7 +21,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 
-@Mixin(LivingEntity.class)
+// Higher priority ensures our dropAllDeathLoot RETURN runs after default-priority (1000) mixins like PuzzlesLib / SophisticatedCore
+// flush their captured drops to ServerLevel#addFreshEntity, where ServerLevelMixin intercepts them into our drops list.
+@Mixin(value = LivingEntity.class, priority = 1500)
 public abstract class LivingEntityMixin extends Entity {
 
 	@Shadow protected int lastHurtByPlayerTime;
@@ -44,11 +47,16 @@ public abstract class LivingEntityMixin extends Entity {
 	// Forge LivingDropsEvent: capture everything dropped while dropping death loot, then let listeners edit/cancel it
 	@Inject(method = "dropAllDeathLoot", at = @At("HEAD"))
 	private void zeta$startCapturingDrops(DamageSource source, CallbackInfo ci) {
-		captureDrops(new ArrayList<>());
+		Collection<ItemEntity> drops = new ArrayList<>();
+		captureDrops(drops);
+		if(level() instanceof ServerLevel serverLevel)
+			FabricZEntityEvents.pushDeathDropCapture(serverLevel, drops);
 	}
 
 	@Inject(method = "dropAllDeathLoot", at = @At("RETURN"))
 	private void zeta$fireDrops(DamageSource source, CallbackInfo ci) {
+		if(level() instanceof ServerLevel)
+			FabricZEntityEvents.popDeathDropCapture();
 		Collection<ItemEntity> drops = captureDrops(null);
 		if(drops == null)
 			return;

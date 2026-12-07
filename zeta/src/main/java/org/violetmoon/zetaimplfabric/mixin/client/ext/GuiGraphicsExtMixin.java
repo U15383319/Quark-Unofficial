@@ -1,6 +1,7 @@
 package org.violetmoon.zetaimplfabric.mixin.client.ext;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
@@ -25,9 +26,6 @@ public abstract class GuiGraphicsExtMixin implements IZetaGuiGraphicsExtensions 
 	@Shadow
 	protected abstract void flushIfUnmanaged();
 
-	@Shadow
-	public abstract void renderComponentTooltip(Font font, List<Component> tooltips, int mouseX, int mouseY);
-
 	@Override
 	public int drawString(Font font, @Nullable String text, float x, float y, int color, boolean dropShadow) {
 		if(text == null)
@@ -39,6 +37,6 @@ public abstract class GuiGraphicsExtMixin implements IZetaGuiGraphicsExtensions 
 
 	@Override
 	public void renderComponentTooltip(Font font, List<Component> tooltips, int mouseX, int mouseY, ItemStack stack) {
-		renderComponentTooltip(font, tooltips, mouseX, mouseY);
+		renderTooltip(font, tooltips, Optional.empty(), stack, mouseX, mouseY);
 	}
 }

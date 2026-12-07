@@ -1,13 +1,22 @@
 package org.violetmoon.quark.gametest;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import org.violetmoon.zetaimplfabric.event.play.FabricZEntityEvents;
+
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EnchantmentTableBlock;
@@ -49,6 +58,31 @@ public class QuarkHookTests implements FabricGameTest {
 		helper.setBlock(pos, quark("rope"));
 		Zombie zombie = helper.spawn(EntityType.ZOMBIE, pos);
 		helper.assertTrue(zombie.onClimbable(), "zombie in rope isn't climbing");
+		helper.succeed();
+	}
+
+	// ServerLevelMixin + FabricZEntityEvents: death-drop capture intercepts ItemEntity flushed directly to ServerLevel#addFreshEntity
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void deathDropCaptureInterceptsFlushedServerLevelDrops(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
+		ItemEntity flushedDrop = new ItemEntity(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, new ItemStack(Items.DIAMOND));
+		List<ItemEntity> captured = new ArrayList<>();
+
+		FabricZEntityEvents.pushDeathDropCapture(level, captured);
+		try {
+			helper.assertTrue(level.addFreshEntity(flushedDrop), "addFreshEntity should return true while capturing");
+			helper.assertTrue(level.addFreshEntity(flushedDrop), "duplicate addFreshEntity should return true while capturing");
+		} finally {
+			FabricZEntityEvents.popDeathDropCapture();
+		}
+
+		helper.assertTrue(captured.size() == 1 && captured.get(0) == flushedDrop, "expected flushed drop captured exactly once, got " + captured.size());
+		helper.assertTrue(level.getEntity(flushedDrop.getUUID()) == null, "captured drop must not have entered ServerLevel yet");
+
+		helper.assertTrue(level.addFreshEntity(flushedDrop), "addFreshEntity after pop should succeed");
+		helper.assertTrue(level.getEntity(flushedDrop.getUUID()) == flushedDrop, "drop should exist in ServerLevel after pop");
+		flushedDrop.discard();
 		helper.succeed();
 	}
 

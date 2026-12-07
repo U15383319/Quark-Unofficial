@@ -1,6 +1,8 @@
 package org.violetmoon.zetaimplfabric.event.play;
 
+import java.util.ArrayDeque;
 import java.util.Collection;
+import java.util.Deque;
 
 import org.jetbrains.annotations.Nullable;
 import org.violetmoon.zeta.event.bus.ZResult;
@@ -21,7 +23,9 @@ import org.violetmoon.zetaimplfabric.event.FabricZEvent;
 import org.violetmoon.zetaimplfabric.event.FabricZetaEvents;
 
 import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
@@ -57,6 +61,36 @@ public final class FabricZEntityEvents {
 				default -> InteractionResult.PASS;
 			};
 		});
+
+		ServerTickEvents.END_SERVER_TICK.register(server -> DEATH_DROPS.get().clear());
+	}
+
+	private record DeathDropCapture(ServerLevel level, Collection<ItemEntity> drops) { }
+
+	private static final ThreadLocal<Deque<DeathDropCapture>> DEATH_DROPS = ThreadLocal.withInitial(ArrayDeque::new);
+
+	/**
+	 * Captures any {@link ItemEntity} added to {@code level} during {@code LivingEntity#dropAllDeathLoot}, including
+	 * drops flushed at {@code RETURN} by third-party mixins (such as PuzzlesLib or SophisticatedCore) that bypass
+	 * {@code ServerPlayer#drop}/{@code Entity#spawnAtLocation} before Zeta's higher-priority {@code RETURN} runs.
+	 */
+	public static void pushDeathDropCapture(ServerLevel level, Collection<ItemEntity> drops) {
+		DEATH_DROPS.get().push(new DeathDropCapture(level, drops));
+	}
+
+	public static void popDeathDropCapture() {
+		Deque<DeathDropCapture> stack = DEATH_DROPS.get();
+		if(!stack.isEmpty())
+			stack.pop();
+	}
+
+	public static boolean captureDeathDrop(ServerLevel level, ItemEntity item) {
+		DeathDropCapture current = DEATH_DROPS.get().peek();
+		if(current == null || current.level() != level)
+			return false;
+		if(!current.drops().contains(item))
+			current.drops().add(item);
+		return true;
 	}
 
 	public static void fireLivingTick(LivingEntity entity) {

@@ -28,6 +28,9 @@ public class SectionScreen extends ZetaScreen {
 
 	protected DefaultDiscardDone defaultDiscardDone;
 	protected ScrollableWidgetList<SectionScreen, Entry> list;
+	private List<Component> pendingTooltip;
+	private int pendingTooltipX;
+	private int pendingTooltipY;
 
 	public SectionScreen(ZetaClient zc, Screen parent, ChangeSet changes, SectionDefinition section) {
 		super(zc, parent);
@@ -74,6 +77,7 @@ public class SectionScreen extends ZetaScreen {
 	public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
 		renderBackground(guiGraphics);
 
+		pendingTooltip = null;
 		list.render(guiGraphics, mouseX, mouseY, partialTicks);
 		super.render(guiGraphics, mouseX, mouseY, partialTicks);
 		list.reenableVisibleWidgets();
@@ -83,6 +87,9 @@ public class SectionScreen extends ZetaScreen {
 		String modName = WordUtils.capitalizeFully(z.modid);
 		guiGraphics.drawString(font, ChatFormatting.BOLD + I18n.get("quark.gui.config.header", modName), left, 10, 0x48ddbc);
 		guiGraphics.drawString(font, breadcrumbs, left, 20, 0xFFFFFF);
+
+		if(pendingTooltip != null)
+			guiGraphics.renderComponentTooltip(font, pendingTooltip, pendingTooltipX, pendingTooltipY);
 	}
 
 	public abstract static class Entry extends ScrollableWidgetList.Entry<Entry> { }
@@ -165,8 +172,11 @@ public class SectionScreen extends ZetaScreen {
 				int hoverRight = hoverLeft + minecraft.font.width("(?)");
 
 				name += (ChatFormatting.AQUA + " (?)");
-				if(mouseX >= hoverLeft && mouseX < hoverRight && mouseY >= top && mouseY < (top + 10))
-					guiGraphics.renderComponentTooltip(font, tooltip, mouseX, mouseY);
+				if(mouseX >= hoverLeft && mouseX < hoverRight && mouseY >= top && mouseY < (top + 10)) {
+					pendingTooltip = tooltip;
+					pendingTooltipX = mouseX;
+					pendingTooltipY = mouseY;
+				}
 			}
 
 			guiGraphics.drawString(minecraft.font, name, left, top, 0xFFFFFF, true);
