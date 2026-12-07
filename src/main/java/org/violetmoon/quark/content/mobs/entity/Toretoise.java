@@ -275,20 +275,38 @@ public class Toretoise extends Animal {
 		lootContext.withParameter(LootContextParams.ORIGIN, position()).withParameter(LootContextParams.THIS_ENTITY, this);
 
 		ResourceKey<LootTable> dropTableKey = null;
+		BlockState dropState = null;
 		switch(ore) {
-			case 1 -> dropTableKey = ToretoiseModule.COAL_LOOT;
-			case 2 -> dropTableKey = ToretoiseModule.IRON_LOOT;
-			case 3 -> dropTableKey = ToretoiseModule.REDSTONE_LOOT;
-			case 4 -> dropTableKey = ToretoiseModule.LAPIS_LOOT;
-			case 5 -> dropTableKey = ToretoiseModule.COPPER_LOOT;
+			case 1 -> {
+				dropTableKey = ToretoiseModule.COAL_LOOT;
+				dropState = Blocks.DEEPSLATE_COAL_ORE.defaultBlockState();
+			}
+			case 2 -> {
+				dropTableKey = ToretoiseModule.IRON_LOOT;
+				dropState = Blocks.DEEPSLATE_IRON_ORE.defaultBlockState();
+			}
+			case 3 -> {
+				dropTableKey = ToretoiseModule.REDSTONE_LOOT;
+				dropState = Blocks.DEEPSLATE_REDSTONE_ORE.defaultBlockState();
+			}
+			case 4 -> {
+				dropTableKey = ToretoiseModule.LAPIS_LOOT;
+				dropState = Blocks.DEEPSLATE_LAPIS_ORE.defaultBlockState();
+			}
+			case 5 -> {
+				dropTableKey = ToretoiseModule.COPPER_LOOT;
+				dropState = Blocks.DEEPSLATE_COPPER_ORE.defaultBlockState();
+			}
 		}
 
 		if(dropTableKey != null) {
 			playSound(QuarkSounds.ENTITY_TORETOISE_HARVEST, 1F, 0.6F);
 			gameEvent(GameEvent.ENTITY_INTERACT);
 
+			lootContext.withParameter(LootContextParams.BLOCK_STATE, dropState);
 			LootTable dropTable = level().getServer().reloadableRegistries().getLootTable(dropTableKey);
-			List<ItemStack> drops = dropTable.getRandomItems(lootContext.create(LootContextParamSets.GIFT));
+			// LootContextParamSets.GIFT rejects TOOL; ore tables are type=minecraft:block and expect BLOCK (BLOCK_STATE, ORIGIN, TOOL + optional THIS_ENTITY)
+			List<ItemStack> drops = dropTable.getRandomItems(lootContext.create(LootContextParamSets.BLOCK));
 			for(ItemStack drop : drops)
 				spawnAtLocation(drop, 1.2F);
 		}

@@ -43,6 +43,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -50,6 +51,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ClickAction;
@@ -383,6 +385,30 @@ public class Quark121Tests implements FabricGameTest {
 
 			helper.succeed();
 		});
+	}
+
+	// Toretoise.hurt + dropOre: hitting a Toretoise carrying ore with a pickaxe drops ore without throwing on LootContextParams.TOOL
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void toretoiseBackMiningDropsOre(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+		Toretoise toretoise = ToretoiseModule.toretoiseType.create(level);
+		toretoise.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+		toretoise.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.NATURAL, null);
+		level.addFreshEntity(toretoise);
+		helper.assertTrue(toretoise.getOreType() > 0, "finalizeSpawn should give Toretoise ore on its back");
+
+		FakePlayer player = FakePlayer.get(level);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
+		float healthBefore = toretoise.getHealth();
+		boolean damaged = toretoise.hurt(level.damageSources().playerAttack(player), 4.0F);
+		helper.assertFalse(damaged, "mining Toretoise ore with pickaxe should harvest ore instead of hurting Toretoise");
+		helper.assertTrue(toretoise.getOreType() == 0, "Toretoise ore should be cleared after mining");
+		helper.assertTrue(toretoise.getHealth() == healthBefore, "Toretoise should not lose health when mining its ore");
+
+		List<ItemEntity> drops = level.getEntitiesOfClass(ItemEntity.class, toretoise.getBoundingBox().inflate(3.0));
+		helper.assertTrue(!drops.isEmpty(), "expected ore ItemEntity drops when mining Toretoise back");
+		helper.succeed();
 	}
 
 	private static boolean hasSpawn(Biome biome, MobCategory category, EntityType<?> type) {
