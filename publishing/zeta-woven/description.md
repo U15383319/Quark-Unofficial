@@ -2,13 +2,15 @@
 
 The library Quark Woven is built on. It adds nothing by itself; install it for Quark Woven.
 
-- **1.21.1:** based on Zeta 1.1-41 (with EMI support added next to JEI's, and config categories that can be off by default).
-- **1.20.1:** based on Zeta 1.0-29.135 plus the fix from Zeta 1.0-30.
+- **1.21.1:** based on Zeta 1.1-41 (`1.1.41.N+1.21.1`).
+- **1.20.1:** based on Zeta 1.0-29.135 plus the fix from Zeta 1.0-30 (`1.0.30.N+1.20.1`).
+
+Both versions include native EMI support alongside JEI, default-off config categories, wrapped/unclipped config screen tooltips, and death-drop capture compatible with mods like PuzzlesLib and SophisticatedCore.
 
 ## Requirements
 
-- **Fabric API** (0.116.0+ on 1.21.1; 0.92.9+ on 1.20.1)
-- **Forge Config API Port**
+- **Fabric API** (`0.116.0+` on 1.21.1; `0.92.9+` on 1.20.1)
+- **Forge Config API Port** (`21.1.0+` on 1.21.1; `8.0.0+` on 1.20.1)
 
 ## Credits
 

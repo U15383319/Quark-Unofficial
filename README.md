@@ -1,6 +1,6 @@
 # Quark Woven (Fabric 1.21.1)
 
-An **unofficial** Fabric port of [Quark](https://quarkmod.net) for Minecraft 1.21.1 (the 1.20.1 port is maintained on the [`1.20.1-fabric`](../../tree/1.20.1-fabric) branch). The content matches Quark 1.21.1 on NeoForge.
+An **unofficial** Fabric port of [Quark](https://quarkmod.net) for Minecraft 1.21.1 (the 1.20.1 port is maintained on the [`1.20.1-fabric`](https://github.com/U15383319/Quark-Unofficial/tree/1.20.1-fabric) branch). The content matches Quark 1.21.1 on NeoForge.
 
 The mod ids are still `quark` and `zeta`, so worlds, data packs and resource packs made for the NeoForge/Forge version work with it.
 
@@ -12,8 +12,8 @@ Like Quark on NeoForge, Quark Woven needs the Zeta library. Put these in your `m
 
 - **Quark Woven** (`QuarkWoven-4.1.490.N+1.21.1.jar`)
 - **Zeta Woven** (`ZetaWoven-1.1.41.N+1.21.1.jar`): the Fabric port of Zeta. Versions follow 4-segment SemVer `<upstream>.<portRev>+<mc>`; each Quark Woven release accepts a matching range of Zeta Woven versions.
-- [Fabric API](https://modrinth.com/mod/fabric-api) 0.116.0 or newer, which needs Fabric Loader 0.16.10 or newer
-- [Forge Config API Port](https://modrinth.com/mod/forge-config-api-port) 21.1.x, which keeps the config files in the same format as on NeoForge
+- [Fabric API](https://modrinth.com/mod/fabric-api) 0.116.0 or newer, which needs Fabric Loader 0.16.10 or newer (Java 21+)
+- [Forge Config API Port](https://modrinth.com/mod/forge-config-api-port) 21.1.0 or newer, which keeps the config files in the same format as on NeoForge
 
 Biolith is bundled inside Quark Woven for Glimmering Weald underground biome placement (no separate install needed).
 
@@ -32,6 +32,9 @@ Optional:
 
 - Quark's support for Curios, which doesn't exist on Fabric, is replaced by Trinkets support. Upstream's JEI, Jade, Flan, Lootr and OBE integrations are ported, and EMI support is added.
 - The Oddities content (backpacks, crates, pipes, magnets, matrix enchanting, the totem of holding and the tiny potato) is part of Quark Woven but switched off by default: tick the Oddities category on the config screen to turn it on. On NeoForge it needs the separate Quark Oddities add-on.
+- Config screen tooltips wrap to screen width and render above the scroll list so long descriptions are never clipped.
+- Death-drop capture in Zeta Woven is compatible with mods that intercept player/entity drops early (such as PuzzlesLib and SophisticatedCore), keeping the totem of holding working alongside them.
+- Tested with Sodium and Iris (including shader packs).
 - After a config reload, recipe viewers may keep showing the old ingredients for config-dependent recipes; the recipes themselves follow the new config.
 - At startup the log says "No data fixer registered for ..." for each Quark entity. Vanilla prints this for every modded entity and it is harmless.
 
@@ -50,7 +53,7 @@ This project is an adaptation of the works above. The main changes:
 - Biolith for Fabric (`biolith-fabric`) is bundled in place of `biolith-neoforge`.
 - Integrations with JEI, Jade, Flan, Lootr, OBE and Trinkets (in place of Curios) are ported, and EMI support is added.
 
-The unmodified 1.21.1 upstream source is saved in commit `bbd55d8`; diff against it with git to see every change. Notes on the port (in Chinese) are in [PORTING.md](PORTING.md).
+The unmodified 1.21.1 upstream source is saved in commit `bbd55d8`; diff against it with git to see every change. Release notes are in [changelog.md](changelog.md), and notes on the port (in Chinese) are in [PORTING.md](PORTING.md).
 
 ## Building
 

@@ -1,21 +1,24 @@
-Quark 4.1-490
+Quark Woven 4.1.490.1+1.21.1, Zeta Woven 1.1.41.1+1.21.1
 
-More squashed bugs. If you had any unexplainable startup crashes with Quark and (some other mod), try again with this update.
+First Minecraft 1.21.1 release: an unofficial Fabric port of Quark 4.1-490 (upstream commit c9f818fc) and Zeta 1.1-41 (upstream commit 569c38ef), matching the content of the 1.21.1 NeoForge version.
 
-# Changes
-
-- Changed Big Stone Clusters Module's default options (resetting it in q menu is recommended).
-- Hopefully fixed certain annoying concurrency issues
-
-# Fixes
-
-- Hopefully fixed #5692: Nether Obsidian pillars don’t go all the way to the lava floor when using mods like Jaden’s nether expansion that change the lava oceans to be deeper
-- Fixed #5710: 4.1-489 Light Grey Shard and Grey Shard are the exact same
-- Fixed #5713: mod loading failure crash between Supplementaries, Quark and LightSpeed
-- Fixed #5716: enchanting tooltips with multiple enchants 
-
-
-# Additions
-
-- Blocks in Big Stone Clusters or Vanilla Stone Clusters now have JEI hints generated for them based on the generation options set in the config.
-- Nether Obsidian Spikes now have a 5% chance (configurable) to place a Crying Obsidian block in place of regular Obsidian
+* Versioning follows 4-segment SemVer with Minecraft version build metadata (`4.1.490.1+1.21.1` / `1.1.41.1+1.21.1`) so Fabric Loader treats releases as standard versions rather than SemVer prereleases.
+* Requirements: **Zeta Woven** (`>=1.1.41.1 <1.1.42`), **Fabric API** `0.116.0+` (Fabric Loader `0.16.10+`, Java `21+`), and **Forge Config API Port** `21.1.0+`. **Biolith** (`3.0.14`) is bundled inside Quark Woven for Glimmering Weald underground biome placement.
+* The Oddities content (backpacks, crates, pipes, magnets, matrix enchanting, totem of holding, tiny potato) is built into Quark Woven and switched off by default: enable the Oddities category in the `q` config menu to turn it on.
+* Mod integrations ported and verified:
+  * **JEI** and native **EMI** (item info pages, matrix enchanting influences, ancient tome & repair anvil recipes, backpack crafting grid, crate screen, and config-disabled item hiding);
+  * **Jade** (tooltips for Quark chests, crates, potted blocks, and more);
+  * **Flan** (claim protection for Quark interactions);
+  * **Lootr** (wood-variant structure chests convert to matching Lootr chests);
+  * **Optimized Block Entities (OBE)** (compatible with Quark chests);
+  * **Trinkets** in place of Curios (Totem of Holding restores trinkets to their slots; Better Elytra Rocket works with elytras in trinket slots);
+  * **Mod Menu** (opens the Quark config screen in addition to the `q` button);
+  * Tested on singleplayer, dedicated server, and with **Sodium** + **Iris** (including shaders).
+* Key fixes & refinements included in this release:
+  * Fixed double-door packet ordering so both doors and upper/lower halves stay synchronized on click.
+  * Fixed chat emote buttons and player emote render tick updates.
+  * Fixed Ancient Tomes registry lookup in creative tabs, JEI/EMI, and dungeon/stronghold loot.
+  * Fixed underground mob spawn cost scoping and Toretoise back-ore mining loot context (`BLOCK`).
+  * Fixed 1.21.1 ARGB alpha for backpacks (with leather-brown default), glass item frames, and tropical fish buckets; fixed Feeding Trough and Backpack screen handler opening; added `minecraft:lapis_lazuli` to `c:enchanting_fuels` for Matrix Enchanting; fixed Color Runes template rainbow glint and item glint render target.
+  * Zeta Woven: fixed death-drop capture (`ZLivingDrops`) compatibility with mods that intercept player/entity drops early (such as PuzzlesLib and SophisticatedCore), ensuring Totem of Holding reliably spawns on death alongside them.
+  * Zeta Woven: fixed long config screen tooltips not wrapping to screen width and getting clipped by the scroll list's top/bottom edges.

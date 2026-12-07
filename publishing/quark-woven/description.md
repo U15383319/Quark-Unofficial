@@ -12,9 +12,9 @@ The config opens from the **q** button on the title screen and the pause menu. T
 
 ## Requirements
 
-- **Zeta Woven**
-- **Fabric API** (0.116.0+ on 1.21.1; 0.92.9+ on 1.20.1)
-- **Forge Config API Port**
+- **Zeta Woven** (`1.1.41.N+1.21.1` on 1.21.1; `1.0.30.N+1.20.1` on 1.20.1)
+- **Fabric API** (`0.116.0+` on 1.21.1; `0.92.9+` on 1.20.1)
+- **Forge Config API Port** (`21.1.0+` on 1.21.1; `8.0.0+` on 1.20.1)
 
 Optional: **Mod Menu**. (On 1.21.1, **Biolith** is bundled for Glimmering Weald generation.)
 
@@ -32,8 +32,8 @@ Optional: **Mod Menu**. (On 1.21.1, **Biolith** is bundled for Glimmering Weald 
 ## Differences from the NeoForge/Forge version
 
 - The Oddities content (backpacks, crates, pipes, magnets, matrix enchanting, totem of holding, tiny potato) is included but off by default: tick the Oddities category on the config screen. On NeoForge/Forge it needs the Quark Oddities add-on.
-- Trinkets instead of Curios, which is NeoForge/Forge only. EMI support is new.
-- Some upstream bugs are fixed (such as wall hanging signs dropping hanging signs on 1.20.1, shulker boxes placed into bottled clouds keeping contents, and tiny potatoes defaulting to non-waterlogged).
+- Trinkets instead of Curios, which is NeoForge/Forge only. Native EMI support is added alongside JEI.
+- Includes several upstream and Fabric compatibility fixes: wall hanging signs drop hanging signs (1.20.1), shulker boxes placed into bottled clouds keep their contents, tiny potatoes default to non-waterlogged, long config screen tooltips wrap without getting clipped by the scroll list, and the totem of holding works alongside drop-capturing libraries like PuzzlesLib and SophisticatedCore.
 
 ## Credits
 
