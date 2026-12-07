@@ -33,7 +33,8 @@ public abstract class ServerPlayerMixin {
 	private boolean zeta$captureDrop(Level level, Entity entity, Operation<Boolean> original, ItemStack stack, boolean dropAround, boolean includeThrowerName) {
 		Collection<ItemEntity> captured = ((ServerPlayer) (Object) this).captureDrops();
 		if(captured != null && entity instanceof ItemEntity item) {
-			captured.add(item);
+			if(!captured.contains(item))
+				captured.add(item);
 			return true;
 		}
 		return original.call(level, entity);

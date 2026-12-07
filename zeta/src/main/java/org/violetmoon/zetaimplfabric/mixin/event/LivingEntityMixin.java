@@ -19,7 +19,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 
-@Mixin(LivingEntity.class)
+// Higher priority ensures our dropAllDeathLoot RETURN runs after default-priority (1000) mixins like PuzzlesLib / SophisticatedCore
+// flush their captured drops to ServerLevel#addFreshEntity, where ServerLevelMixin intercepts them into our drops list.
+@Mixin(value = LivingEntity.class, priority = 1500)
 public abstract class LivingEntityMixin extends Entity {
 
 	@Shadow protected int lastHurtByPlayerTime;
@@ -43,11 +45,14 @@ public abstract class LivingEntityMixin extends Entity {
 	// NeoForge LivingDropsEvent: capture everything dropped while dropping death loot, then let listeners edit/cancel it
 	@Inject(method = "dropAllDeathLoot", at = @At("HEAD"))
 	private void zeta$startCapturingDrops(ServerLevel level, DamageSource source, CallbackInfo ci) {
-		captureDrops(new ArrayList<>());
+		Collection<ItemEntity> drops = new ArrayList<>();
+		captureDrops(drops);
+		FabricZEntityEvents.pushDeathDropCapture(level, drops);
 	}
 
 	@Inject(method = "dropAllDeathLoot", at = @At("RETURN"))
 	private void zeta$fireDrops(ServerLevel level, DamageSource source, CallbackInfo ci) {
+		FabricZEntityEvents.popDeathDropCapture();
 		Collection<ItemEntity> drops = captureDrops(null);
 		if (drops == null)
 			return;

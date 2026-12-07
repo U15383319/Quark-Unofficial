@@ -3,6 +3,7 @@ package org.violetmoon.quark.gametest;
 import static org.violetmoon.quark.gametest.QuarkTestUtil.block;
 import static org.violetmoon.quark.gametest.QuarkTestUtil.item;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -440,6 +441,71 @@ public class Quark121Tests implements FabricGameTest {
 		helper.assertFalse(BackpackModule.menuType instanceof ExtendedScreenHandlerType, "BackpackModule.menuType must not be ExtendedScreenHandlerType");
 		helper.assertTrue(Quark.ZETA.dyeables.getColor(new ItemStack(item("backpack"))).rgb() == net.minecraft.world.item.component.DyedItemColor.LEATHER_COLOR,
 			"undyed backpack should default to leather brown");
+		helper.succeed();
+	}
+
+	// SmithingRuneRecipe: re-dyeing an item from color A to color B directly overwrites to B (not blank), blocks B->B, and empty addition produces blank
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void smithingRuneRedyeDirectOverwrite(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		Holder<Enchantment> eff = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.EFFICIENCY);
+		ItemStack pick = new ItemStack(Items.NETHERITE_PICKAXE);
+		pick.enchant(eff, 1);
+
+		ItemStack template = new ItemStack(ColorRunesModule.rune);
+
+		// A: Pink
+		SmithingRecipeInput toPink = new SmithingRecipeInput(template, pick, new ItemStack(Items.PINK_DYE));
+		Optional<RecipeHolder<SmithingRecipe>> pinkHolder = level.getRecipeManager().getRecipeFor(RecipeType.SMITHING, toPink, level);
+		helper.assertTrue(pinkHolder.isPresent() && pinkHolder.get().value() instanceof SmithingRuneRecipe, "expected SmithingRuneRecipe for pink dye");
+		ItemStack pinkPick = pinkHolder.get().value().assemble(toPink, level.registryAccess());
+		helper.assertTrue(ColorRunesModule.getStackColor(pinkPick) == RuneColor.PINK, "expected PINK after first dye");
+
+		// A -> B: Pink -> Black
+		SmithingRecipeInput pinkToBlack = new SmithingRecipeInput(template, pinkPick, new ItemStack(Items.BLACK_DYE));
+		Optional<RecipeHolder<SmithingRecipe>> blackHolder = level.getRecipeManager().getRecipeFor(RecipeType.SMITHING, pinkToBlack, level);
+		helper.assertTrue(blackHolder.isPresent() && blackHolder.get().value() instanceof SmithingRuneRecipe, "expected SmithingRuneRecipe for black dye");
+		ItemStack blackPick = blackHolder.get().value().assemble(pinkToBlack, level.registryAccess());
+		helper.assertTrue(ColorRunesModule.getStackColor(blackPick) == RuneColor.BLACK, "expected direct overwrite to BLACK, not blank");
+
+		// B -> B: Black -> Black is blocked (returns EMPTY)
+		SmithingRecipeInput blackToBlack = new SmithingRecipeInput(template, blackPick, new ItemStack(Items.BLACK_DYE));
+		helper.assertTrue(blackHolder.get().value().assemble(blackToBlack, level.registryAccess()).isEmpty(), "re-dyeing same color should return EMPTY");
+
+		// Empty addition -> BLANK
+		SmithingRecipeInput toBlank = new SmithingRecipeInput(template, blackPick, ItemStack.EMPTY);
+		Optional<RecipeHolder<SmithingRecipe>> blankHolder = level.getRecipeManager().getRecipeFor(RecipeType.SMITHING, toBlank, level);
+		helper.assertTrue(blankHolder.isPresent() && blankHolder.get().value() instanceof SmithingRuneRecipe, "expected SmithingRuneRecipe for blank");
+		ItemStack blankPick = blankHolder.get().value().assemble(toBlank, level.registryAccess());
+		helper.assertTrue(ColorRunesModule.getStackColor(blankPick) == RuneColor.BLANK, "empty addition should produce BLANK");
+		helper.succeed();
+	}
+
+	// ServerLevelMixin + FabricZEntityEvents: death-drop capture intercepts ItemEntity flushed directly to ServerLevel#addFreshEntity
+	// (e.g. by PuzzlesLib or SophisticatedCore RETURN hooks running before Zeta's priority-1500 dropAllDeathLoot RETURN)
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void deathDropCaptureInterceptsFlushedServerLevelDrops(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 2));
+		ItemEntity flushedDrop = new ItemEntity(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, new ItemStack(Items.DIAMOND));
+		List<ItemEntity> captured = new ArrayList<>();
+
+		FabricZEntityEvents.pushDeathDropCapture(level, captured);
+		try {
+			helper.assertTrue(level.addFreshEntity(flushedDrop), "addFreshEntity should return true while capturing");
+			// Duplicate flush should not add twice
+			helper.assertTrue(level.addFreshEntity(flushedDrop), "duplicate addFreshEntity should return true while capturing");
+		} finally {
+			FabricZEntityEvents.popDeathDropCapture();
+		}
+
+		helper.assertTrue(captured.size() == 1 && captured.get(0) == flushedDrop, "expected flushed drop captured exactly once, got " + captured.size());
+		helper.assertTrue(level.getEntity(flushedDrop.getUUID()) == null, "captured drop must not have entered ServerLevel yet");
+
+		// After pop, addFreshEntity spawns normally
+		helper.assertTrue(level.addFreshEntity(flushedDrop), "addFreshEntity after pop should succeed");
+		helper.assertTrue(level.getEntity(flushedDrop.getUUID()) == flushedDrop, "drop should exist in ServerLevel after pop");
+		flushedDrop.discard();
 		helper.succeed();
 	}
 

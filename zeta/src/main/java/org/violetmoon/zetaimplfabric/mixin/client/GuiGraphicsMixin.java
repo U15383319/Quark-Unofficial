@@ -42,12 +42,18 @@ public abstract class GuiGraphicsMixin implements IZetaGuiGraphicsExtensions {
 	protected abstract void renderTooltipInternal(Font font, List<ClientTooltipComponent> components, int mouseX, int mouseY, ClientTooltipPositioner positioner);
 
 	/**
-	 * Forge RenderTooltipEvent.GatherComponents for item tooltips (ForgeHooksClient#gatherTooltipComponents),
-	 * including Forge's line wrapping.
+	 * Forge RenderTooltipEvent.GatherComponents for item and component tooltips (ForgeHooksClient#gatherTooltipComponents),
+	 * including Forge's line wrapping so long tooltips (like config descriptions in SectionScreen) wrap to fit the screen.
 	 */
 	@Inject(method = "renderTooltip(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;II)V", at = @At("HEAD"), cancellable = true)
 	private void zeta$gatherTooltip(Font font, ItemStack stack, int mouseX, int mouseY, CallbackInfo ci) {
 		renderTooltip(font, Screen.getTooltipFromItem(Minecraft.getInstance(), stack), stack.getTooltipImage(), stack, mouseX, mouseY);
+		ci.cancel();
+	}
+
+	@Inject(method = "renderComponentTooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;II)V", at = @At("HEAD"), cancellable = true)
+	private void zeta$wrapComponentTooltip(Font font, List<Component> lines, int mouseX, int mouseY, CallbackInfo ci) {
+		renderTooltip(font, lines, Optional.empty(), ItemStack.EMPTY, mouseX, mouseY);
 		ci.cancel();
 	}
 
@@ -76,7 +82,7 @@ public abstract class GuiGraphicsMixin implements IZetaGuiGraphicsExtensions {
 			wrap = true;
 		}
 
-		int width = textWidth;
+		int width = Math.max(textWidth, 40);
 		boolean doWrap = wrap;
 		List<ClientTooltipComponent> components = elements.stream()
 			.flatMap(e -> e.map(

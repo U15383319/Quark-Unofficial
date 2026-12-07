@@ -4,12 +4,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
+import org.violetmoon.quark.base.Quark;
+import org.violetmoon.quark.base.QuarkClient;
 import org.violetmoon.quark.base.client.config.QButton;
 import org.violetmoon.quark.base.client.config.QuarkConfigHomeScreen;
 import org.violetmoon.quark.base.network.message.RequestEmoteMessage;
 import org.violetmoon.quark.base.network.message.SortInventoryMessage;
 import org.violetmoon.quark.catnip.net.base.PacketDistributor;
 import org.violetmoon.quark.content.tweaks.client.emote.EmoteHandler;
+import org.violetmoon.zeta.client.config.screen.SectionScreen;
+import org.violetmoon.zeta.config.ChangeSet;
+import org.violetmoon.zeta.config.SectionDefinition;
+import org.violetmoon.zeta.module.ZetaCategory;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -205,6 +211,37 @@ public class QuarkClientSmoke implements ClientModInitializer {
 				}
 				case "open-config" -> {
 					mc.setScreen(new QuarkConfigHomeScreen(null));
+					wait = 5;
+				}
+				case "open-config-tooltip" -> {
+					String catName = a.length > 1 ? a[1] : "oddities";
+					ZetaCategory cat = Quark.ZETA.modules.getInhabitedCategories().stream()
+						.filter(c -> c.name.equals(catName)).findFirst().orElseThrow();
+					SectionDefinition sec = Quark.ZETA.configManager.getCategorySection(cat);
+					int argIdx = 2;
+					if(a.length > 2 && !a[2].matches("\\d+")) {
+						String subName = a[2];
+						sec = sec.getSubsections().stream()
+							.filter(sub -> sub.name.equalsIgnoreCase(subName) || sub.name.replace(" ", "_").equalsIgnoreCase(subName))
+							.findFirst().orElseThrow();
+						argIdx = 3;
+					}
+					final SectionDefinition targetSec = sec;
+					int rowIndex = a.length > argIdx ? Integer.parseInt(a[argIdx]) : 0;
+					mc.setScreen(new SectionScreen(QuarkClient.ZETA_CLIENT, null, new ChangeSet(Quark.ZETA.configInternals), targetSec) {
+						@Override
+						public void render(net.minecraft.client.gui.GuiGraphics g, int mx, int my, float pt) {
+							int rowLeft = this.list.getRowLeft();
+							int rowTop = this.list.getY() + 4 - (int) this.list.getScrollAmount() + rowIndex * 30;
+							var val = targetSec.getValues().stream().skip(rowIndex).findFirst().orElse(null);
+							if(val != null) {
+								String label = val.getTranslatedDisplayName(net.minecraft.client.resources.language.I18n::get);
+								mx = rowLeft + 10 + this.font.width(label + " ") + 4;
+								my = rowTop + 6;
+							}
+							super.render(g, mx, my, pt);
+						}
+					});
 					wait = 5;
 				}
 				case "open-chat" -> {
