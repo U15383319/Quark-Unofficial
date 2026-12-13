@@ -12,6 +12,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -128,6 +130,22 @@ public class QuarkAutomationTests implements FabricGameTest {
 		helper.succeedWhen(() -> {
 			helper.assertBlockNotPresent(Blocks.IRON_BLOCK, iron);
 			helper.assertBlockPresent(Blocks.IRON_BLOCK, iron.east());
+		});
+	}
+
+	// Feeding Trough: POI state registration + TemptGoalMixin attract nearby cows to eat wheat from the trough
+	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200)
+	public void feedingTroughAttractsAndFeedsCow(GameTestHelper helper) {
+		BlockPos trough = new BlockPos(1, 1, 3);
+		helper.setBlock(trough, block("feeding_trough"));
+		helper.assertTrue(PoiTypes.forState(helper.getBlockState(trough)).isPresent(),
+			"feeding trough blockstate missing from PoiTypes.TYPE_BY_STATE");
+		((Container) helper.getBlockEntity(trough)).setItem(0, new ItemStack(Items.WHEAT, 8));
+		helper.spawn(EntityType.COW, new BlockPos(5, 1, 3));
+
+		helper.succeedWhen(() -> {
+			int remaining = count((Container) helper.getBlockEntity(trough), Items.WHEAT);
+			helper.assertTrue(remaining < 8, "cow did not eat wheat from feeding trough (remaining=" + remaining + ")");
 		});
 	}
 }

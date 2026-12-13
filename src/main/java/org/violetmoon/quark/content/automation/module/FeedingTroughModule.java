@@ -295,7 +295,8 @@ public class FeedingTroughModule extends ZetaModule {
     }
 
     private static FakePlayer getOrCreateFakePlayer(ServerLevel serverLevel){
-        Optional<FakePlayer> any = FREE_FAKE_PLAYERS.stream().findAny();
+        FREE_FAKE_PLAYERS.removeIf(p -> p.getServer() != serverLevel.getServer());
+        Optional<FakePlayer> any = FREE_FAKE_PLAYERS.stream().filter(p -> p.level() == serverLevel).findAny();
         if(any.isEmpty()){
             GameProfile dummyProfile = new GameProfile(UUID.randomUUID(), "[FeedingTrough-"+ ++fakePlayersCount+"]");
             var p = FakePlayer.get(serverLevel, dummyProfile);
