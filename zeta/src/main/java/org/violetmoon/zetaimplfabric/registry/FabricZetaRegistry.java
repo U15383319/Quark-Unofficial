@@ -10,11 +10,13 @@ import java.util.function.Supplier;
 import org.violetmoon.zeta.registry.ZetaRegistry;
 import org.violetmoon.zetaimplfabric.FabricZeta;
 
+import net.fabricmc.fabric.api.object.builder.v1.world.poi.PointOfInterestHelper;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.ai.village.poi.PoiType;
 
 /**
  * Forge registers deferred entries in RegisterEvent, one registry at a time. Fabric registries are open during mod
@@ -55,7 +57,13 @@ public class FabricZetaRegistry extends ZetaRegistry {
 				Object entry = supplier.get();
 				ResourceLocation name = internalNames.get(entry);
 				z.log.debug("Registering to {} - {}", registryRes, name);
-				Registry.register(registry, name, entry);
+				if(entry instanceof PoiType poiType && registryRes.equals(Registries.POINT_OF_INTEREST_TYPE.location())) {
+					// Vanilla Registry.register does not populate PoiTypes.TYPE_BY_STATE; Fabric's helper calls PoiTypes.register
+					entry = PointOfInterestHelper.register(name, poiType.maxTickets(), poiType.validRange(), poiType.matchingStates());
+					internalNames.put(entry, name);
+				} else {
+					Registry.register(registry, name, entry);
+				}
 				trackRegisteredObject(keyGeneric, (net.minecraft.core.Holder) registry.wrapAsHolder(entry));
 			}
 
