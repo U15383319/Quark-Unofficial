@@ -2,10 +2,13 @@ package org.violetmoon.quark.content.management.module;
 
 import java.util.List;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.language.I18n;
 
 import net.minecraft.network.chat.Component;
+import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.base.QuarkClient;
 import org.violetmoon.quark.base.client.handler.InventoryButtonHandler;
 import org.violetmoon.quark.base.client.handler.InventoryButtonHandler.ButtonTargetType;
@@ -56,7 +59,12 @@ public class EasyTransferingModule extends ZetaModule {
 		}
 
 		public static boolean hasShiftDown(boolean ret) {
-			return ret || (enableShiftLock && shiftLocked);
+			if(ret || !enableShiftLock || !shiftLocked || !Quark.ZETA.modules.isEnabled(EasyTransferingModule.class))
+				return ret;
+
+			Screen screen = Minecraft.getInstance().screen;
+			return screen instanceof AbstractContainerScreen<?>
+					&& InventoryButtonHandler.hasActiveButtons(screen, ButtonTargetType.CONTAINER_PLAYER_INVENTORY);
 		}
 	}
 }
