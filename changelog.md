@@ -1,3 +1,11 @@
+Quark Woven 4.1.490.2+1.21.1, Zeta Woven 1.1.41.2+1.21.1
+
+* Requirements: **Quark Woven** now requires **Zeta Woven** `>=1.1.41.2 <1.1.42`.
+* **Feeding Trough:**
+  * Zeta Woven: fixed `PoiType` registration to use Fabric API's `PointOfInterestHelper` so registered block states are indexed in `PoiTypes.TYPE_BY_STATE` and animals can discover Feeding Troughs via `PoiManager` and walk over to eat from them. *(Note: Feeding Troughs already placed in existing worlds before this update need to be broken and re-placed once so their POI is recorded.)*
+  * Quark Woven: fixed cached Feeding Trough `FakePlayer` reuse so stale players from closed servers or other dimensions are dropped and matched to the trough's current `ServerLevel`.
+* **Shift Lock (Easy Transferring, upstream Quark #5161):** restricted Shift Lock to container screens where container transfer buttons are active, so enabling Shift Lock in a chest no longer keeps Shift stuck in the player's own inventory, crafting tables, or other non-container screens (while still remembering the toggle across chests).
+
 Quark Woven 4.1.490.1+1.21.1, Zeta Woven 1.1.41.1+1.21.1
 
 First Minecraft 1.21.1 release: an unofficial Fabric port of Quark 4.1-490 (upstream commit c9f818fc) and Zeta 1.1-41 (upstream commit 569c38ef), matching the content of the 1.21.1 NeoForge version.
