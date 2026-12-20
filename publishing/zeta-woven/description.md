@@ -3,9 +3,9 @@
 The library Quark Woven is built on. It adds nothing by itself; install it for Quark Woven.
 
 - **1.21.1:** based on Zeta 1.1-41 (`1.1.41.N+1.21.1`).
-- **1.20.1:** based on Zeta 1.0-29.135 plus the fix from Zeta 1.0-30 (`1.0.30.N+1.20.1`).
+- **1.20.1:** based on Zeta 1.0-30 (`1.0.30.N+1.20.1`), including the piston structure resolver crash fix for adjacent slime blocks and the recipe crawler fix.
 
-Both versions include native EMI support alongside JEI, default-off config categories, wrapped/unclipped config screen tooltips, and death-drop capture compatible with mods like PuzzlesLib and SophisticatedCore.
+Both versions include native EMI support alongside JEI, default-off config categories, wrapped/unclipped config screen tooltips, Fabric POI block-state registration, and death-drop capture compatible with mods like PuzzlesLib and SophisticatedCore.
 
 ## Requirements
 
