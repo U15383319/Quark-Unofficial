@@ -148,4 +148,29 @@ public class QuarkAutomationTests implements FabricGameTest {
 			helper.assertTrue(remaining < 8, "cow did not eat wheat from feeding trough (remaining=" + remaining + ")");
 		});
 	}
+
+	// ZetaPistonStructureResolver (upstream Zeta fd9f312): sticky piston pushing and pulling adjacent slime blocks
+	// used to throw ConcurrentModificationException when iterating myToPush with a for-each loop
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void stickyPistonPullsAdjacentSlimeBlocks(GameTestHelper helper) {
+		BlockPos power = new BlockPos(0, 2, 2);
+		BlockPos piston = new BlockPos(1, 2, 2);
+		BlockPos slimeA = new BlockPos(2, 2, 2);
+		BlockPos slimeB = new BlockPos(2, 2, 3);
+		helper.setBlock(piston, Blocks.STICKY_PISTON.defaultBlockState().setValue(DirectionalBlock.FACING, Direction.EAST));
+		helper.setBlock(slimeA, Blocks.SLIME_BLOCK);
+		helper.setBlock(slimeB, Blocks.SLIME_BLOCK);
+		helper.setBlock(power, Blocks.REDSTONE_BLOCK);
+
+		helper.runAfterDelay(10, () -> {
+			helper.assertBlockPresent(Blocks.SLIME_BLOCK, slimeA.east());
+			helper.assertBlockPresent(Blocks.SLIME_BLOCK, slimeB.east());
+			helper.setBlock(power, Blocks.AIR);
+		});
+		helper.runAfterDelay(20, () -> {
+			helper.assertBlockPresent(Blocks.SLIME_BLOCK, slimeA);
+			helper.assertBlockPresent(Blocks.SLIME_BLOCK, slimeB);
+			helper.succeed();
+		});
+	}
 }
