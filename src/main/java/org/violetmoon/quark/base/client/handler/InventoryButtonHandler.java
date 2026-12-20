@@ -35,6 +35,7 @@ public final class InventoryButtonHandler {
 
 	private static final Multimap<ButtonTargetType, ButtonProviderHolder> providers = Multimaps.newSetMultimap(new HashMap<>(), TreeSet::new);
 	private static final Multimap<ButtonTargetType, Button> currentButtons = Multimaps.newSetMultimap(new HashMap<>(), LinkedHashSet::new);
+	private static Screen activeScreen;
 
 	@PlayEvent
 	public static void initGui(ZScreen.Init.Post event) {
@@ -47,6 +48,7 @@ public final class InventoryButtonHandler {
 			if(mc.player != null)
 				mc.player.sendSystemMessage(Component.literal(print));
 		}
+		activeScreen = screen;
 		currentButtons.clear();
 
 		boolean apiAllowed = screen instanceof IQuarkButtonAllowed;
@@ -147,6 +149,10 @@ public final class InventoryButtonHandler {
 
 	public static Collection<Button> getActiveButtons(ButtonTargetType type) {
 		return currentButtons.get(type);
+	}
+
+	public static boolean hasActiveButtons(Screen screen, ButtonTargetType type) {
+		return screen != null && screen == activeScreen && !currentButtons.get(type).isEmpty();
 	}
 
 	public static void addButtonProvider(ZetaModule module, ButtonTargetType type, int priority, KeyMapping binding, Consumer<AbstractContainerScreen<?>> onKeybind, ButtonProvider provider, BooleanSupplier enableCond) {
