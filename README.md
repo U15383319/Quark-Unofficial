@@ -49,7 +49,7 @@ This project is an adaptation of the works above. The main changes:
 - Forge conditions and `forge:` tags in the data packs are converted to their Fabric equivalents (`fabric:load_conditions`, `c:` tags).
 - The integrations with other mods are ported: JEI, TerraBlender, Lootr (whose Fabric version is a separate code base with a slightly different API), and Trinkets in place of Curios; EMI support is added (mirroring the JEI one). Upstream's Flan integration is not ported, as nothing in Quark uses it.
 
-The unmodified upstream source is the first commit of this repository; diff against it with git to see every change. Release notes are in [changelog.txt](changelog.txt), and notes on the port (in Chinese) are in [PORTING.md](PORTING.md).
+The unmodified upstream source is the first commit of this repository; diff against it with git to see every change. Release notes are in [changelog.md](changelog.md), and notes on the port (in Chinese) are in [PORTING.md](PORTING.md).
 
 ## Building
 
