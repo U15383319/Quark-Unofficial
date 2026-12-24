@@ -11,6 +11,9 @@
   - **Zeta Woven:** updated `IZetaBlockExtensions#getEnchantPowerBonusZeta` to check `#minecraft:enchantment_power_provider` instead of only `minecraft:bookshelf`.
   - **Quark Woven:** reset `enchantability` and `zeroEnchantabilityButInTag` in `MatrixEnchantingTableBlockEntity#updateEnchantPower` whenever the target item changes or is removed; switched enchantment eligibility in `EnchantmentMatrix` to Fabric's `canBeEnchantedWith(..., EnchantingContext.PRIMARY)` to match upstream `supportsEnchantment`; fixed a client-side piece list refresh race in `MatrixEnchantingScreen`.
   - **Jade integration:** added a Matrix Enchanting power provider so Jade displays the Matrix Enchanter's actual bookshelf power (including short-block/water gaps and candle influencers) instead of vanilla enchanting table rules.
+- **Forgotten:**
+  - **Zeta Woven:** fixed `CheckSpawn#getResult()` in `FabricZEntityEvents` so uncancelled spawns return `true` (matching NeoForge `FinalizeSpawnEvent`), restoring natural Skeleton-to-Forgotten replacement below Y=0.
+- **Corundum:** made `CorundumStyle.CRYSTAL_DATA` thread-safe for concurrent worldgen workers.
 
 ## Quark Woven 4.1.490.2+1.21.1 / Zeta Woven 1.1.41.2+1.21.1
 

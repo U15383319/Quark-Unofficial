@@ -17,10 +17,12 @@ import org.violetmoon.quark.base.components.QuarkDataComponents;
 import org.violetmoon.quark.content.automation.module.FeedingTroughModule;
 import org.violetmoon.quark.content.experimental.module.GameNerfsModule;
 import org.violetmoon.quark.content.mobs.entity.Crab;
+import org.violetmoon.quark.content.mobs.entity.Forgotten;
 import org.violetmoon.quark.content.mobs.entity.Foxhound;
 import org.violetmoon.quark.content.mobs.entity.Stoneling;
 import org.violetmoon.quark.content.mobs.entity.Toretoise;
 import org.violetmoon.quark.content.mobs.module.CrabsModule;
+import org.violetmoon.quark.content.mobs.module.ForgottenModule;
 import org.violetmoon.quark.content.mobs.module.FoxhoundModule;
 import org.violetmoon.quark.content.mobs.module.ShibaModule;
 import org.violetmoon.quark.content.mobs.module.StonelingsModule;
@@ -32,6 +34,7 @@ import org.violetmoon.quark.content.tools.module.AncientTomesModule;
 import org.violetmoon.quark.content.tools.module.ColorRunesModule;
 import org.violetmoon.quark.content.tools.recipe.SmithingRuneRecipe;
 import org.violetmoon.zeta.block.SimpleFluidloggedBlock;
+import org.violetmoon.zeta.event.bus.ZResult;
 import org.violetmoon.zeta.util.ZetaTags;
 import org.violetmoon.zetaimplfabric.event.play.FabricZEntityEvents;
 
@@ -58,12 +61,14 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -674,6 +679,56 @@ public class Quark121Tests implements FabricGameTest {
 		helper.assertTrue(level.addFreshEntity(flushedDrop), "addFreshEntity after pop should succeed");
 		helper.assertTrue(level.getEntity(flushedDrop.getUUID()) == flushedDrop, "drop should exist in ServerLevel after pop");
 		flushedDrop.discard();
+		helper.succeed();
+	}
+
+	// FabricZEntityEvents.CheckSpawn + ForgottenModule: CheckSpawn#getResult() defaults to true so natural skeletons below maxHeightForSpawn can be replaced by a Forgotten
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void forgottenReplacesNaturalSkeletonBelowMaxHeight(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ForgottenModule module = Quark.ZETA.modules.get(ForgottenModule.class);
+		double prevRate = module.forgottenSpawnRate;
+		int prevMaxY = module.maxHeightForSpawn;
+
+		BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+		helper.assertTrue(pos.getY() < 0, "gametest position should be below Y=0, got " + pos.getY());
+		var searchBox = new net.minecraft.world.phys.AABB(pos).inflate(2.0);
+
+		try {
+			module.forgottenSpawnRate = 1.0;
+			module.maxHeightForSpawn = 0;
+
+			// Natural skeleton below maxHeightForSpawn -> replaced by Forgotten and original spawn denied
+			Skeleton naturalSkeleton = EntityType.SKELETON.create(level);
+			naturalSkeleton.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+			ZResult naturalRes = FabricZEntityEvents.fireCheckSpawn(naturalSkeleton, level, naturalSkeleton.getX(), naturalSkeleton.getY(), naturalSkeleton.getZ(), null, MobSpawnType.NATURAL);
+			helper.assertTrue(naturalRes == ZResult.DENY, "expected CheckSpawn to return DENY when Forgotten replaces Skeleton, got " + naturalRes);
+
+			List<Forgotten> spawned = level.getEntitiesOfClass(Forgotten.class, searchBox);
+			helper.assertTrue(spawned.size() == 1, "expected 1 Forgotten spawned, got " + spawned.size());
+			Forgotten forgotten = spawned.getFirst();
+			helper.assertTrue(forgotten.getItemBySlot(EquipmentSlot.HEAD).is(ForgottenModule.forgotten_hat), "spawned Forgotten missing forgotten_hat");
+			helper.assertTrue(forgotten.getMainHandItem().is(Items.BOW), "spawned Forgotten missing bow in main hand");
+			forgotten.discard();
+
+			// Spawner skeleton -> never replaced
+			Skeleton spawnerSkeleton = EntityType.SKELETON.create(level);
+			spawnerSkeleton.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+			ZResult spawnerRes = FabricZEntityEvents.fireCheckSpawn(spawnerSkeleton, level, spawnerSkeleton.getX(), spawnerSkeleton.getY(), spawnerSkeleton.getZ(), null, MobSpawnType.SPAWNER);
+			helper.assertTrue(spawnerRes != ZResult.DENY, "spawner skeleton should not be replaced by Forgotten");
+			helper.assertTrue(level.getEntitiesOfClass(Forgotten.class, searchBox).isEmpty(), "spawner skeleton should not spawn Forgotten");
+
+			// Skeleton above maxHeightForSpawn -> not replaced
+			module.maxHeightForSpawn = pos.getY() - 5;
+			Skeleton highSkeleton = EntityType.SKELETON.create(level);
+			highSkeleton.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+			ZResult highRes = FabricZEntityEvents.fireCheckSpawn(highSkeleton, level, highSkeleton.getX(), highSkeleton.getY(), highSkeleton.getZ(), null, MobSpawnType.NATURAL);
+			helper.assertTrue(highRes != ZResult.DENY, "skeleton above maxHeightForSpawn should not be replaced");
+			helper.assertTrue(level.getEntitiesOfClass(Forgotten.class, searchBox).isEmpty(), "skeleton above maxHeightForSpawn should not spawn Forgotten");
+		} finally {
+			module.forgottenSpawnRate = prevRate;
+			module.maxHeightForSpawn = prevMaxY;
+		}
 		helper.succeed();
 	}
 

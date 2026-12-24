@@ -518,6 +518,12 @@ public final class FabricZEntityEvents {
 		}
 
 		@Override
+		public boolean getResult() {
+			// Matches NeoForge FinalizeSpawnEvent: !isSpawnCancelled() (true unless explicitly denied).
+			return getZResult() != ZResult.DENY;
+		}
+
+		@Override
 		public ServerLevelAccessor getLevel() {
 			return level;
 		}
