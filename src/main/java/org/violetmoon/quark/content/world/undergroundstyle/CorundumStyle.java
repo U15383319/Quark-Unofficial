@@ -9,8 +9,9 @@ import org.violetmoon.quark.content.world.undergroundstyle.base.BasicUnderground
 import org.violetmoon.quark.content.world.undergroundstyle.base.UndergroundStyleGenerator.Context;
 import org.violetmoon.zeta.util.MiscUtil;
 
-import it.unimi.dsi.fastutil.ints.Int2ByteArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ByteMap;
+import it.unimi.dsi.fastutil.ints.Int2ByteMaps;
+import it.unimi.dsi.fastutil.ints.Int2ByteOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.WorldGenRegion;
@@ -24,7 +25,7 @@ public class CorundumStyle extends BasicUndergroundStyle {
 		super(Blocks.AIR.defaultBlockState(), Blocks.STONE.defaultBlockState(), Blocks.STONE.defaultBlockState());
 	}
 
-	private static final Int2ByteMap CRYSTAL_DATA = new Int2ByteArrayMap();
+	private static final Int2ByteMap CRYSTAL_DATA = Int2ByteMaps.synchronize(new Int2ByteOpenHashMap());
 
 	@Override
 	public void fillCeiling(Context context, BlockPos pos, BlockState state) {

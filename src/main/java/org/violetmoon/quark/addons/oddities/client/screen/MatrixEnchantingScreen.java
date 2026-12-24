@@ -76,10 +76,10 @@ public class MatrixEnchantingScreen extends AbstractContainerScreen<MatrixEnchan
 
 		if(enchanter.matrix == null) {
 			selectedPiece = -1;
+			listPieces = null;
 			pieceList.refresh();
-		}
-
-		if(enchanter.clientMatrixDirty) {
+		} else if(enchanter.clientMatrixDirty) {
+			listPieces = enchanter.matrix.benchedPieces;
 			pieceList.refresh();
 			enchanter.clientMatrixDirty = false;
 		}
@@ -161,7 +161,7 @@ public class MatrixEnchantingScreen extends AbstractContainerScreen<MatrixEnchan
 		guiGraphics.drawString(font, playerInv.getDisplayName().getString(), 8, imageHeight - 96 + 2, color, false);
 
 		if(enchanter.matrix != null) {
-			boolean needsRefresh = listPieces == null;
+			boolean needsRefresh = listPieces != enchanter.matrix.benchedPieces;
 			listPieces = enchanter.matrix.benchedPieces;
 			if(needsRefresh)
 				pieceList.refresh();
