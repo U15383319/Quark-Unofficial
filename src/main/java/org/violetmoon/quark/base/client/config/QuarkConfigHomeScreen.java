@@ -31,17 +31,19 @@ public class QuarkConfigHomeScreen extends ZetaConfigHomeScreen {
 	}
 
 	@Override
+	protected String getHeaderName() {
+		return "Quark Woven";
+	}
+
+	@Override
 	protected void init() {
 		super.init();
 
-		List<Integer> socialButtonPlacements = centeredRow(width / 2, 20, 5, 6);
+		List<Integer> socialButtonPlacements = centeredRow(width / 2, 20, 5, 3);
 		Iterator<Integer> iter = socialButtonPlacements.iterator();
 		addRenderableWidget(new SocialButton(iter.next(), height - 55, Component.translatable("quark.gui.config.social.website"), 0x48ddbc, 0, "https://quarkmod.net"));
-		addRenderableWidget(new SocialButton(iter.next(), height - 55, Component.translatable("quark.gui.config.social.discord"), 0x7289da, 1, "https://discord.gg/vm"));
 		addRenderableWidget(new SocialButton(iter.next(), height - 55, Component.translatable("quark.gui.config.social.patreon"), 0xf96854, 2, "https://patreon.com/vazkii"));
-		addRenderableWidget(new SocialButton(iter.next(), height - 55, Component.translatable("quark.gui.config.social.forum"), 0xb650d8, 3, "https://forum.violetmoon.org"));
-		addRenderableWidget(new SocialButton(iter.next(), height - 55, Component.translatable("quark.gui.config.social.bluesky"), 0x1da1f2, 4, "https://bsky.app/profile/violetmoon.org"));
-		addRenderableWidget(new SocialButton(iter.next(), height - 55, Component.translatable("quark.gui.config.social.github"), 0x8b949e, 5, "https://github.com/VazkiiMods/Quark"));
+		addRenderableWidget(new SocialButton(iter.next(), height - 55, Component.translatable("quark.gui.config.social.github"), 0x8b949e, 5, "https://github.com/U15383319/quark-woven"));
 	}
 
 	@Override
@@ -75,7 +77,8 @@ public class QuarkConfigHomeScreen extends ZetaConfigHomeScreen {
 		//this.partialTicks = partialTicks;
 		super.render(guiGraphics, mouseX, mouseY, partialTicks);
 
-		guiGraphics.drawCenteredString(font, I18n.get("quark.gui.config.subheader1", ChatFormatting.LIGHT_PURPLE, ContributorRewardHandler.featuredPatron, ChatFormatting.RESET), width / 2, 28, 0x9EFFFE);
-		guiGraphics.drawCenteredString(font, I18n.get("quark.gui.config.subheader2"), width / 2, 38, 0x9EFFFE);
+		guiGraphics.drawCenteredString(font, I18n.get("quark.gui.config.unofficial_notice"), width / 2, 28, 0xBBBBBB);
+		guiGraphics.drawCenteredString(font, I18n.get("quark.gui.config.subheader1", ChatFormatting.LIGHT_PURPLE, ContributorRewardHandler.featuredPatron, ChatFormatting.RESET), width / 2, 42, 0x9EFFFE);
+		guiGraphics.drawCenteredString(font, I18n.get("quark.gui.config.subheader2"), width / 2, 52, 0x9EFFFE);
 	}
 }

@@ -123,12 +123,16 @@ public class ZetaConfigHomeScreen extends ZetaScreen {
 		onClose();
 	}
 
+	protected String getHeaderName() {
+		return WordUtils.capitalizeFully(z.modid);
+	}
+
 	@Override
 	public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
 		renderBackground(guiGraphics, mouseX, mouseY, partialTicks);
 
 		super.render(guiGraphics, mouseX, mouseY, partialTicks);
-		guiGraphics.drawCenteredString(font, ChatFormatting.BOLD + I18n.get("zeta.gui.config.header", WordUtils.capitalizeFully(z.modid)), width / 2, 15, 0x48ddbc);
+		guiGraphics.drawCenteredString(font, ChatFormatting.BOLD + I18n.get("zeta.gui.config.header", getHeaderName()), width / 2, 15, 0x48ddbc);
 	}
 
 	@Override

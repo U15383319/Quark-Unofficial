@@ -14,6 +14,7 @@
 - **Forgotten:**
   - **Zeta Woven:** fixed `CheckSpawn#getResult()` in `FabricZEntityEvents` so uncancelled spawns return `true` (matching NeoForge `FinalizeSpawnEvent`), restoring natural Skeleton-to-Forgotten replacement below Y=0.
 - **Corundum:** made `CorundumStyle.CRYSTAL_DATA` thread-safe for concurrent worldgen workers.
+- **Config Screen & Metadata:** labeled the config home screen as `Quark Woven` with an unofficial Fabric port notice, pointed the GitHub button and mod metadata to `U15383319/quark-woven` (removing official Violet Moon support links), and completed missing `zh_cn` Zeta config UI translations.
 
 ## Quark Woven 4.1.490.2+1.21.1 / Zeta Woven 1.1.41.2+1.21.1
 

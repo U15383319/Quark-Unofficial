@@ -1,6 +1,6 @@
 # Quark Woven (Fabric 1.21.1)
 
-An **unofficial** Fabric port of [Quark](https://quarkmod.net) for Minecraft 1.21.1 (the 1.20.1 port is maintained on the [`1.20.1-fabric`](https://github.com/U15383319/Quark-Unofficial/tree/1.20.1-fabric) branch). The content matches Quark 1.21.1 on NeoForge.
+An **unofficial** Fabric port of [Quark](https://quarkmod.net) for Minecraft 1.21.1 (the 1.20.1 port is maintained on the [`1.20.1-fabric`](https://github.com/U15383319/quark-woven/tree/1.20.1-fabric) branch). The content matches Quark 1.21.1 on NeoForge.
 
 The mod ids are still `quark` and `zeta`, so worlds, data packs and resource packs made for the NeoForge/Forge version work with it.
 

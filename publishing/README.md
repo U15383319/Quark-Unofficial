@@ -19,7 +19,7 @@ Modrinth / CurseForge 项目页资料按模组分目录存放：
 ## 项目与分类
 
 - **许可证**：`CC-BY-NC-SA-3.0`（非商业用途：CurseForge 不加入奖励计划，Modrinth 不提现或联系官方关闭收益）
-- **仓库**：<https://github.com/U15383319/Quark-Unofficial>（Issues 同仓库）
+- **仓库**：<https://github.com/U15383319/quark-woven>（Issues 同仓库）
 - **环境（Modrinth）**：Client & Server Required
 
 | 平台 | Zeta Woven | Quark Woven |
