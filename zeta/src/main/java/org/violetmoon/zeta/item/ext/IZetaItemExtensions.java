@@ -55,7 +55,7 @@ public interface IZetaItemExtensions {
 	}
 
 	default int getEnchantmentValueZeta(ItemStack stack) {
-		return 0;
+		return stack.getItem().getEnchantmentValue();
 	}
 
 	default boolean canShearZeta(ItemStack stack) { //canPerformAction

@@ -55,7 +55,7 @@ public interface IZetaBlockExtensions {
 	}
 
 	default float getEnchantPowerBonusZeta(BlockState state, LevelReader level, BlockPos pos) {
-		return state.is(Blocks.BOOKSHELF) ? 1 : 0;
+		return state.is(BlockTags.ENCHANTMENT_POWER_PROVIDER) ? 1 : 0;
 	}
 
 	default SoundType getSoundTypeZeta(BlockState state, LevelReader level, BlockPos pos, @Nullable Entity entity) {

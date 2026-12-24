@@ -1,5 +1,6 @@
 package org.violetmoon.quark.addons.oddities.inventory;
 
+import net.fabricmc.fabric.api.item.v1.EnchantingContext;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -174,7 +175,7 @@ public class EnchantmentMatrix {
 
 			if(isValid
 					&& !MatrixEnchantingModule.disallowedEnchantments.contains(id)
-					&& (enchantment.value().canEnchant(target) || (book))) {
+					&& (target.canBeEnchantedWith(enchantment, EnchantingContext.PRIMARY) || (book))) {
 				int enchantLevel = 1;
 				if(book) {
 					for(int i = enchantment.value().getMaxLevel(); i > enchantment.value().getMinLevel() - 1; --i) {

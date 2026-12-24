@@ -299,6 +299,7 @@
 
     "quark.jade.eating_cooldown": "Eating Cooldown: %ds",
     "config.jade.plugin_quark.oretoise_eating_cooldown":  "Oretoise Eating Cooldown",
+    "config.jade.plugin_quark.matrix_enchanting_power": "Matrix Enchanting Power",
 
 	"quark.keybind.change_hotbar": "Hotbar Swapper",
 	"quark.keybind.lock_rotation": "Rotation Lock",

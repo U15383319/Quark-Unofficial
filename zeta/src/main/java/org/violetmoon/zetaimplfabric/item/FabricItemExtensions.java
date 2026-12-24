@@ -29,6 +29,11 @@ public class FabricItemExtensions implements IZetaItemExtensions {
 	}
 
 	@Override
+	public int getEnchantmentValueZeta(ItemStack stack) {
+		return stack.getItem().getEnchantmentValue();
+	}
+
+	@Override
 	public boolean canShearZeta(ItemStack stack) {
 		return ItemAbilities.canPerformAction(stack, ItemAbilities.SHEARS_CARVE);
 	}

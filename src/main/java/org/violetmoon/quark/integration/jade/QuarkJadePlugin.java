@@ -1,5 +1,6 @@
 package org.violetmoon.quark.integration.jade;
 
+import org.violetmoon.quark.addons.oddities.block.MatrixEnchantingTableBlock;
 import org.violetmoon.quark.content.mobs.entity.Toretoise;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
@@ -16,5 +17,6 @@ public class QuarkJadePlugin implements IWailaPlugin {
     @Override
     public void registerClient(IWailaClientRegistration registration) {
         registration.registerEntityComponent(ToretoiseComponentProvider.INSTANCE, Toretoise.class);
+        registration.registerBlockComponent(MatrixEnchantingComponentProvider.INSTANCE, MatrixEnchantingTableBlock.class);
     }
 }

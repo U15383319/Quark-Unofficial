@@ -8,8 +8,10 @@ import java.util.List;
 import java.util.Optional;
 
 import org.violetmoon.quark.addons.oddities.block.be.MatrixEnchantingTableBlockEntity;
+import org.violetmoon.quark.addons.oddities.inventory.EnchantmentMatrix;
 import org.violetmoon.quark.addons.oddities.inventory.MatrixEnchantingMenu;
 import org.violetmoon.quark.addons.oddities.module.BackpackModule;
+import org.violetmoon.quark.addons.oddities.module.MatrixEnchantingModule;
 import org.violetmoon.quark.base.Quark;
 import org.violetmoon.quark.base.components.QuarkDataComponents;
 import org.violetmoon.quark.content.automation.module.FeedingTroughModule;
@@ -36,9 +38,11 @@ import org.violetmoon.zetaimplfabric.event.play.FabricZEntityEvents;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.entity.event.v1.EntityElytraEvents;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.fabricmc.fabric.api.item.v1.EnchantingContext;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -80,6 +84,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
@@ -431,6 +436,169 @@ public class Quark121Tests implements FabricGameTest {
 		FakePlayer player = FakePlayer.get(helper.getLevel());
 		MatrixEnchantingMenu menu = new MatrixEnchantingMenu(1, player.getInventory(), be);
 		helper.assertTrue(menu.getSlot(1).mayPlace(lapis), "MatrixEnchantingMenu lapis slot rejected minecraft:lapis_lazuli");
+		helper.succeed();
+	}
+
+	// MatrixEnchanting: enchantability via FabricItemExtensions, short-block gap, piece add/rotate/place/merge, books, and candle influence
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void matrixEnchantingFullWorkflow(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		HolderLookup.RegistryLookup<Enchantment> enchants = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+		Holder<Enchantment> efficiency = enchants.getOrThrow(Enchantments.EFFICIENCY);
+		Holder<Enchantment> sharpness = enchants.getOrThrow(Enchantments.SHARPNESS);
+		Holder<Enchantment> piercing = enchants.getOrThrow(Enchantments.PIERCING);
+
+		// Enchantability lookup via Zeta extensions must delegate to Item#getEnchantmentValue
+		ItemStack pick = new ItemStack(Items.DIAMOND_PICKAXE);
+		ItemStack book = new ItemStack(Items.BOOK);
+		ItemStack shears = new ItemStack(Items.SHEARS);
+		helper.assertTrue(Quark.ZETA.itemExtensions.get(pick).getEnchantmentValueZeta(pick) == 10, "diamond_pickaxe enchantability should be 10");
+		helper.assertTrue(Quark.ZETA.itemExtensions.get(book).getEnchantmentValueZeta(book) == 1, "book enchantability should be 1");
+		helper.assertTrue(Quark.ZETA.itemExtensions.get(shears).getEnchantmentValueZeta(shears) == 0, "shears enchantability should be 0");
+
+		// Primary enchantment eligibility matches vanilla/Fabric canBeEnchantedWith (no anvil-only Sharpness on Axe; Pickarang allows Piercing)
+		helper.assertFalse(new ItemStack(Items.DIAMOND_AXE).canBeEnchantedWith(sharpness, EnchantingContext.PRIMARY), "diamond axe should not accept Sharpness as a primary enchant");
+		helper.assertTrue(new ItemStack(item("pickarang")).canBeEnchantedWith(piercing, EnchantingContext.PRIMARY), "pickarang should accept Piercing as a primary enchant");
+
+		// Place Matrix Enchanter with 16 bookshelves around it (10 south + 6 east)
+		BlockPos rel = new BlockPos(3, 2, 3);
+		BlockPos abs = helper.absolutePos(rel);
+		helper.setBlock(rel, block("matrix_enchanter"));
+		for(int x = -2; x <= 2; x++) {
+			for(int y = 0; y <= 1; y++) {
+				helper.setBlock(rel.offset(x, y, 2), Blocks.BOOKSHELF);
+			}
+		}
+		for(int z = -1; z <= 1; z++) {
+			for(int y = 0; y <= 1; y++) {
+				helper.setBlock(rel.offset(2, y, z), Blocks.BOOKSHELF);
+			}
+		}
+
+		// Carpet gap (short block <= 3px) keeps full power (15 cap); stone at the same gap drops it to 14
+		helper.setBlock(rel.offset(0, 0, 1), Blocks.WHITE_CARPET);
+		helper.assertTrue(MatrixEnchantingTableBlockEntity.calculateBookshelfPower(level, abs) == 15,
+			"expected bookshelf power 15 with carpet gap, got " + MatrixEnchantingTableBlockEntity.calculateBookshelfPower(level, abs));
+		helper.setBlock(rel.offset(0, 0, 1), Blocks.STONE);
+		helper.assertTrue(MatrixEnchantingTableBlockEntity.calculateBookshelfPower(level, abs) == 14,
+			"expected bookshelf power 14 with stone gap, got " + MatrixEnchantingTableBlockEntity.calculateBookshelfPower(level, abs));
+		helper.setBlock(rel.offset(0, 0, 1), Blocks.WHITE_CARPET);
+
+		MatrixEnchantingTableBlockEntity be = (MatrixEnchantingTableBlockEntity) helper.getBlockEntity(rel);
+
+		// Putting shears (0 enchantability in #c:enchantables) sets zeroEnchantabilityButInTag and blocks generation
+		be.setItem(0, shears);
+		be.tick();
+		helper.assertTrue(be.zeroEnchantabilityButInTag, "shears should set zeroEnchantabilityButInTag");
+		helper.assertFalse(be.matrix.canGeneratePiece(be), "shears should not allow piece generation when allowZeroEnchantability is false");
+
+		// Swapping to diamond pickaxe must reset zeroEnchantabilityButInTag and allow generation
+		be.setItem(0, pick);
+		be.setItem(1, new ItemStack(Items.LAPIS_LAZULI, 4));
+		be.tick();
+		helper.assertFalse(be.zeroEnchantabilityButInTag, "zeroEnchantabilityButInTag did not reset when switching to diamond pickaxe");
+		helper.assertTrue(be.enchantability == 10, "expected enchantability 10, got " + be.enchantability);
+		helper.assertTrue(be.bookshelfPower == 15, "expected bookshelfPower 15, got " + be.bookshelfPower);
+		helper.assertTrue(be.charge == MatrixEnchantingModule.chargePerLapis, "expected lapis charge " + MatrixEnchantingModule.chargePerLapis + ", got " + be.charge);
+		helper.assertTrue(be.matrix != null && be.matrix.canGeneratePiece(be), "diamond pickaxe should be able to generate matrix pieces");
+
+		FakePlayer player = FakePlayer.get(level);
+		boolean prevInstabuild = player.getAbilities().instabuild;
+		int prevXpLevel = player.experienceLevel;
+		try {
+			player.getAbilities().instabuild = false;
+			player.experienceLevel = 100;
+
+			// Generate piece, rotate it, place it, and verify output pickaxe gets enchanted
+			be.onOperation(player, MatrixEnchantingTableBlockEntity.OPER_ADD, 0, 0, 0);
+			helper.assertTrue(be.matrix.benchedPieces.size() == 1, "expected 1 benched piece after OPER_ADD, got " + be.matrix.benchedPieces.size());
+			helper.assertTrue(be.charge == MatrixEnchantingModule.chargePerLapis - 1, "expected charge to decrease by 1");
+			helper.assertTrue(be.getItem(0).has(QuarkDataComponents.STACK_MATRIX), "slot 0 item should store STACK_MATRIX after OPER_ADD");
+
+			int pieceId = be.matrix.benchedPieces.getFirst();
+			EnchantmentMatrix.Piece piece = be.matrix.pieces.get(pieceId);
+			int beforeX = piece.blocks[1][0];
+			int beforeY = piece.blocks[1][1];
+			be.onOperation(player, MatrixEnchantingTableBlockEntity.OPER_ROTATE, pieceId, 0, 0);
+			helper.assertTrue(piece.blocks[1][0] == beforeY && piece.blocks[1][1] == -beforeX, "OPER_ROTATE did not rotate piece blocks");
+
+			boolean placed = false;
+			for(int x = 0; x < EnchantmentMatrix.MATRIX_WIDTH && !placed; x++) {
+				for(int y = 0; y < EnchantmentMatrix.MATRIX_HEIGHT && !placed; y++) {
+					if(be.matrix.canPlace(piece, x, y)) {
+						be.onOperation(player, MatrixEnchantingTableBlockEntity.OPER_PLACE, pieceId, x, y);
+						placed = true;
+					}
+				}
+			}
+			helper.assertTrue(placed && be.matrix.placedPieces.contains(pieceId), "failed to place generated piece on matrix");
+			be.tick();
+			ItemStack outPick = be.getItem(2);
+			helper.assertTrue(outPick.is(Items.DIAMOND_PICKAXE), "expected enchanted diamond pickaxe in output slot, got " + outPick);
+			helper.assertTrue(EnchantmentHelper.getItemEnchantmentLevel(piece.enchant, outPick) == piece.level, "output pickaxe missing placed enchantment");
+			helper.assertFalse(outPick.has(QuarkDataComponents.STACK_MATRIX), "output pickaxe should not retain STACK_MATRIX");
+
+			// Merge two Efficiency I pieces -> Efficiency II
+			EnchantmentMatrix.Piece placedEff = new EnchantmentMatrix.Piece();
+			placedEff.enchant = efficiency;
+			placedEff.level = 1;
+			placedEff.blocks = new int[][] { { 0, 0 } };
+			placedEff.x = 0;
+			placedEff.y = 0;
+			EnchantmentMatrix.Piece hoverEff = new EnchantmentMatrix.Piece();
+			hoverEff.enchant = efficiency;
+			hoverEff.level = 1;
+			hoverEff.blocks = new int[][] { { 0, 0 } };
+			be.matrix.pieces.clear();
+			be.matrix.placedPieces.clear();
+			be.matrix.benchedPieces.clear();
+			be.matrix.pieces.put(10, placedEff);
+			be.matrix.pieces.put(11, hoverEff);
+			be.matrix.placedPieces.add(10);
+			be.matrix.benchedPieces.add(11);
+			be.onOperation(player, MatrixEnchantingTableBlockEntity.OPER_MERGE, 10, 11, 0);
+			be.tick();
+			helper.assertTrue(placedEff.level == 2, "OPER_MERGE should upgrade Efficiency I to II, got " + placedEff.level);
+			helper.assertTrue(EnchantmentHelper.getItemEnchantmentLevel(efficiency, be.getItem(2)) == 2, "output pickaxe should have Efficiency II after merge");
+
+			// Book enchanting: generate & place a piece and verify output becomes an Enchanted Book
+			be.setItem(0, book);
+			be.tick();
+			helper.assertTrue(be.enchantability == 1 && !be.zeroEnchantabilityButInTag, "book should have enchantability 1 and zeroEnchantabilityButInTag=false");
+			helper.assertTrue(be.matrix != null && be.matrix.canGeneratePiece(be), "book should allow piece generation");
+			be.onOperation(player, MatrixEnchantingTableBlockEntity.OPER_ADD, 0, 0, 0);
+			helper.assertTrue(be.matrix.benchedPieces.size() == 1, "expected 1 benched piece for book");
+			int bookPieceId = be.matrix.benchedPieces.getFirst();
+			EnchantmentMatrix.Piece bookPiece = be.matrix.pieces.get(bookPieceId);
+			boolean placedBook = false;
+			for(int x = 0; x < EnchantmentMatrix.MATRIX_WIDTH && !placedBook; x++) {
+				for(int y = 0; y < EnchantmentMatrix.MATRIX_HEIGHT && !placedBook; y++) {
+					if(be.matrix.canPlace(bookPiece, x, y)) {
+						be.onOperation(player, MatrixEnchantingTableBlockEntity.OPER_PLACE, bookPieceId, x, y);
+						placedBook = true;
+					}
+				}
+			}
+			helper.assertTrue(placedBook, "failed to place book piece on matrix");
+			be.tick();
+			ItemStack outBook = be.getItem(2);
+			helper.assertTrue(outBook.is(Items.ENCHANTED_BOOK), "expected Enchanted Book in output slot, got " + outBook);
+			helper.assertTrue(EnchantmentHelper.getEnchantmentsForCrafting(outBook).getLevel(bookPiece.enchant) == bookPiece.level, "output enchanted book missing placed enchantment");
+		} finally {
+			player.getAbilities().instabuild = prevInstabuild;
+			player.experienceLevel = prevXpLevel;
+		}
+
+		// Candle influencing (Blue candle boosts Efficiency; Soul Sand beneath inverts it to dampen)
+		helper.setBlock(rel.offset(-2, 0, 0), Blocks.BLUE_CANDLE.defaultBlockState().setValue(CandleBlock.LIT, true).setValue(CandleBlock.CANDLES, 4));
+		be.updateEnchantPower();
+		helper.assertTrue(Integer.valueOf(4).equals(be.influences.get(efficiency.value())),
+			"expected +4 Efficiency influence from 4 lit blue candles, got " + be.influences.get(efficiency.value()));
+		helper.setBlock(rel.offset(-2, -1, 0), Blocks.SOUL_SAND);
+		be.updateEnchantPower();
+		helper.assertTrue(Integer.valueOf(-4).equals(be.influences.get(efficiency.value())),
+			"expected -4 Efficiency influence from 4 lit blue candles on soul sand, got " + be.influences.get(efficiency.value()));
+
 		helper.succeed();
 	}
 

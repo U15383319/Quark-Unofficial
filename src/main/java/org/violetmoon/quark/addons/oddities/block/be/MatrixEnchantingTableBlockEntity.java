@@ -247,38 +247,47 @@ public class MatrixEnchantingTableBlockEntity extends AbstractEnchantingTableBlo
 	public void updateEnchantPower() {
 		ItemStack item = getItem(0);
 		influences.clear();
-		if(!item.isEmpty())
+		if(!item.isEmpty()) {
 			enchantability = Quark.ZETA.itemExtensions.get(item).getEnchantmentValueZeta(item);
-
-		if(Quark.ZETA.itemExtensions.get(item).getEnchantmentValueZeta(item) == 0 && item.is(ZetaTags.Items.ENCHANTABLES)){
-			zeroEnchantabilityButInTag = true;
+			zeroEnchantabilityButInTag = enchantability == 0 && item.is(ZetaTags.Items.ENCHANTABLES);
+		} else {
+			enchantability = 0;
+			zeroEnchantabilityButInTag = false;
 		}
 
+		bookshelfPower = calculateBookshelfPower(level, worldPosition, influences);
+	}
+
+	public static int calculateBookshelfPower(Level level, BlockPos tablePos) {
+		return calculateBookshelfPower(level, tablePos, null);
+	}
+
+	private static int calculateBookshelfPower(Level level, BlockPos tablePos, @Nullable Map<Enchantment, Integer> influencesOut) {
 		boolean allowWater = MatrixEnchantingModule.allowUnderwaterEnchanting;
 		boolean allowShort = MatrixEnchantingModule.allowShortBlockEnchanting;
 
 		float power = 0;
 		for(int j = -1; j <= 1; ++j) {
 			for(int k = -1; k <= 1; ++k) {
-				if(isAirGap(j, k, allowWater, allowShort)) {
-					power += getEnchantPowerAt(level, worldPosition.offset(k * 2, 0, j * 2));
-					power += getEnchantPowerAt(level, worldPosition.offset(k * 2, 1, j * 2));
+				if(isAirGap(level, tablePos, j, k, allowWater, allowShort)) {
+					power += getEnchantPowerAt(level, tablePos.offset(k * 2, 0, j * 2), influencesOut);
+					power += getEnchantPowerAt(level, tablePos.offset(k * 2, 1, j * 2), influencesOut);
 					if(k != 0 && j != 0) {
-						power += getEnchantPowerAt(level, worldPosition.offset(k * 2, 0, j));
-						power += getEnchantPowerAt(level, worldPosition.offset(k * 2, 1, j));
-						power += getEnchantPowerAt(level, worldPosition.offset(k, 0, j * 2));
-						power += getEnchantPowerAt(level, worldPosition.offset(k, 1, j * 2));
+						power += getEnchantPowerAt(level, tablePos.offset(k * 2, 0, j), influencesOut);
+						power += getEnchantPowerAt(level, tablePos.offset(k * 2, 1, j), influencesOut);
+						power += getEnchantPowerAt(level, tablePos.offset(k, 0, j * 2), influencesOut);
+						power += getEnchantPowerAt(level, tablePos.offset(k, 1, j * 2), influencesOut);
 					}
 				}
 			}
 		}
 
-		bookshelfPower = Math.min((int) power, MatrixEnchantingModule.maxBookshelves);
+		return Math.min((int) power, MatrixEnchantingModule.maxBookshelves);
 	}
 
-	private boolean isAirGap(int j, int k, boolean allowWater, boolean allowShortBlock) {
+	private static boolean isAirGap(Level level, BlockPos tablePos, int j, int k, boolean allowWater, boolean allowShortBlock) {
 		if(j != 0 || k != 0) {
-			BlockPos test = worldPosition.offset(k, 0, j);
+			BlockPos test = tablePos.offset(k, 0, j);
 			BlockPos testUp = test.above();
 
 			return (level.isEmptyBlock(test) || (allowWater && level.getBlockState(test).getBlock() == Blocks.WATER) || (allowShortBlock && isShortBlock(level, test)))
@@ -299,7 +308,7 @@ public class MatrixEnchantingTableBlockEntity extends AbstractEnchantingTableBlo
 		return (bounds.minY == 0 && bounds.maxY <= f) || (bounds.maxY == 1F && bounds.minY >= (1F - f));
 	}
 
-	private float getEnchantPowerAt(Level world, BlockPos pos) {
+	private static float getEnchantPowerAt(Level world, BlockPos pos, @Nullable Map<Enchantment, Integer> influencesOut) {
 		BlockState state = world.getBlockState(pos);
 
 		if(MatrixEnchantingModule.allowInfluencing) {
@@ -313,14 +322,16 @@ public class MatrixEnchantingTableBlockEntity extends AbstractEnchantingTableBlo
 				List<Holder.Reference<Enchantment>> dampenedEnchants = world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).listElements()
 						.filter((it) -> influencer.dampensEnchantment(world, pos, state, it)).toList();
 				if(!influencedEnchants.isEmpty() || !dampenedEnchants.isEmpty()) {
-					for(Holder.Reference<Enchantment> e : influencedEnchants) {
-						int curr = influences.getOrDefault(e.value(), 0);
-						influences.put(e.value(), curr + count);
-					}
+					if(influencesOut != null) {
+						for(Holder.Reference<Enchantment> e : influencedEnchants) {
+							int curr = influencesOut.getOrDefault(e.value(), 0);
+							influencesOut.put(e.value(), curr + count);
+						}
 
-					for(Holder.Reference<Enchantment> e : dampenedEnchants) {
-						int curr = influences.getOrDefault(e.value(), 0);
-						influences.put(e.value(), curr - count);
+						for(Holder.Reference<Enchantment> e : dampenedEnchants) {
+							int curr = influencesOut.getOrDefault(e.value(), 0);
+							influencesOut.put(e.value(), curr - count);
+						}
 					}
 
 					return 1;

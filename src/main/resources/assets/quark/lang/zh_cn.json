@@ -283,6 +283,7 @@
 	"quark.jei.hint.minecraft.tinted_glass": "可以挡在信标光束的光路上，使光束变得微弱。这种效果可以叠加。",
 	"quark.jei.hint.minecraft.lava_bucket": "拿起物品栏中的物品，右击熔岩桶就可以永久摧毁该物品！这种方式无法摧毁潜影盒与免疫火焰伤害的物品（如下界合金）。",
 	"quark.jei.hint.minecraft.armor_stand": "现在有手了，可以拿着一件物品再加一面盾牌。",
+	"config.jade.plugin_quark.matrix_enchanting_power": "矩阵附魔书架能力",
 	"quark.keybind.change_hotbar": "快捷栏交换",
 	"quark.keybind.lock_rotation": "旋转锁定",
 	"quark.keybind.sort_container": "整理容器物品栏",
