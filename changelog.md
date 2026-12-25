@@ -7,15 +7,19 @@
 
 ### Fixes
 - **Matrix Enchanting:**
-  - **Zeta Woven:** implemented `getEnchantmentValueZeta` in `FabricItemExtensions` (and defaulted `IZetaItemExtensions#getEnchantmentValueZeta` to `Item#getEnchantmentValue`) so enchantable items no longer report enchantability `0` and get permanently blocked from generating enchantment pieces.
-  - **Zeta Woven:** updated `IZetaBlockExtensions#getEnchantPowerBonusZeta` to check `#minecraft:enchantment_power_provider` instead of only `minecraft:bookshelf`.
-  - **Quark Woven:** reset `enchantability` and `zeroEnchantabilityButInTag` in `MatrixEnchantingTableBlockEntity#updateEnchantPower` whenever the target item changes or is removed; switched enchantment eligibility in `EnchantmentMatrix` to Fabric's `canBeEnchantedWith(..., EnchantingContext.PRIMARY)` to match upstream `supportsEnchantment`; fixed a client-side piece list refresh race in `MatrixEnchantingScreen`.
-  - **Jade integration:** added a Matrix Enchanting power provider so Jade displays the Matrix Enchanter's actual bookshelf power (including short-block/water gaps and candle influencers) instead of vanilla enchanting table rules.
+  - **Zeta Woven:** fixed item enchantability (`FabricItemExtensions#getEnchantmentValueZeta` / `IZetaItemExtensions#getEnchantmentValueZeta`) so enchantable items no longer report `0` and stay permanently blocked from generating enchantment pieces; updated `IZetaBlockExtensions#getEnchantPowerBonusZeta` to check `#minecraft:enchantment_power_provider` instead of only `minecraft:bookshelf`.
+  - **Quark Woven:** reset cached enchantability state when the item in the Matrix Enchanter changes or is removed, aligned enchantment eligibility with Fabric's `EnchantingContext.PRIMARY`, and fixed a client-side piece list refresh race in `MatrixEnchantingScreen`.
+  - **Jade integration:** added a Matrix Enchanting tooltip provider so Jade shows the Matrix Enchanter's actual bookshelf power (including carpet/liquid gaps and candles) instead of vanilla enchanting table rules.
 - **Forgotten:**
-  - **Zeta Woven:** fixed `CheckSpawn#getResult()` in `FabricZEntityEvents` so uncancelled spawns return `true` (matching NeoForge `FinalizeSpawnEvent`), restoring natural Skeleton-to-Forgotten replacement below Y=0.
+  - **Zeta Woven:** fixed `FabricZEntityEvents.CheckSpawn#getResult()` so uncancelled spawns return `true` (matching NeoForge `FinalizeSpawnEvent`), restoring natural Skeleton-to-Forgotten replacement below Y=0.
 - **Corundum:** made `CorundumStyle.CRYSTAL_DATA` thread-safe for concurrent worldgen workers.
-- **Config Screen & Metadata:** labeled the config home screen as `Quark Woven` with an unofficial Fabric port notice, pointed the GitHub button and mod metadata to `U15383319/quark-woven` (removing official Violet Moon support links), and completed missing `zh_cn` Zeta config UI translations.
-- **Zeta Woven:** deduplicated unchanged config reload callbacks in `ConfigEventDispatcher` so saving in-game config no longer triggers a second reload message when the file watcher picks up the same write.
+- **Config Reload:**
+  - **Zeta Woven:** deduplicated unchanged config reload callbacks in `ConfigEventDispatcher` so saving in-game config no longer prints a duplicate reload message when the file watcher picks up the same write (external `.toml` edits still hot-reload normally).
+
+### Changes
+- **Config Screen & Metadata:**
+  - **Zeta Woven:** added `ZetaConfigHomeScreen#getHeaderName()` for customizable config screen titles, completed missing `zh_cn` config UI translations, and updated mod metadata URLs to `U15383319/quark-woven`.
+  - **Quark Woven:** labeled the config home screen as `Quark Woven` with an unofficial Fabric port notice, replaced the official Violet Moon support links with the `U15383319/quark-woven` GitHub link (keeping Quark Website and Vazkii's Patreon), and updated repository/metadata URLs to `U15383319/quark-woven`.
 
 ## Quark Woven 4.1.490.2+1.21.1 / Zeta Woven 1.1.41.2+1.21.1
 
