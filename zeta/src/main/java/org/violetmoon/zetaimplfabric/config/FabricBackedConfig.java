@@ -1,5 +1,6 @@
 package org.violetmoon.zetaimplfabric.config;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -67,5 +68,18 @@ public class FabricBackedConfig implements IZetaConfigInternals {
 	public void flush() {
 		// just pick one; they all point to the same FileConfig anyway
 		definitionsToValues.values().iterator().next().save();
+	}
+
+	/**
+	 * Captures a defensive snapshot of every config value currently loaded in the backing spec,
+	 * used by {@link ConfigEventDispatcher} to skip duplicate reload notifications when nothing changed.
+	 */
+	public Map<ValueDefinition<?>, Object> snapshotValues() {
+		Map<ValueDefinition<?>, Object> snapshot = new HashMap<>(definitionsToValues.size());
+		for (Map.Entry<ValueDefinition<?>, ModConfigSpec.ConfigValue<?>> entry : definitionsToValues.entrySet()) {
+			Object val = entry.getValue().get();
+			snapshot.put(entry.getKey(), val instanceof List<?> list ? new ArrayList<>(list) : val);
+		}
+		return snapshot;
 	}
 }

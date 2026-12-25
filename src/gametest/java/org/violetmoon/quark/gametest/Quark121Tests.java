@@ -732,6 +732,50 @@ public class Quark121Tests implements FabricGameTest {
 		helper.succeed();
 	}
 
+	// ConfigEventDispatcher + FabricBackedConfig: duplicate reload callbacks with identical values are skipped
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void configReloadDeduplicatesUnchangedFlush(GameTestHelper helper) {
+		var general = Quark.ZETA.configManager.getGeneralSection();
+		@SuppressWarnings("unchecked")
+		var def = (org.violetmoon.zeta.config.ValueDefinition<Boolean>) general.getValues().stream()
+			.filter(v -> v.defaultValue instanceof Boolean)
+			.findFirst().orElseThrow();
+
+		int[] reloads = { 0 };
+		boolean[] active = { false };
+		Quark.ZETA.configManager.addOnReloadListener("gametest_dedup", ignored -> {
+			if (active[0])
+				reloads[0]++;
+		});
+		active[0] = true;
+
+		boolean original = Quark.ZETA.configInternals.get(def);
+		try {
+			// Unchanged flush should be skipped
+			Quark.ZETA.configInternals.flush();
+			helper.assertTrue(reloads[0] == 0, "unchanged flush should not trigger reload, got " + reloads[0]);
+
+			// Changing value and flushing twice should only reload once
+			Quark.ZETA.configInternals.set(def, !original);
+			Quark.ZETA.configInternals.flush();
+			Quark.ZETA.configInternals.flush();
+			helper.assertTrue(reloads[0] == 1, "expected exactly 1 reload after change + duplicate flush, got " + reloads[0]);
+
+			// Restoring value and flushing twice should reload once more
+			Quark.ZETA.configInternals.set(def, original);
+			Quark.ZETA.configInternals.flush();
+			Quark.ZETA.configInternals.flush();
+			helper.assertTrue(reloads[0] == 2, "expected 2 reloads after restore + duplicate flush, got " + reloads[0]);
+		} finally {
+			active[0] = false;
+			if (!Boolean.valueOf(original).equals(Quark.ZETA.configInternals.get(def))) {
+				Quark.ZETA.configInternals.set(def, original);
+				Quark.ZETA.configInternals.flush();
+			}
+		}
+		helper.succeed();
+	}
+
 	private static boolean hasSpawn(Biome biome, MobCategory category, EntityType<?> type) {
 		return biome.getMobSettings().getMobs(category).unwrap().stream().anyMatch(d -> d.type == type);
 	}

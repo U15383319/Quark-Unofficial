@@ -1,8 +1,11 @@
 package org.violetmoon.zetaimplfabric.config;
 
+import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.violetmoon.zeta.Zeta;
+import org.violetmoon.zeta.config.ValueDefinition;
 import org.violetmoon.zeta.event.load.ZConfigChanged;
 import org.violetmoon.zeta.util.ZetaSide;
 
@@ -27,6 +30,7 @@ public class ConfigEventDispatcher {
 
 	private final Zeta z;
 	private final AtomicInteger state = new AtomicInteger(BEFORE_INIT);
+	private volatile Map<ValueDefinition<?>, Object> lastAppliedSnapshot;
 
 	public ConfigEventDispatcher(Zeta z) {
 		this.z = z;
@@ -39,6 +43,7 @@ public class ConfigEventDispatcher {
 		z.log.info("Common setup: Performing initial refresh of {}'s config on thread '{}'", z.modid, Thread.currentThread().getName());
 		z.configManager.onReload();
 		z.loadBus.fire(new ZConfigChanged() { }, ZConfigChanged.class);
+		lastAppliedSnapshot = takeSnapshot();
 
 		int oldState;
 		if(z.side == ZetaSide.CLIENT) {
@@ -79,13 +84,23 @@ public class ConfigEventDispatcher {
 				z.log.info("Refreshing {}'s config on thread '{}'", z.modid, Thread.currentThread().getName());
 
 			try {
+				Map<ValueDefinition<?>, Object> snapshot = takeSnapshot();
+				if(snapshot != null && Objects.equals(snapshot, lastAppliedSnapshot)) {
+					z.log.info("Skipping duplicate config refresh for {} (config values unchanged)", z.modid);
+					return;
+				}
 				z.configManager.onReload();
 				z.loadBus.fire(new ZConfigChanged() { }, ZConfigChanged.class);
+				lastAppliedSnapshot = snapshot;
 			} finally {
 				z.log.info("All done refreshing {}'s config", z.modid);
 				state.setRelease(ACCEPT_FILE_RELOADS);
 			}
 		});
+	}
+
+	private Map<ValueDefinition<?>, Object> takeSnapshot() {
+		return z.configInternals instanceof FabricBackedConfig backed ? backed.snapshotValues() : null;
 	}
 
 	private static String fmtState(int state) {
