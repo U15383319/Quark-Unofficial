@@ -5,10 +5,14 @@
 ### Requirements
 - **Quark Woven** now requires **Zeta Woven** `>=1.0.30.5 <1.0.31`.
 
-### Fixes & Refinements
-- **Config Screen & Metadata:** labeled the config home screen as `Quark Woven` with an unofficial Fabric port notice, replaced the official Violet Moon support links with the `U15383319/quark-woven` GitHub link (keeping Quark Website and Vazkii's Patreon), and updated repository URLs to `U15383319/quark-woven`.
+### Fixes
 - **Matrix Enchanting:** fixed a client-side piece list refresh race in `MatrixEnchantingScreen`.
 - **Corundum:** made `CorundumStyle.CRYSTAL_DATA` thread-safe for concurrent worldgen workers.
+
+### Changes
+- **Config Screen & Metadata:**
+  - **Zeta Woven:** added `ZetaConfigHomeScreen#getHeaderName()` for customizable config screen titles and updated mod metadata URLs to `U15383319/quark-woven`.
+  - **Quark Woven:** labeled the config home screen as `Quark Woven` with an unofficial Fabric port notice, replaced the official Violet Moon support links with the `U15383319/quark-woven` GitHub link (keeping Quark Website and Vazkii's Patreon), and updated repository/metadata URLs to `U15383319/quark-woven`.
 
 ## Quark Woven 4.0.463.4+1.20.1 / Zeta Woven 1.0.30.4+1.20.1
 
